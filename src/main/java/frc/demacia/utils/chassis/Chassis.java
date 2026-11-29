@@ -48,6 +48,8 @@ public class Chassis extends SubsystemBase {
 
     private Rotation2d[] lastAngles;
 
+    private Translation2d[] modulePositions;
+
     private Chassis(ChassisConfig chassisConfig) {
         setName(getName());
 
