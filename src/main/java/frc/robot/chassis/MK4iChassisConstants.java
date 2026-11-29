@@ -3,10 +3,16 @@ package frc.robot.chassis;
 import org.ejml.simple.SimpleMatrix;
 
 import edu.wpi.first.math.Matrix;
+import edu.wpi.first.math.geometry.Rotation3d;
+import edu.wpi.first.math.geometry.Transform3d;
 import edu.wpi.first.math.geometry.Translation2d;
+import edu.wpi.first.math.geometry.Translation3d;
 import edu.wpi.first.math.numbers.N1;
 import edu.wpi.first.math.numbers.N3;
 import frc.demacia.utils.motors.TalonFXConfig;
+import frc.demacia.RobotPose.Vision.VisionConfig;
+import frc.demacia.RobotPose.Vision.visionConfigs.LimelightTagCamera3dConfig;
+import frc.demacia.RobotPose.Vision.visionConfigs.QuestConfig;
 import frc.demacia.utils.chassis.ChassisConfig;
 import frc.demacia.utils.chassis.SwerveModuleConfig;
 import frc.demacia.utils.motors.BaseMotorConfig.Canbus;
@@ -49,10 +55,10 @@ public class Mk4iChassisConstants {
 
   public static final SwerveModuleConfig[] modules = swerveModules(
       new double[] {
-        -1.3345632854605078, //FRONT LEFT
-        -2.457437222192797, //FRONT RIGHT
-        -1.6060778849162662, //BACK LEFT
-        -0.47860200582032003 //BACK RIGHT
+        1.3499030933393643, //FRONT LEFT
+        2.408349836980457, //FRONT RIGHT
+        1.7211264440076894, //BACK LEFT
+        0.48473792897186263 //BACK RIGHT
       });
 
   public static final PigeonConfig PIGEON_CONFIG = new PigeonConfig(NAME + " pigeon", PIGEON_ID, PIGEON_CAN_BUS);
@@ -82,7 +88,7 @@ public class Mk4iChassisConstants {
           new TalonFXConfig(name + " Steer", i * 3 + 2, CAN_BUS)
               .withPID(STEER_KP, STEER_KI, STEER_KD, STEER_KS, STEER_KV, STEER_KA, 0, 0, 0)
               .withBrake(true)
-              .withInvert(false)
+              .withInvert(true)
               .withRadiansMotor(STEER_GEAR_RATIO)
               .withRampTime(RAMP_TIME_STEER),
           new TalonFXConfig(name + " Drive", i * 3 + 1, CAN_BUS)
@@ -90,11 +96,32 @@ public class Mk4iChassisConstants {
               .withBrake(true)
               .withMeterMotor(DRIVE_GEAR_RATIO, WHEEL_DIAMETER),
           new CancoderConfig(name + " Cancoder", i * 3 + 3, CAN_BUS)
-            .withInvert(true))
+            .withInvert(false))
           .withPosion(MODULE_LOCATIONS[i])
           .withSteerOffset(offsets[i])
           .withMetersFrom360Degs(METERS_FROM_360_DEGS);
     }
     return ans;
+  }
+
+  public class VisionConstants {
+    public static final String QUEST_NAME = "quest";
+    public static final Transform3d QUEST_OFFSET = new Transform3d(
+        new Translation3d(0, 0, 0.0),  // TODO
+        new Rotation3d(Math.toRadians(0), Math.toRadians(0), Math.toRadians(0)));  // TODO
+    public static final Matrix<N3, N1> QUEST_STD = new Matrix<>(new SimpleMatrix(new double[] { 0.03, 0.03, 0.0 })); 
+    public static final QuestConfig QUEST_CONFIG = new QuestConfig(QUEST_NAME, QUEST_OFFSET, QUEST_STD);
+
+    public static final String ROBORIO_NAME = "limelight";
+    public static final Transform3d ROBORIO_OFFSET = new Transform3d(
+        new Translation3d(0, 0, 0),  // TODO
+        new Rotation3d(0.0, Math.toRadians(0), Math.toRadians(0)));  // TODO
+    public static final Matrix<N3, N1> ROBORIO_STD = new Matrix<>(new SimpleMatrix(new double[] { 0.03, 0.03, 0.0 })); 
+    public static final LimelightTagCamera3dConfig ROBORIO_CONFIG = new LimelightTagCamera3dConfig(ROBORIO_NAME, ROBORIO_OFFSET, ROBORIO_STD);
+
+    public static final VisionConfig visionConfig = new VisionConfig()
+        .addSource(QUEST_CONFIG)
+        .addSource(ROBORIO_CONFIG)
+        ;
   }
 }

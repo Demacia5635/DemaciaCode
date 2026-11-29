@@ -113,6 +113,7 @@ public class ElasticGenerator {
         json.append(buildVisionTab());
         json.append(buildSysidTabs());
         json.append(buildMechanismTabs());
+        json.append(buildRobotTab());
 
         json.append("\n  ]\n");
         json.append("}\n");
@@ -183,6 +184,12 @@ public class ElasticGenerator {
                 widgets.add(createWidget("Command", "Run", col, row, 1, 1, motorPath + "/test value command", "\"show_type\": true"));
                 col++;
                 widgets.add(createWidget("Text Display", "Current Values", col, row, 1, 1, logManagerMotorPath + "/current value", "\"data_type\": \"double\", \"show_submit_button\": true"));
+                col++;
+                widgets.add(createWidget("Text Display", "Voltage", col, row, 1, 1, motorPath + "/Voltage", "\"data_type\": \"double\""));
+                col++;
+                widgets.add(createWidget("Text Display", "Velocity", col, row, 1, 1, motorPath + "/Velocity", "\"data_type\": \"double\""));
+                col++;
+                widgets.add(createWidget("Text Display", "Position", col, row, 1, 1, motorPath + "/Position", "\"data_type\": \"double\""));
                 col++;
 
                 if (col > MAX_COLS - MOTOR_WIDTH) { 
@@ -338,7 +345,7 @@ public class ElasticGenerator {
                     widgets.add(createWidget("Command", "Reset Quest Pose", col, 3, 2, 1, visionSourcePath + "/Reset Quest Pose", "\"show_type\": true"));
                     col += 2;
                     widgets.add(createWidget("Boolean Box", "should update " + visionSource.getName(), col + 1, 0, 1, 1, visionSourcePath + "/should update", "\"data_type\": \"boolean\""));
-                    widgets.add(createWidget("Boolean Box", "battery " + visionSource.getName(), col, 1, 1, 1, visionSourcePath + "/battery", "\"data_type\": \"boolean\""));
+                    widgets.add(createWidget("Text Display", "battery " + visionSource.getName(), col, 1, 1, 1, visionSourcePath + "/battery", "\"data_type\": \"double\""));
                 }
 
                 col += VISION_SOURCE_WIDTH;
@@ -648,6 +655,44 @@ public class ElasticGenerator {
             }
         }
         return sb.toString();
+    }
+
+    private String buildRobotTab() {
+        if (mechanisms.isEmpty()) return "";
+        StringBuilder sb = new StringBuilder();
+
+        final int WIDGET_WIDTH = 2;
+        int col = 0;
+
+        sb.append(",\n");
+        sb.append("    {\n");
+        sb.append("      \"name\": \"Robot\",\n");
+        sb.append("      \"grid_layout\": {\n        \"layouts\": [],\n        \"containers\": [\n");
+        List<String> widgets = new ArrayList<>();
+
+        for (int i = 0; i < mechanisms.size(); i++) {
+            BaseMechanism mech = mechanisms.get(i);
+
+            if (mech instanceof StateBaseMechanism) {
+                String mechPath = "/SmartDashboard/" + mech.getName();
+
+                widgets.add(createWidget("ComboBox Chooser", mech.getName() + " State Chooser", col, 0, 1, 1, mechPath + "/" + mech.getName() + " State Chooser", "\"sort_options\": false"));
+                widgets.add(createWidget("Text Display", "State", col + 1, 0, 1, 1, mechPath + "/" + mech.getName() + " State", "\"data_type\": \"string\", \"show_submit_button\": false"));
+                widgets.add(createWidget("Text Display", "Test Values", col, 1, WIDGET_WIDTH, 1, mechPath + "/" + mech.getName() + " Test Values", "\"data_type\": \"double[]\", \"show_submit_button\": true"));
+                col += WIDGET_WIDTH;
+            }
+        }
+
+        sb.append(String.join(",\n", widgets));
+        
+        sb.append(",\n");
+        sb.append(createWidget("Command", "Reset Gyro", 0, 2, 2, 1, "/SmartDashboard/chassis/reset gyro", "\"show_type\": true"));
+        sb.append(",\n");
+        sb.append(createWidget("Command", "Reset 180", 0, 3, 2, 1, "/SmartDashboard/chassis/reset gyro 180", "\"show_type\": true"));
+
+        sb.append("\n        ]\n      }\n    }");
+
+        return sb.toString();   
     }
 
     private String createWidget(String type, String title, double gridX, double gridY, double gridWidth, double gridHeight, String topic, String extraProps) {

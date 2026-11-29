@@ -6,9 +6,7 @@ import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import frc.demacia.utils.controller.CommandController;
 import frc.demacia.utils.controller.CommandController.ControllerType;
 import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
-import edu.wpi.first.wpilibj2.command.button.Trigger;
-import frc.demacia.utils.DemaciaUtils;
+import frc.demacia.RobotPose.RobotPose;
 import frc.demacia.utils.chassis.Chassis;
 import frc.demacia.utils.chassis.DriveCommand;
 import frc.demacia.utils.controller.CommandController;
@@ -64,7 +62,7 @@ public class RobotContainer implements Sendable {
 
     RobotPose.initialize(
       RobotCChassisConstants.STATE_STD, 
-      VisionConstants.visionConfig);
+      RobotCChassisConstants.VisionConstants.visionConfig);
 
     configureBindings();
     setDefaultCommands();
@@ -80,7 +78,7 @@ public class RobotContainer implements Sendable {
   }
 
   private void setController() {
-
+    
   }
 
   @Override

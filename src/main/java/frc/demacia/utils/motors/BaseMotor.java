@@ -14,8 +14,9 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.RunCommand;
-import frc.demacia.sysid.Sysid;
+import frc.demacia.sysID.Sysid;
 import frc.demacia.utils.Data;
+import frc.demacia.utils.RobotCommon;
 import frc.demacia.utils.elastic.ElasticGenerator;
 import frc.demacia.utils.log.Log;
 import frc.demacia.utils.log.Log.LogLevel;
@@ -25,7 +26,7 @@ public abstract class BaseMotor implements MotorInterface {
   protected BaseMotorConfig<?> config;
   private String name;
 
-  private int slot = 0;
+  protected int slot = 0;
 
   protected Data<?> positionSignal;
   protected Data<?> velocitySignal;
@@ -58,6 +59,7 @@ public abstract class BaseMotor implements MotorInterface {
 
   private boolean lastIsReady;
 
+  protected double lastSimVelocity = 0;
   protected static final double MAX_SIM_VEL = 50;
 
   /**
@@ -103,7 +105,7 @@ public abstract class BaseMotor implements MotorInterface {
     configMinVolt(config.minVolt);
     configMotorRatio(config.motorRatio);
     configPidFf(config.pidFfParams);
-    configMotionMagic(config.maxAcceleration, config.maxVelocity, config.maxJerk);
+    configMotionMagic(config.maxVelocity, config.maxAcceleration, config.maxJerk);
 
     applyConfigs();
   }
@@ -152,8 +154,15 @@ public abstract class BaseMotor implements MotorInterface {
     }
     valueControlModeChooser.onChange(mode -> this.valueControlMode = mode);
     SmartDashboard.putData("motors/" + getName() + "/Value Control Mode Chooser", valueControlModeChooser);
+    
+    if (config.highCurrentThreshold > 0) {
+      SmartDashboard.putData("motors/" + getName() + "/releaseStuck", new InstantCommand(() -> releaseStuck()));
+    }
 
     configPidFf(0);
+    configPidFf(1);
+    configPidFf(2);
+    configPidFf(3);
     configMotionMagic();
   }
 
@@ -173,6 +182,9 @@ public abstract class BaseMotor implements MotorInterface {
   private static void updateAllStuckStates() {
     for (BaseMotor motor : stallMonitoredMotors) {
       motor.updateIsStuck();
+      if (motor.isStuck()) {
+        motor.stop();
+      }
     }
   }
 
@@ -196,6 +208,8 @@ public abstract class BaseMotor implements MotorInterface {
         stuckDurationTimer.reset();
         stuckDurationTimer.start();
         isStuck = true;
+        Log.alert("the motor " + getName() + " is stuck")
+        .withDescription("you can use releaseStuck in elastic to release it, if it is not stuck think about changing the DetectStall Config");
     }
 
     if (stuckDurationTimer.hasElapsed(config.stuckDurationSeconds)) {
@@ -205,15 +219,24 @@ public abstract class BaseMotor implements MotorInterface {
     }
   }
 
+  public void releaseStuck() {
+    if (config.highCurrentThreshold > 0) {
+      isStuck = false;
+      stallConfirmTimer.stop();
+      stallConfirmTimer.reset();
+      stuckDurationTimer.stop();
+      stuckDurationTimer.reset();
+    }
+  }
+
   @Override
   public void setSlot(int slot) {
-    if (slot < 0 || slot > 2) {
-      Log.log("Slot must be between 0 and 2", AlertType.kError);
+    if (slot < 0 || slot > 3) {
+      Log.log("Slot must be between 0 and 3", AlertType.kError);
       return;
     }
     this.slot = slot;
     changeMotorSlot(slot);
-    configPidFf(slot);
   }
 
   @Override
@@ -242,6 +265,10 @@ public abstract class BaseMotor implements MotorInterface {
 
   @Override
   public void setDuty(double power) {
+    if(isStuck()) {
+      stop();
+      return;
+    }
     setMotorDuty(power);
     wantedValue = power;
     if (power == 0) {
@@ -253,6 +280,10 @@ public abstract class BaseMotor implements MotorInterface {
 
   @Override
   public void setVoltage(double voltage) {
+    if(isStuck()) {
+      stop();
+      return;
+    }
     setMotorVoltage(voltage);
     wantedValue = voltage;
     controlMode = ControlMode.VOLTAGE;
@@ -260,6 +291,10 @@ public abstract class BaseMotor implements MotorInterface {
 
   @Override
   public void setVelocity(double velocity, double feedForward) {
+    if(isStuck()) {
+      stop();
+      return;
+    }
     if (isPidFfParamsZero(config.pidFfParams[getSlot()])) {
       Log.alert(getName() + " pid and FF are all zero")
         .withDescription("you used setVelocity in" + getName() + " but the pid and FF are all zero");
@@ -282,6 +317,10 @@ public abstract class BaseMotor implements MotorInterface {
 
   @Override
   public void setPositionVoltage(double position, double feedForward) {
+    if(isStuck()) {
+      stop();
+      return;
+    }
     if (isPidFfParamsZero(config.pidFfParams[getSlot()])) {
       Log.alert(getName() + " pid and FF are all zero")
         .withDescription("you used setPositionVoltage in" + getName() + " but the pid and FF are all zero");
@@ -299,6 +338,10 @@ public abstract class BaseMotor implements MotorInterface {
 
   @Override
   public void setMotion(double position, double feedForward) {
+    if(isStuck()) {
+      stop();
+      return;
+    }
     if (isPidFfParamsZero(config.pidFfParams[getSlot()])) {
       Log.alert(getName() + " pid and FF are all zero")
         .withDescription("you used setMotion in" + getName() + " but the pid and FF are all zero");
@@ -321,6 +364,10 @@ public abstract class BaseMotor implements MotorInterface {
 
   @Override
   public void setAngle(double angle, double feedForward) {
+    if(isStuck()) {
+      stop();
+      return;
+    }
     if (config.isRadiansMotor) {
       setMotion(getCurrentPosition() + MathUtil.angleModulus(angle - getCurrentAngle()), feedForward);
       wantedValue = MathUtil.angleModulus(angle);
@@ -457,9 +504,9 @@ public abstract class BaseMotor implements MotorInterface {
       return getCalculatedError();
     }
 
-    double hardwareError = closedLoopErrorSignal.getDouble();
+    // double hardwareError = closedLoopErrorSignal.getDouble();
 
-    return hardwareError;
+    return getCalculatedError();
   }
 
   @Override
@@ -468,7 +515,7 @@ public abstract class BaseMotor implements MotorInterface {
   }
 
   @Override
-  public void setConfigPidFf(CloseLoopParam newParams, int Slot) {
+  public void setConfigPidFf(CloseLoopParam newParams, int slot) {
     config.pidFfParams[slot] = newParams;
     configPidFf(config.pidFfParams);
     applyPidFfConfigs(slot);
@@ -533,7 +580,7 @@ public abstract class BaseMotor implements MotorInterface {
    */
   private void configMotionMagic() {
     Command configMotionMagicCmd = new InstantCommand(()-> {
-      configMotionMagic(testValue, slot, MAX_SIM_VEL);
+      configMotionMagic(config.maxVelocity, config.maxAcceleration, config.maxJerk);
       applyMotionMagicConfigs();
   }).ignoringDisable(true);
 
@@ -584,7 +631,7 @@ public abstract class BaseMotor implements MotorInterface {
   }
 
   public boolean isReady(double allowedError) {
-    boolean isReady = Math.abs(getCurrentClosedLoopError()) < allowedError;
+    boolean isReady = !isStuck() && Math.abs(getCurrentClosedLoopError()) < allowedError;
     lastIsReady = isReady;
     return isReady;
   }
@@ -682,6 +729,33 @@ public abstract class BaseMotor implements MotorInterface {
 
   private double getDisplayVelocity() {
       return displayVelocityOverride != null ? displayVelocityOverride.get() : getCurrentVelocity();
+  }
+
+  protected double calculateSimVelocity(double voltage) {
+    double accTerm = config.pidFfParams[slot].kA() / RobotCommon.CYCLE_DT;
+    double kVTotal = config.pidFfParams[slot].kV() + accTerm;
+
+    double net = voltage +
+      accTerm * lastSimVelocity -
+      config.pidFfParams[slot].kG() -
+      Math.cos(getCurrentPosition() * config.posToRad) * config.pidFfParams[slot].kCos();
+    double effective = Math.abs(net) - config.pidFfParams[slot].kS();
+
+    double velocity;
+    if (kVTotal == 0 && config.pidFfParams[slot].kV2() == 0) {
+      velocity = voltage / 12 * MAX_SIM_VEL;
+    } else if (effective <= 0) {
+      velocity = 0;
+    } else if (config.pidFfParams[slot].kV2() == 0) {
+      velocity = Math.signum(net) * effective / kVTotal;
+    } else {
+      velocity = Math.signum(net) *
+        (-kVTotal + Math.sqrt(kVTotal * kVTotal + 4 * config.pidFfParams[slot].kV2() * effective)) /
+        (2 * config.pidFfParams[slot].kV2());
+    }
+    lastSimVelocity = velocity;
+
+    return velocity;
   }
 
   protected abstract void createMotor();

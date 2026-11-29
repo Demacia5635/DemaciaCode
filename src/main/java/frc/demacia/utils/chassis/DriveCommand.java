@@ -55,7 +55,7 @@ public class DriveCommand extends Command {
     double joyY = controller.getLeftX() * direction;
     
     // Calculate r]otation from trigger axes
-    double rot = controller.getRightTrigger() - controller.getLeftTrigger();
+    double rot = controller.getLeftTrigger() - controller.getRightTrigger();
     
     double velX = Math.pow(joyX, 2) * chassis.getMaxDriveVelocity() * Math.signum(joyX);
     double velY = Math.pow(joyY, 2) * chassis.getMaxDriveVelocity() * Math.signum(joyY);
@@ -67,8 +67,7 @@ public class DriveCommand extends Command {
     }
 
     speeds = new ChassisSpeeds(velX, velY, velRot);
-    speeds = ChassisSpeeds.fromFieldRelativeSpeeds(speeds, chassis.getGyroAngle());
-    chassis.setSpeedsRobotRel(speeds);
+    chassis.setSpeedsFieldRel(speeds);
   }
 
   // Called once the command ends or is interrupted.
