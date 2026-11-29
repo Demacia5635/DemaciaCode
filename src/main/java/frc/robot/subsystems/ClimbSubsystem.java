@@ -9,6 +9,7 @@ import edu.wpi.first.util.sendable.SendableBuilder;
 import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import frc.demacia.utils.chassis.Chassis;
 import frc.demacia.utils.log.Log;
 import frc.demacia.utils.motors.TalonFXMotor;
 import frc.demacia.utils.sensors.LimitSwitch;
@@ -27,20 +28,26 @@ public class ClimbSubsystem extends SubsystemBase {
   private final Pigeon gyro;
   private boolean leftCalibrated;
   private boolean rightCalibrated;
-  private double balanceOffset = 0;
   private ClimbState state = ClimbState.IDLE;
-  private boolean autoClimb;
+  public static ClimbSubsystem instance;
 
-  public ClimbSubsystem(Pigeon gyro) {
+  public ClimbSubsystem() {
     leftMotor = new TalonFXMotor(ClimbConstants.LEFT_MOTOR_CONFIG);
     rightMotor = new TalonFXMotor(ClimbConstants.RIGHT_MOTOR_CONFIG);
     leftSwitch = new LimitSwitch(ClimbConstants.LEFT_SWITCH_CONFIG);
     rightSwitch = new LimitSwitch(ClimbConstants.RIGHT_SWITCH_CONFIG);
-    this.gyro = gyro;
+    gyro = Chassis.getInstance().getGyro();
     SmartDashboard.putData("Climb Subsystem", this);
-    SmartDashboard.putData("Climb Calibration Command", new ClimbCalibrationCommand(this));
+    SmartDashboard.putData("Climb Calibration Command", new ClimbCalibrationCommand());
     addSendableChooser();
     Log.putData("State", ()-> getState());
+  }
+
+  public static ClimbSubsystem getInstance() {
+    if(instance == null) {
+      instance = new ClimbSubsystem();
+    }
+    return instance;
   }
 
   public void stop() {
@@ -48,8 +55,15 @@ public class ClimbSubsystem extends SubsystemBase {
     rightMotor.stop();
   }
 
-    public void startCalibration() {
-    stop();
+  public void stopLeft() {
+    leftMotor.stop();
+  }
+
+  public void stopRight() {
+    rightMotor.stop();
+  }
+
+  public void resetCalibration() {
     leftCalibrated = false;
     rightCalibrated = false;
   }
@@ -63,13 +77,11 @@ public class ClimbSubsystem extends SubsystemBase {
   }
 
   public void setLeftCalibrated() {
-    leftMotor.stop();
     leftMotor.setEncoderPosition(0);
     leftCalibrated = true;
   }
 
   public void setRightCalibrated() {
-    rightMotor.stop();
     rightMotor.setEncoderPosition(0.0);
     rightCalibrated = true;
   }
@@ -84,14 +96,6 @@ public class ClimbSubsystem extends SubsystemBase {
 
   public boolean isCalibrated() {
     return leftCalibrated && rightCalibrated;
-  }
-
-  public void enableAutoClimb(){
-    autoClimb = true;
-  }
-
-  public boolean isAutoClimb(){
-    return autoClimb;
   }
 
   public double getRightPosition() {
@@ -111,31 +115,54 @@ public class ClimbSubsystem extends SubsystemBase {
   }
 
   public double getRoll() {
-    return gyro.getRoll().getValueAsDouble();
+    return gyro.getCurrentRoll();
   }
 
-  public void setPosition(double left, double right) {
-    left = MathUtil.clamp(left, 0, ClimbConstants.OPEN_POSITION);
-    right = MathUtil.clamp(right, 0, ClimbConstants.OPEN_POSITION);
-
-    leftMotor.setMotion(left);
-    rightMotor.setMotion(right);
+  public void setLeftPosition(double position) {
+    position = MathUtil.clamp(position, 0, ClimbConstants.OPEN_POSITION);
+    leftMotor.setMotion(position);
   }
 
-  public boolean isAtTarget(double target) {
-    return Math.abs((getLeftPosition() + getRightPosition()) / 2 - target) <= ClimbConstants.POSITION_TOLERANCE;
+  public void setRightPosition(double position) {
+    position = MathUtil.clamp(position, 0, ClimbConstants.OPEN_POSITION);
+    rightMotor.setMotion(position);
   }
 
-  public void climbAndBalance(double target) {
-    double roll = Math.toRadians(getRoll());
-    double heightDiff = ClimbConstants.ARM_SEPERATION * Math.sin(roll);
+  public boolean isLeftAtTarget(double target) {
+    return Math.abs(getLeftPosition() - target) <= ClimbConstants.POSITION_TOLERANCE;
+  }
+
+  public boolean isRightAtTarget(double target) {
+    return Math.abs(getRightPosition() - target) <= ClimbConstants.POSITION_TOLERANCE;
+  }
+
+  // public void climbAndBalance(double target) {
+  //   double roll = Math.toRadians(getRoll());
+  //   double heightDiff = ClimbConstants.ARM_SEPERATION * Math.sin(roll);
+  //   if(Math.abs(roll) > ClimbConstants.BALANCE_TOLERANCE) {
+  //     double step = heightDiff / 2 * ClimbConstants.BALANCE_FACTOR;
+  //     balanceOffset = MathUtil.clamp(balanceOffset + step, -ClimbConstants.MAX_BALANCE_CORRECTION, ClimbConstants.MAX_BALANCE_CORRECTION);
+  //   }
+  //     double leftTarget = target + balanceOffset;
+  //     double rightTarget = target - balanceOffset;
+  //     setPosition(leftTarget, rightTarget);   
+  // }
+
+  public void climbAndBalance(){
+    double baseDuty = 1;
+    double roll = getRoll();
+    double balanceCorrection = 0;
     if(Math.abs(roll) > ClimbConstants.BALANCE_TOLERANCE) {
-      double step = heightDiff / 2 * ClimbConstants.BALANCE_FACTOR;
-      balanceOffset = MathUtil.clamp(balanceOffset + step, -ClimbConstants.MAX_BALANCE_CORRECTION, ClimbConstants.MAX_BALANCE_CORRECTION);
+      balanceCorrection = MathUtil.clamp(roll * ClimbConstants.BALANCE_FACTOR, -ClimbConstants.MAX_BALANCE_CORRECTION, ClimbConstants.MAX_BALANCE_CORRECTION);
     }
-      double leftTarget = target + balanceOffset;
-      double rightTarget = target - balanceOffset;
-      setPosition(leftTarget, rightTarget);   
+    double leftTrim = Math.max(0, -balanceCorrection);
+    double rightTrim = Math.max(0, balanceCorrection);
+
+    double leftDuty = MathUtil.clamp(baseDuty - leftTrim, 0, 1);;
+    double rightDuty = MathUtil.clamp(baseDuty - rightTrim, 0, 1);
+
+    setLeftDuty(leftDuty);
+    setRightDuty(rightDuty);
   }
 
   public boolean isBalanced() {

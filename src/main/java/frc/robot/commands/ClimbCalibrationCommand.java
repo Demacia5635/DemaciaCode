@@ -12,15 +12,16 @@ public class ClimbCalibrationCommand extends Command {
   /** Creates a new ClimbCalibrationCommand. */
   private final ClimbSubsystem climbSubsystem;
 
-  public ClimbCalibrationCommand(ClimbSubsystem climbSubsystem) {
-    this.climbSubsystem = climbSubsystem;
+  public ClimbCalibrationCommand() {
+    this.climbSubsystem = ClimbSubsystem.getInstance();
     addRequirements(climbSubsystem);
   }
 
   // Called when the command is initially scheduled.
   @Override
   public void initialize() {
-    climbSubsystem.startCalibration();
+    climbSubsystem.stop();
+    climbSubsystem.resetCalibration();
   }
 
   // Called every time the scheduler runs while the command is scheduled.
@@ -28,6 +29,7 @@ public class ClimbCalibrationCommand extends Command {
   public void execute() {
     if (!climbSubsystem.isLeftCalibrated()) {
       if (climbSubsystem.isLeftClosed()) {
+        climbSubsystem.stopLeft();
         climbSubsystem.setLeftCalibrated();
       } else {
         climbSubsystem.setLeftDuty(-0.1);
@@ -36,6 +38,7 @@ public class ClimbCalibrationCommand extends Command {
 
     if (!climbSubsystem.isRightCalibrated()) {
       if (climbSubsystem.isRightClosed()) {
+        climbSubsystem.stopRight();
         climbSubsystem.setRightCalibrated();
       } else {
         climbSubsystem.setRightDuty(-0.1);

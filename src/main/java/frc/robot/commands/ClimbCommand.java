@@ -4,10 +4,8 @@
 
 package frc.robot.commands;
 
-import edu.wpi.first.math.kinematics.ChassisSpeeds;
-import edu.wpi.first.wpilibj.Timer;
+import edu.wpi.first.util.sendable.SendableBuilder;
 import edu.wpi.first.wpilibj2.command.Command;
-import frc.demacia.utils.chassis.Chassis;
 import frc.robot.constants.ClimbConstants;
 import frc.robot.constants.ClimbConstants.ClimbState;
 import frc.robot.subsystems.ClimbSubsystem;
@@ -15,25 +13,32 @@ import frc.robot.subsystems.ClimbSubsystem;
 /* You should consider using the more terse Command factories API instead https://docs.wpilib.org/en/stable/docs/software/commandbased/organizing-command-based.html#defining-commands */
 public class ClimbCommand extends Command {
 
-  private final ClimbSubsystem climbSubsystem;
-  private final Chassis chassis;
-  private final Timer driveTimer = new Timer();
+  private final ClimbSubsystem climbSubsystem;;
+  private double wantedLeftPosition = 0;
+  private double wantedRightPosition = 0;
+  private double wantedLeftDuty = 0;
+  private double wantedRightDuty = 0;
 
   /** Creates a new ClimbCommand. */
-  public ClimbCommand(ClimbSubsystem climbSubsystem, Chassis chassis) {
-    this.climbSubsystem = climbSubsystem;
-    this.chassis = chassis;
-    addRequirements(climbSubsystem, chassis);
-    // Use addRequirements() here to declare subsystem dependencies.
+  public ClimbCommand() {
+    this.climbSubsystem = ClimbSubsystem.getInstance();
+    addRequirements(climbSubsystem);
+
+
+  }
+
+  @Override
+  public void initSendable(SendableBuilder builder) {
+    super.initSendable(builder);
+    builder.addDoubleProperty("Wanted Left Duty", () -> wantedLeftDuty, (x) -> wantedLeftDuty = x);
+    builder.addDoubleProperty("Wanted Right Duty", () -> wantedRightDuty, (x) -> wantedRightDuty = x);
+    // builder.addDoubleProperty("Wanted Left Position", () -> wantedLeftPosition, (x) -> wantedLeftPosition = x);
+    // builder.addDoubleProperty("Wanted Right Position", () -> wantedRightPosition, (x) -> wantedRightPosition = x);
   }
 
   // Called when the command is initially scheduled.
   @Override
   public void initialize() {
-    driveTimer.stop();
-    driveTimer.reset();
-    chassis.stop();
-    ;
   }
 
   // Called every time the scheduler runs while the command is scheduled.
@@ -44,45 +49,43 @@ public class ClimbCommand extends Command {
       climbSubsystem.stop();
       break;
 
-      case OPENING:
-        climbSubsystem.setPosition(ClimbConstants.OPEN_POSITION, ClimbConstants.OPEN_POSITION);
-        if (climbSubsystem.isAtTarget(ClimbConstants.OPEN_POSITION)) {
-          climbSubsystem.stop();
-          driveTimer.restart();
-          if(climbSubsystem.isAutoClimb()){
-            climbSubsystem.setState(ClimbState.DRIVING);
-          }
-        }
+      case PREPARE_TO_CLIMB:
+        climbSubsystem.setLeftPosition(ClimbConstants.OPEN_POSITION);
+        climbSubsystem.setRightPosition(ClimbConstants.OPEN_POSITION);
         break;
 
-      case DRIVING:
-        if (driveTimer.hasElapsed(ClimbConstants.DRIVE_TIME)) {
-          driveTimer.stop();
-          chassis.stop();
-          if(climbSubsystem.isAutoClimb()){
-            climbSubsystem.setState(ClimbState.CLIMBING);
-          }
-        } else {
-          chassis.setSpeedsRobotRel((new ChassisSpeeds(ClimbConstants.DRIVE_SPEED, 0, 0)));
-        }
-        break;
+      // case CLIMBING:
+      //   climbSubsystem.climbAndBalance(ClimbConstants.TARGET_CLIMB_HEIGHT);
+      //   if (climbSubsystem.isAtTarget(ClimbConstants.TARGET_CLIMB_HEIGHT) && climbSubsystem.isBalanced()) {
+      //   }
+      //   break;
 
       case CLIMBING:
-        climbSubsystem.climbAndBalance(ClimbConstants.TARGET_CLIMB_HEIGHT);
-        if (climbSubsystem.isAtTarget(ClimbConstants.TARGET_CLIMB_HEIGHT) && climbSubsystem.isBalanced()) {
-          if(climbSubsystem.isAutoClimb()){
-            climbSubsystem.setState(ClimbState.FINISHED);
-          }
+        if(climbSubsystem.isLeftClosed() || climbSubsystem.isRightClosed()) {
+          climbSubsystem.stop();
+        } else {
+          climbSubsystem.climbAndBalance();
         }
-        break;
-
-      case FINISHED:
-        climbSubsystem.stop();
         break;
 
       case GET_OFF_CLIMB:
-        climbSubsystem.setPosition(ClimbConstants.OPEN_POSITION, ClimbConstants.OPEN_POSITION);
+        climbSubsystem.setLeftPosition(ClimbConstants.OPEN_POSITION);
+        climbSubsystem.setRightPosition(ClimbConstants.OPEN_POSITION);
       break;
+
+      case CLOSED:
+        climbSubsystem.setLeftPosition(ClimbConstants.CLOSED_POSITION);
+        climbSubsystem.setRightPosition(ClimbConstants.CLOSED_POSITION);
+      break;
+
+      case TESTING:
+        climbSubsystem.setLeftDuty(wantedLeftDuty);
+        climbSubsystem.setRightDuty(wantedRightDuty);
+
+        // climbSubsystem.setLeftPosition(wantedLeftPosition);
+        // climbSubsystem.setRightPosition(wantedRightPosition);
+      break;
+      
       default:
         climbSubsystem.setState(ClimbState.IDLE);
     }

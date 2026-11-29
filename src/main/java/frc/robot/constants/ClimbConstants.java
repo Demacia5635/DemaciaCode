@@ -48,6 +48,7 @@ public class ClimbConstants {
     public static final LimitSwitchConfig RIGHT_SWITCH_CONFIG = new LimitSwitchConfig(RIGHT_LIMIT_SWITCH_NAME, RIGHT_LIMIT_SWITCH_CHANNEL);
 
     public static final double OPEN_POSITION = 0.0;
+    public static final double CLOSED_POSITION = 0.0;
     public static final double TARGET_CLIMB_HEIGHT = 0.0;
     public static final double BALANCE_FACTOR = 0.0;
     public static final double MAX_BALANCE_CORRECTION = 0.0;
@@ -59,12 +60,11 @@ public class ClimbConstants {
 
     public enum ClimbState {
         IDLE,
-        OPENING,
-        DRIVING,
+        PREPARE_TO_CLIMB,
         CLIMBING,
-        FINISHED,
-        AUTO_CLIMB,
-        GET_OFF_CLIMB
+        GET_OFF_CLIMB,
+        CLOSED,
+        TESTING
     }
 
 }

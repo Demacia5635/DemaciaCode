@@ -6,7 +6,6 @@ import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import frc.demacia.utils.controller.CommandController;
 import frc.demacia.utils.controller.CommandController.ControllerType;
 import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.InstantCommand;
 import frc.demacia.RobotPose.RobotPose;
 import frc.robot.vision.VisionConstants;
 import frc.demacia.utils.chassis.Chassis;
@@ -39,7 +38,7 @@ public class RobotContainer implements Sendable {
     SmartDashboard.putData("RC", this);
     Chassis.initialize(Mk4iChassisConstants.CHASSIS_CONFIG);
     chassis = Chassis.getInstance();
-    climbSubsystem = new ClimbSubsystem(chassis.gyro);
+    climbSubsystem = ClimbSubsystem.getInstance();
     RobotPose.initialize(
         RobotCChassisConstants.STATE_STD,
         VisionConstants.visionConfig);
@@ -50,8 +49,7 @@ public class RobotContainer implements Sendable {
   }
 
   private void configureBindings() {
-    controller.downButton().onTrue(new ClimbCommand(climbSubsystem, chassis)
-      .beforeStarting(new InstantCommand(()-> climbSubsystem.enableAutoClimb()))
+    controller.downButton().onTrue(new ClimbCommand()
       .onlyIf(climbSubsystem::isCalibrated));
   }
 

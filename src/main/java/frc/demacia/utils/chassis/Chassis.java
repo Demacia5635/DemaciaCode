@@ -115,6 +115,10 @@ public class Chassis extends SubsystemBase {
         }
         return cancoders;
     }
+    
+    public Pigeon getGyro() {
+        return gyro;
+    }
 
     public Rotation2d getGyroAngle() {
         return gyro.getGyroAngle();
