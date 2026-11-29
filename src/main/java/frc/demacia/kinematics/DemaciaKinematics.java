@@ -210,24 +210,20 @@ public class DemaciaKinematics {
     }
 
     public void linearAccelerationLimit(ChassisSpeeds speeds) {
+        double tgtV = Math.hypot(speeds.vxMetersPerSecond, speeds.vyMetersPerSecond);
+        double curV = Math.hypot(lastSpeeds.vxMetersPerSecond, lastSpeeds.vyMetersPerSecond);
+        double tgtv1 = MathUtil.clamp(tgtV, curV - MAX_DELTA_V, curV + MAX_DELTA_V);
+        double ratio;
+        if(Math.abs(tgtV)<10E-2) {
+            if(Math.abs(tgtv1)<10E-2) 
+                return;
 
-        Translation2d speedsTranslation = new Translation2d(speeds.vxMetersPerSecond, speeds.vyMetersPerSecond);
-        Translation2d lastSpeedsTranslation = new Translation2d(lastSpeeds.vxMetersPerSecond,
-                lastSpeeds.vyMetersPerSecond);
-
-        double normDiff = lastSpeedsTranslation.getNorm() - speedsTranslation.getNorm();
-
-        Log.log("" + normDiff + speedsTranslation + lastSpeedsTranslation);
-
-        if (MAX_LINEAR_ACCEL * CYCLE_DT < Math.abs(normDiff)) {
-            speedsTranslation = new Translation2d(lastSpeedsTranslation.getNorm() + MAX_LINEAR_ACCEL * CYCLE_DT * (- Math.signum(normDiff)),
-                    speedsTranslation.getAngle());
+            ratio = tgtv1/curV;
+        } else{
+            ratio = tgtv1/tgtV;
         }
-        Log.log("" + speedsTranslation);
-
-        speeds.vxMetersPerSecond = speedsTranslation.getX();
-        speeds.vyMetersPerSecond = speedsTranslation.getY();
-
+        speeds.vxMetersPerSecond = speeds.vxMetersPerSecond * ratio;
+        speeds.vyMetersPerSecond = speeds.vyMetersPerSecond * ratio;
     }
 
     public void radialAccelerationLimit(ChassisSpeeds speeds) {
