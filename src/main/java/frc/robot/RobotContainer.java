@@ -7,7 +7,6 @@ import frc.demacia.utils.controller.CommandController;
 import frc.demacia.utils.controller.CommandController.ControllerType;
 import edu.wpi.first.wpilibj2.command.Command;
 import frc.demacia.RobotPose.RobotPose;
-import frc.robot.vision.VisionConstants;
 import frc.demacia.utils.chassis.Chassis;
 import frc.demacia.utils.chassis.DriveCommand;
 import frc.robot.chassis.RobotCChassisConstants;
@@ -37,7 +36,7 @@ public class RobotContainer implements Sendable {
 
     RobotPose.initialize(
       RobotCChassisConstants.STATE_STD, 
-      VisionConstants.visionConfig);
+      RobotCChassisConstants.VisionConstants.visionConfig);
 
     configureBindings();
     setDefaultCommands();
@@ -53,7 +52,7 @@ public class RobotContainer implements Sendable {
   }
 
   private void setController() {
-
+    
   }
 
   @Override
