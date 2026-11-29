@@ -61,7 +61,7 @@ public abstract class BaseMotorConfig<T extends BaseMotorConfig<T>> {
     public MotorControllerType motorClass = MotorControllerType.TalonFX;
     public String name;
 
-    public double maxCurrent = 10;
+    public double maxCurrent = 20;
     public double maxVolt = 12;
     public double minVolt = -12;
     public double rampUpTime = 0.3;
