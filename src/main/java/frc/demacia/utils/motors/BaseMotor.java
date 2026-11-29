@@ -204,24 +204,16 @@ public abstract class BaseMotor implements MotorInterface {
     }
 
     if (stallConfirmTimer.isRunning() && !isStuck && stallConfirmTimer.hasElapsed(config.stallConfirmSeconds) && !stuckDurationTimer.isRunning()) {
-        Log.log("2222222222");
-        Log.log(isStuck);
-        Log.log(stallConfirmTimer.get() + "time1");
-        Log.log(stuckDurationTimer.get() + "time");
         stallConfirmTimer.stop();
         stallConfirmTimer.reset();
         stuckDurationTimer.reset();
         stuckDurationTimer.start();
         isStuck = true;
-        Log.alert("the motor " + getName() + " is stuck")
-        .withDescription("you can use releaseStuck in elastic to release it, if it is not stuck think about changing the DetectStall Config");
+        // Log.alert("the motor " + getName() + " is stuck")
+        // .withDescription("you can use releaseStuck in elastic to release it, if it is not stuck think about changing the DetectStall Config");
     }
 
     if (isStuck && stuckDurationTimer.hasElapsed(config.stuckDurationSeconds)) {
-        Log.log("1111111");
-        Log.log(config.stuckDurationSeconds + "wanted");
-        Log.log(stallConfirmTimer.get() + "time1");
-        Log.log(stuckDurationTimer.get() + "time");
         stuckDurationTimer.stop();
         stuckDurationTimer.reset();
         isStuck = false;
