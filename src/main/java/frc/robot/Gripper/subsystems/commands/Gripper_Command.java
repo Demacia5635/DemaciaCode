@@ -14,38 +14,33 @@ public class Gripper_Command extends Command {
   // =========================================================================
 
   private final SubsystemGripper gripperSub;
-  private double targetPitchRadians;
-  private double targetRollRadians;
+  private double targetPitchRadians = 0;
+  private double targetRollRadians = 0;
 
   // =========================================================================
   // Constructor
   // =========================================================================
 
   public Gripper_Command(
-      SubsystemGripper gripperSub,
-      double targetPitchRadians,
-      double targetRollRadians) {
+      SubsystemGripper gripperSub) {
     this.gripperSub = gripperSub;
-    this.targetPitchRadians = targetPitchRadians;
-    this.targetRollRadians = targetRollRadians;
     addRequirements(gripperSub);
 
     SmartDashboard.putData("Gripper Command", this);
   }
 
+  
   @Override
   public void initSendable(SendableBuilder builder) {
     super.initSendable(builder);
     builder.addDoubleProperty(
         "Target Pitch (Deg)",
         () -> Math.toDegrees(targetPitchRadians),
-        (deg) -> targetPitchRadians = Math.toRadians(deg)
-    );
+        (deg) -> targetPitchRadians = Math.toRadians(deg));
     builder.addDoubleProperty(
         "Target Roll (Deg)",
         () -> Math.toDegrees(targetRollRadians),
-        (deg) -> targetRollRadians = Math.toRadians(deg)
-    );
+        (deg) -> targetRollRadians = Math.toRadians(deg));
   }
 
   // =========================================================================
@@ -53,7 +48,8 @@ public class Gripper_Command extends Command {
   // =========================================================================
 
   @Override
-  public void initialize() {}
+  public void initialize() {
+  }
 
   @Override
   public void execute() {
@@ -63,22 +59,23 @@ public class Gripper_Command extends Command {
         gripperSub.stopWristMotors();
         break;
 
-      case POSE1:
+      case POSE1, POSE2:
+        if (gripperSub.SecuringClaw()) {
+          gripperSub.setClawPower(0);
+        } else {
+          gripperSub.setClawPower(POWER_CLAW);
+        }
         // Pitch: 45°, Roll: 90°
-        targetPitchRadians = POSE1_PITCH_RADIANS;
-        targetRollRadians = POSE1_ROLL_RADIANS;
-        gripperSub.setWristPositionRadians(targetPitchRadians, targetRollRadians);
-        break;
+        gripperSub.setWristPositionRadians(gripperSub.getState().targetPitchRadians,
+            gripperSub.getState().targetRollRadians);
 
-      case POSE2:
-        // Pitch: 0°, Roll: 0°
-        targetPitchRadians = POSE2_PITCH_RADIANS;
-        targetRollRadians = POSE2_ROLL_RADIANS;
-        gripperSub.setWristPositionRadians(targetPitchRadians, targetRollRadians);
         break;
-
       case SECURING:
-        gripperSub.runAutoBottleIntake();
+        if (gripperSub.SecuringClaw()) {
+          gripperSub.setClawPower(0);
+        } else {
+          gripperSub.setClawPower(POWER_CLAW);
+        }
         break;
 
       case MANUAL:

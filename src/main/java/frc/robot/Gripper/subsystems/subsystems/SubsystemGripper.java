@@ -13,6 +13,7 @@ import frc.demacia.utils.motors.TalonFXMotor;
 import frc.demacia.utils.motors.TalonSRXMotor;
 import frc.demacia.utils.sensors.LimitSwitch;
 import frc.demacia.utils.sensors.UltraSonicSensor;
+import frc.robot.Gripper.subsystems.constants.ConstantsGripper.GripperState;
 
 public class SubsystemGripper extends SubsystemBase {
 
@@ -20,11 +21,6 @@ public class SubsystemGripper extends SubsystemBase {
   // Enums & State
   // =========================================================================
 
-  public enum CalibrateSide {
-    NONE,
-    LEFT,
-    RIGHT
-  }
 
   private GripperState state = GripperState.IDLE;
   private CalibrateSide calibrateSide = CalibrateSide.NONE;
@@ -141,16 +137,16 @@ public class SubsystemGripper extends SubsystemBase {
     return m_snowblowerClawMotor.getCurrentCurrent();
   }
 
-  public void runAutoBottleIntake() {
-    double distance = getBottleDistanceMeters();
+
+   public boolean SecuringClaw() {
+   double distance = getBottleDistanceMeters();
     if (DISTANCE_TO_BOTTLE < distance && DISTANCE_TO_BOTTLE_CLAMP > distance && !isBottleSecured) {
-      setClawPower(0);
-      LogManager.log("Bottle clamped - stopping claw");
-    } else if (DISTANCE_TO_BOTTLE > distance && DISTANCE_TO_BOTTLE_CLAMP > distance && !isBottleSecured) {
-      setClawPower(0.6);
-      LogManager.log("Bottle detected - intaking");
-    }
-  }
+          return true;
+   } else if(DISTANCE_TO_BOTTLE > distance && DISTANCE_TO_BOTTLE_CLAMP > distance && !isBottleSecured) {
+          return false;
+        }
+        return false;
+      }
 
   // =========================================================================
   // Sensors & Limit Switches
@@ -182,7 +178,7 @@ public class SubsystemGripper extends SubsystemBase {
     m_krakenRoll.setPositionVoltage(targetPitchRadians - targetRollRadians);
   }
 
-  public void setpowerwrist(double powerPitch, double powerRoll) {
+  public void setPowerWrist(double powerPitch, double powerRoll) {
     m_krakenPitch.setDuty(powerPitch + powerRoll);
     m_krakenRoll.setDuty(powerPitch - powerRoll);
   }
@@ -198,22 +194,20 @@ public class SubsystemGripper extends SubsystemBase {
   }
 
   public void Rightcalibrate() {
-    setpowerwrist(0.6, 0.6);
     if (isPitchAtHomeLimit()) {
       stopWristMotors();
       m_krakenPitch.setEncoderPosition(0);
       m_krakenRoll.setEncoderPosition(0);
-      ZeroPositionCalibrte = 0;
+      ZeroPositionCalibrate = 0;
     }
   }
 
   public void Leftcalibrate() {
-    setpowerwrist(-0.6, -0.6);
     if (isPitchAtHomeLimit()) {
       stopWristMotors();
       m_krakenPitch.setEncoderPosition(0);
       m_krakenRoll.setEncoderPosition(0);
-      ZeroPositionCalibrte = 0;
+      ZeroPositionCalibrate = 0;
     }
   }
 

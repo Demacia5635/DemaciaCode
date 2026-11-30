@@ -3,7 +3,7 @@ package frc.robot.Gripper.subsystems.commands;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import frc.robot.Gripper.subsystems.subsystems.SubsystemGripper;
-import frc.robot.Gripper.subsystems.subsystems.SubsystemGripper.CalibrateSide;
+import frc.robot.Gripper.subsystems.constants.ConstantsGripper.CalibrateSide;
 
 public class Calibrate extends Command {
 
@@ -22,15 +22,20 @@ public class Calibrate extends Command {
   public void execute() {
     switch (gripperSub.getCalibrateSide()) {
       case LEFT:
-        gripperSub.Leftcalibrate();
-        break;
+      gripperSub.setPowerWrist(-0.6, -0.6);
+      gripperSub.Leftcalibrate();
+      break;
       case RIGHT:
-        gripperSub.Rightcalibrate();
-        break;
+      gripperSub.setPowerWrist(0.6, 0.6);
+      gripperSub.Rightcalibrate();  
+      break;       
       case NONE:
+        gripperSub.stopWristMotors();
+        break;
       default:
         gripperSub.stopWristMotors();
         break;
+        
     }
   }
 

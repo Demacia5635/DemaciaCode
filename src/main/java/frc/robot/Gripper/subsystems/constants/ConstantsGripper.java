@@ -9,7 +9,7 @@ import frc.demacia.utils.sensors.UltraSonicSensorConfig;
 public class ConstantsGripper {
 
     // --------------------------------------------------------- Calibration ------------------------------------------------------------
-    public static double ZeroPositionCalibrte = 0;
+    public static double ZeroPositionCalibrate = 0;
 
     // --------------------------------------------------------- Limit Switches ---------------------------------------------------------
     public static final int KRAKEN_ROLL_LIMIT_SWITCH_ID = -1;
@@ -31,13 +31,11 @@ public class ConstantsGripper {
 
     private static final boolean IS_BRAKE = true;
     private static final boolean IS_INVERTED = false;
-    private static final double GEAR_RATIO = 1;
-    private static final double RAMP_TIME = 0;
-    private static final double MAX_VOLT = 12;
-    private static final double MAX_CURRENT = 40;
-    public static final double KRAKEN_PITCH_MIN_RADIANS = -1.57079633; // -90 degrees
-    public static final double KRAKEN_PITCH_MAX_RADIANS = 1.57079633;  // 90 degrees
-
+    private static final double GEAR_RATIO = 1; //TODO
+    private static final double RAMP_TIME = 0.5; // seconds3
+    private static final double MAX_CURRENT = 10;
+    public static final double KRAKEN_PITCH_MIN_RADIANS  = Math.toRadians(-90); // -90 degrees
+    public static final double KRAKEN_PITCH_MAX_RADIANS = Math.toRadians(90); // 90 degrees
     // --------------------------------------------------- Kraken Roll (TalonFX) --------------------------------------------------------
     public static final double ROLL_KP = 0;
     public static final double ROLL_KI = 0;
@@ -57,7 +55,6 @@ public class ConstantsGripper {
         .withInvert(IS_INVERTED)
         .withRadiansMotor(GEAR_RATIO)
         .withRampTime(RAMP_TIME)
-        .withVolts(MAX_VOLT)
         .withCurrent(MAX_CURRENT);
 
     // -------------------------------------------------- Kraken Pitch (TalonFX) --------------------------------------------------------
@@ -79,7 +76,6 @@ public class ConstantsGripper {
         .withInvert(IS_INVERTED)
         .withRadiansMotor(GEAR_RATIO)
         .withRampTime(RAMP_TIME)
-        .withVolts(MAX_VOLT)
         .withCurrent(MAX_CURRENT);
 
     // ------------------------------------------------- Snowblower Claw (TalonSRX) -----------------------------------------------------
@@ -97,13 +93,24 @@ public class ConstantsGripper {
     );
 
     // ------------------------------------------------------- States & Poses -----------------------------------------------------------
-    public enum GripperState {
-        IDLE,
-        POSE1,
-        POSE2,
-        SECURING,
-        MANUAL
+    public static enum GripperState {
+        IDLE(0,0),
+        POSE1(ConstantsGripper.POSE1_PITCH_RADIANS, ConstantsGripper.POSE1_ROLL_RADIANS),
+        POSE2(ConstantsGripper.POSE2_PITCH_RADIANS, ConstantsGripper.POSE2_ROLL_RADIANS),
+        SECURING(0,0),
+        MANUAL(0,0);
+
+     public double targetPitchRadians;
+     public double targetRollRadians;
+         GripperState(double targetPitchRadians, double targetRollRadians) {
+            this.targetPitchRadians = targetPitchRadians;
+            this.targetRollRadians = targetRollRadians;
+        }
+        
     }
+    
+    
+   
 
     public enum CalibrateSide {
         NONE,
@@ -118,4 +125,5 @@ public class ConstantsGripper {
     // Pose 2: Pitch 0°, Roll 0°
     public static final double POSE2_PITCH_RADIANS = Math.toRadians(0.0);
     public static final double POSE2_ROLL_RADIANS = Math.toRadians(0.0);
+    public static final double POWER_CLAW = 0.6;
 }
