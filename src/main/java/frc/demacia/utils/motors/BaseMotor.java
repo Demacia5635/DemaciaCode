@@ -174,6 +174,7 @@ public abstract class BaseMotor implements MotorInterface {
       }
 
       stallMonitoredMotors.add(this);
+      isStuck = false;
       stallConfirmTimer = new Timer();
       stuckDurationTimer = new Timer();
     }
@@ -192,27 +193,27 @@ public abstract class BaseMotor implements MotorInterface {
     boolean isStuckNow = Math.abs(getCurrentCurrent()) >= config.highCurrentThreshold && 
       Math.abs(getCurrentVelocity()) <= config.lowVelocityThreshold;
 
-    if (isStuckNow && !stallConfirmTimer.isRunning() && !stuckDurationTimer.isRunning()){
+    if (isStuckNow && !isStuck && !stallConfirmTimer.isRunning() && !stuckDurationTimer.isRunning()){
       stallConfirmTimer.reset();    
       stallConfirmTimer.start();
     }
 
-    if (stallConfirmTimer.isRunning() && !isStuckNow) {
-        stallConfirmTimer.stop();
-        stallConfirmTimer.reset();
+    if (stallConfirmTimer.isRunning() && !isStuckNow && !isStuck) {
+      stallConfirmTimer.stop();
+      stallConfirmTimer.reset();
     }
 
-    if (isStuckNow && stallConfirmTimer.hasElapsed(config.stallConfirmSeconds) && !stuckDurationTimer.isRunning()) {
+    if (stallConfirmTimer.isRunning() && !isStuck && stallConfirmTimer.hasElapsed(config.stallConfirmSeconds) && !stuckDurationTimer.isRunning()) {
         stallConfirmTimer.stop();
         stallConfirmTimer.reset();
         stuckDurationTimer.reset();
         stuckDurationTimer.start();
         isStuck = true;
-        Log.alert("the motor " + getName() + " is stuck")
-        .withDescription("you can use releaseStuck in elastic to release it, if it is not stuck think about changing the DetectStall Config");
+        // Log.alert("the motor " + getName() + " is stuck")
+        // .withDescription("you can use releaseStuck in elastic to release it, if it is not stuck think about changing the DetectStall Config");
     }
 
-    if (stuckDurationTimer.hasElapsed(config.stuckDurationSeconds)) {
+    if (isStuck && stuckDurationTimer.hasElapsed(config.stuckDurationSeconds)) {
         stuckDurationTimer.stop();
         stuckDurationTimer.reset();
         isStuck = false;
