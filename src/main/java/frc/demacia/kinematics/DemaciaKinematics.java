@@ -214,8 +214,8 @@ public class DemaciaKinematics {
         double curV = Math.hypot(lastSpeeds.vxMetersPerSecond, lastSpeeds.vyMetersPerSecond);
         double tgtv1 = MathUtil.clamp(tgtV, curV - MAX_DELTA_V, curV + MAX_DELTA_V);
         double ratio;
-        if(Math.abs(tgtV)<10E-2) {
-            if(Math.abs(tgtv1)<10E-2) 
+        if(Math.abs(tgtV)<MIN_VELOCITY) {
+            if(Math.abs(tgtv1)<MIN_VELOCITY) 
                 return;
 
             ratio = tgtv1/curV;
