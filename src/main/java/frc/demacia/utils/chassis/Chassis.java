@@ -15,7 +15,6 @@ import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.demacia.RobotPose.RobotPose;
-import frc.demacia.kinematics.DemaciaKinematics;
 import frc.demacia.utils.log.Log;
 import frc.demacia.utils.sensors.Cancoder;
 import frc.demacia.utils.sensors.Pigeon;
@@ -37,8 +36,6 @@ public class Chassis extends SubsystemBase {
 
     public SwerveModule[] modules;
     public Pigeon gyro;
-    
-    private DemaciaKinematics demaciaKinematics;
 
     private ChassisSpeeds lastSpeedsFieldRel = new ChassisSpeeds();
     private double lastAccelTime = Timer.getFPGATimestamp();
@@ -74,7 +71,6 @@ public class Chassis extends SubsystemBase {
         }
         gyro = new Pigeon(chassisConfig.pigeonConfig);
 
-        demaciaKinematics = new DemaciaKinematics(modulePositions);
 
         addLog();
     }

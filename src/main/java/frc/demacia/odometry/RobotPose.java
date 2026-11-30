@@ -18,11 +18,10 @@ import edu.wpi.first.math.numbers.N1;
 import edu.wpi.first.math.numbers.N3;
 import edu.wpi.first.wpilibj.BuiltInAccelerometer;
 import edu.wpi.first.wpilibj.Timer;
+import frc.demacia.RobotPose.Vision.VisionSource;
+import frc.demacia.RobotPose.Vision.VisionTypes.Quest;
 import frc.demacia.utils.chassis.Chassis;
-import frc.demacia.utils.log.LogManager;
-import frc.demacia.vision.subsystem.Quest;
-import frc.demacia.vision.utils.Vision;
-import frc.demacia.vision.utils.VisionConstants;
+import frc.robot.chassis.RobotCChassisConstants.VisionConstants;
 
 public class RobotPose {
 
@@ -32,7 +31,8 @@ public class RobotPose {
 
     private static RobotPose instance;
 
-    private Vision vision;
+    private VisionSource visionSource;
+    // private Vision vision;
     private SwerveDrivePoseEstimator poseEstimator;
     private Quest quest;
 
@@ -48,9 +48,10 @@ public class RobotPose {
 
     private RobotPose(SwerveDriveKinematics kinematics, Rotation2d gyroAngle,
             SwerveModulePosition[] modulePositions, Matrix<N3, N1> stateSTD, Matrix<N3, N1> questSTD) {
-        this.vision = new Vision((VisionConstants.Tags.TAGS_ARRAY));
+        // this.vision = new Vision((VisionConstants.Tags.TAGS_ARRAY));
+        this.visionSource = new VisionSource();
 
-        this.quest = new Quest();
+        this.quest = new Quest(VisionConstants.QUEST_CONFIG);
         this.questSTD = questSTD;
         this.questSTDWhileShooting = new Matrix<N3, N1>(new SimpleMatrix(new double[] { 0.3, 0.3, 0 }));
         this.visionSTD = new Matrix<N3, N1>(new SimpleMatrix(new double[] { 0.3, 0.3, 0 }));
