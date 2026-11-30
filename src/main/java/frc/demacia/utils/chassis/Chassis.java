@@ -16,6 +16,7 @@ import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.demacia.RobotPose.RobotPose;
 import frc.demacia.kinematics.DemaciaKinematics;
+import frc.demacia.utils.RobotCommon;
 import frc.demacia.utils.log.Log;
 import frc.demacia.utils.sensors.Cancoder;
 import frc.demacia.utils.sensors.Pigeon;
@@ -169,23 +170,23 @@ public class Chassis extends SubsystemBase {
         }
     }
 
-    public void setSpeedsFieldRel(ChassisSpeeds fieldRelSpeeds){
-        setSpeedsRobotRel(ChassisSpeeds.fromFieldRelativeSpeeds(fieldRelSpeeds, Chassis.getInstance().getGyroAngle()));
+    public void setSpeedsRobotRel(ChassisSpeeds fieldRelSpeeds){
+        setSpeedsFieldRel(ChassisSpeeds.fromRobotRelativeSpeeds(fieldRelSpeeds, Chassis.getInstance().getGyroAngle()));
     }
     
-    public void setSpeedsRobotRel(ChassisSpeeds robotRelSpeeds) {
+    public void setSpeedsFieldRel(ChassisSpeeds robotRelSpeeds) {
         boolean isStopped = Math.abs(robotRelSpeeds.vxMetersPerSecond) < 0.01 &&
             Math.abs(robotRelSpeeds.vyMetersPerSecond) < 0.01 &&
-            Math.abs(robotRelSpeeds.omegaRadiansPerSecond) < 0.01;
+            Math.abs(robotRelSpeeds.omegaRadiansPerSecond) < 0.01; //TODO: change this to an omega and for the hypot of it
 
-        SwerveModuleState[] states = new SwerveModuleState[4];
+        SwerveModuleState[] states = new SwerveModuleState[4]; //TODO: take the 4 modules from another place
         if (isStopped) {
             for (int i = 0; i < states.length; i++) {
                 states[i] = new SwerveModuleState(0, lastAngles[i]);
             }
         } else {
             states = demaciaKinematics.toSwerveModuleStates(robotRelSpeeds);
-            // Log.log(states[0] + ", " + states[1] + ", " + states[2] + ", " + states[3]);
+            
             for (int i = 0; i < lastAngles.length; i++) {
                 lastAngles[i] = states[i].angle;
             }
@@ -193,8 +194,9 @@ public class Chassis extends SubsystemBase {
         setModuleStates(states);
 
         if (RobotBase.isSimulation()) {
-            gyro.getSimState().setRawYaw(Math.toDegrees(gyro.getCurrentYaw() + robotRelSpeeds.omegaRadiansPerSecond * 0.02));
+            gyro.getSimState().setRawYaw(Math.toDegrees(gyro.getCurrentYaw() + robotRelSpeeds.omegaRadiansPerSecond * RobotCommon.CYCLE_DT));
         }
+        
     }
 
     public void setSteerPositions(double[] positions) {
