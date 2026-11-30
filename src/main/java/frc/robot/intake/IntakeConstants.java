@@ -63,12 +63,12 @@ public class IntakeConstants {
 
         public static final double INTAKE_DEPLOY_MIN_LIMIT = Math.toRadians(-10); // TODO
         public static final double INTAKE_DEPLOY_MAX_LIMIT = Math.toRadians(140); // TODO
-        public static final double INTAKE_DEPLOY_ALLOWED_POS = Math.toRadians(105); // TODO
+        public static final double INTAKE_DEPLOY_ALLOWED_POS = Math.toRadians(115); // TODO
         public static final double INTAKE_DEPLOY_CALIBRATION_POWER = 0.2;
         public static final double INTAKE_DEPLOY_CALIBRATION_RESET_POS = Math.toRadians(130);
 
         public static final double INTAKE_DEPLOY_CLOSED = Math.toRadians(130);
-        public static final double INTAKE_DEPLOY_MIDDLE = Math.toRadians(90);
+        public static final double INTAKE_DEPLOY_MIDDLE = Math.toRadians(100);
         public static final double INTAKE_DEPLOY_OPEN = Math.toRadians(0);
     }
 
@@ -82,10 +82,10 @@ public class IntakeConstants {
 
     public static enum IntakeStates implements MechanismState {
         INTAKING(0.7, IntakeDeployConstants.INTAKE_DEPLOY_OPEN), // TODO
-        POOPING(0.7, IntakeDeployConstants.INTAKE_DEPLOY_OPEN), // TODO
+        POOPING(-0.7, IntakeDeployConstants.INTAKE_DEPLOY_OPEN), // TODO
         CLOSED(0.0, IntakeDeployConstants.INTAKE_DEPLOY_CLOSED), // TODO
         MIDDLE(0.0, IntakeDeployConstants.INTAKE_DEPLOY_MIDDLE), // TODO
-        SHOOTING(0.2, IntakeDeployConstants.INTAKE_DEPLOY_MIDDLE); // TODO
+        SHOOTING(0.5, IntakeDeployConstants.INTAKE_DEPLOY_MIDDLE); // TODO
 
         private final double[] values;
         private IntakeStates(double rollersPower, double deployAngle) { this.values = new double[] {rollersPower, deployAngle}; }

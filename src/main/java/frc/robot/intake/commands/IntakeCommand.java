@@ -23,11 +23,10 @@ public class IntakeCommand extends DefaultCommand<IntakeStates> {
     // Called every time the scheduler runs while the command is scheduled.
     @Override
     public void execute() {
-        if (Shinua.getInstance().isStuckMecanum() || 
-                Shinua.getInstance().isStuckShinuaRollers() || 
-                Shooter.getInstance().isStuckFeeder()) {
-                    intake.setState(POOPING);
-        }
+        // if (Shinua.getInstance().isStuckMecanum() || 
+        //         Shinua.getInstance().isStuckShinuaRollers()) {
+        //             intake.setState(POOPING);
+        // }
 
         //if state is testing or idle then getState() is null and DefaultCommand execute will handle it
         if (intake.getState() == null) {

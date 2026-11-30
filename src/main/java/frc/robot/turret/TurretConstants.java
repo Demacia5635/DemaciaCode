@@ -45,7 +45,7 @@ public class TurretConstants {
 
         public static final double TURRET_MOTOR_MIN_LIMIT = Math.toRadians(-317);
         public static final double TURRET_MOTOR_MAX_LIMIT = Math.toRadians(24);
-        public static final double TURRET_MOTOR_ALLOWED_ERROR = Math.toRadians(5);
+        public static final double TURRET_MOTOR_ALLOWED_ERROR = Math.toRadians(2);
         public static final double TURRET_MOTOR_CALIBRATION_POWER = -0.1;
         public static final double TURRET_MOTOR_CMD_CALIBRATION_RESET_POS = Math.toRadians(-317);
         public static final double TURRET_MOTOR_AUTO_CALIBRATION_RESET_POS = Math.toRadians(-317);

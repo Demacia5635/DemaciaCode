@@ -24,11 +24,11 @@ public class ShinuaCommand extends DefaultCommand<ShinuaStates> {
     // Called every time the scheduler runs while the command is scheduled.
     @Override
     public void execute() {
-        if (shinua.isStuckMecanum() || 
-                shinua.isStuckShinuaRollers() || 
-                Shooter.getInstance().isStuckFeeder()) {
-            shinua.setState(POOPING);
-        }
+        // if (shinua.isStuckMecanum() || 
+        //         shinua.isStuckShinuaRollers() || 
+        //         Shooter.getInstance().isStuckFeeder()) {
+        //     shinua.setState(POOPING);
+        // }
 
         if (!Intake.getInstance().isIntakeReady() && !mechanism.getMechanismState().equals(mechanism.IDLE_STATE)) {
             shinua.setState(NO_MECANUM);
@@ -42,6 +42,7 @@ public class ShinuaCommand extends DefaultCommand<ShinuaStates> {
  
         switch (shinua.getState()) {
             case SHOOTING:
+                Turret.getInstance().isTurretReady();
                 if (Shooter.getInstance().isShooterReady() && 
                         Turret.getInstance().isTurretReady()) {
                     shinua.setShinuaRollersPower(shinua.getValue(SHINUA_ROLLERS_NAME));

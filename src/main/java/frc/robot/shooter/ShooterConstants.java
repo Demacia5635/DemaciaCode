@@ -28,9 +28,9 @@ public class ShooterConstants {
         public static final double FLYWHEEL_KV2 = 0.00488;
         public static final double FLYWHEEL_KCOS = 0.0;
         public static final double FLYWHEEL_MAX_CURRENT = 40;
-        public static final double FLYWHEEL_HIGH_CURRENT_THRESHOLD = 30; // TODO
+        public static final double FLYWHEEL_HIGH_CURRENT_THRESHOLD = 35; // TODO
         public static final double FLYWHEEL_LOW_VELOCITY_THRESHOLD = 0.1; // TODO
-        public static final double FLYWHEEL_STALL_CONFIRM_SECONDS = 0.1; // TODO
+        public static final double FLYWHEEL_STALL_CONFIRM_SECONDS = 0.3; // TODO
 
 
         public static final TalonFXConfig FLYWHEEL_CONFIG = new TalonFXConfig(FLYWHEEL_NAME, FLYWHEEL_ID, FLYWHEEL_CANBUS)
@@ -65,9 +65,9 @@ public class ShooterConstants {
         public static final double HOOD_MAX_ACCELERATION = 16; // TODO
         public static final double HOOD_MAX_JERK = 0.0; // TODO
         public static final double HOOD_MAX_CURRENT = 12;
-        public static final double HOOD_HIGH_CURRENT_THRESHOLD = 10; // TODO
-        public static final double HOOD_LOW_VELOCITY_THRESHOLD = 0.3; // TODO
-        public static final double HOOD_STALL_CONFIRM_SECONDS = 0.1; // TODO
+        public static final double HOOD_HIGH_CURRENT_THRESHOLD = 15; // TODO
+        public static final double HOOD_LOW_VELOCITY_THRESHOLD = 0.2; // TODO
+        public static final double HOOD_STALL_CONFIRM_SECONDS = 0.2; // TODO
 
         public static final TalonFXConfig HOOD_CONFIG = new TalonFXConfig(HOOD_NAME, HOOD_ID, HOOD_CANBUS)
             .withBrake(HOOD_BRAKE)
@@ -90,7 +90,7 @@ public class ShooterConstants {
         public static final String FEEDER_NAME = "feeder";
         public static final int FEEDER_ID = 33;
         public static final Canbus FEEDER_CANBUS = Canbus.Rio; // TODO
-        public static final boolean FEEDER_BRAKE = false;
+        public static final boolean FEEDER_BRAKE = true;
         public static final boolean FEEDER_INVERT = false;
         public static final double FEEDER_MAX_CURRENT = 25;
         public static final double FEEDER_HIGH_CURRENT_THRESHOLD = 20.0; // TODO

@@ -156,7 +156,7 @@ public abstract class BaseMotor implements MotorInterface {
     SmartDashboard.putData("motors/" + getName() + "/Value Control Mode Chooser", valueControlModeChooser);
     
     if (config.highCurrentThreshold > 0) {
-      SmartDashboard.putData("motors/" + getName() + "/releaseStuck", new InstantCommand(() -> releaseStuck()));
+      SmartDashboard.putData("motors/" + getName() + "/releaseStuck", new InstantCommand(() -> releaseStuck()).ignoringDisable(true));
     }
 
     configPidFf(0);
@@ -209,6 +209,7 @@ public abstract class BaseMotor implements MotorInterface {
         stuckDurationTimer.reset();
         stuckDurationTimer.start();
         isStuck = true;
+        Log.log("the motor " + getName() + " is stuck");
         // Log.alert("the motor " + getName() + " is stuck")
         // .withDescription("you can use releaseStuck in elastic to release it, if it is not stuck think about changing the DetectStall Config");
     }
@@ -297,8 +298,8 @@ public abstract class BaseMotor implements MotorInterface {
       return;
     }
     if (isPidFfParamsZero(config.pidFfParams[getSlot()])) {
-      Log.alert(getName() + " pid and FF are all zero")
-        .withDescription("you used setVelocity in" + getName() + " but the pid and FF are all zero");
+      // Log.alert(getName() + " pid and FF are all zero")
+      //   .withDescription("you used setVelocity in" + getName() + " but the pid and FF are all zero");
     }
 
     setMotorVelocity(velocity, feedForward + velocityFeedForward(velocity));
@@ -323,8 +324,8 @@ public abstract class BaseMotor implements MotorInterface {
       return;
     }
     if (isPidFfParamsZero(config.pidFfParams[getSlot()])) {
-      Log.alert(getName() + " pid and FF are all zero")
-        .withDescription("you used setPositionVoltage in" + getName() + " but the pid and FF are all zero");
+      // Log.alert(getName() + " pid and FF are all zero")
+      //   .withDescription("you used setPositionVoltage in" + getName() + " but the pid and FF are all zero");
     }
 
     setMotorPositionVoltage(position, feedForward + positionFeedForward(position));
@@ -344,13 +345,13 @@ public abstract class BaseMotor implements MotorInterface {
       return;
     }
     if (isPidFfParamsZero(config.pidFfParams[getSlot()])) {
-      Log.alert(getName() + " pid and FF are all zero")
-        .withDescription("you used setMotion in" + getName() + " but the pid and FF are all zero");
+      // Log.alert(getName() + " pid and FF are all zero")
+      //   .withDescription("you used setMotion in" + getName() + " but the pid and FF are all zero");
     }
 
     if (config.maxVelocity == 0) {
-      Log.alert(getName() + " max velocity is zero")
-        .withDescription("you used setMotion in" + getName() + " but max velocity is zero");
+      // Log.alert(getName() + " max velocity is zero")
+      //   .withDescription("you used setMotion in" + getName() + " but max velocity is zero");
     }
 
     setMotorMotionMagic(position, feedForward + positionFeedForward(position));
@@ -426,8 +427,8 @@ public abstract class BaseMotor implements MotorInterface {
     if (config.isRadiansMotor) {
       return MathUtil.angleModulus(getCurrentPosition());
     }
-    Log.alert(getName() + " cant use getCurrentAngle")
-      .withDescription(getName() + " is not in Radians so you cant use getCurrentAngle");
+    // Log.alert(getName() + " cant use getCurrentAngle")
+    //   .withDescription(getName() + " is not in Radians so you cant use getCurrentAngle");
     return 0;
   }
 

@@ -90,13 +90,15 @@ public class RobotCChassisConstants {
               .withInvert(false)
               .withCurrent(40)
               .withRadiansMotor(STEER_GEAR_RATIO)
-              .withRampTime(RAMP_TIME_STEER),
+              .withRampTime(RAMP_TIME_STEER)
+              .withDetectStall(20, 0.1, 0.5, 0.1),
           new TalonFXConfig(name + " Drive", i * 3 + 1, CAN_BUS)
               .withPID(DRIVE_KP, DRIVE_KI, DRIVE_KD, DRIVE_KS, DRIVE_KV, DRIVE_KA, 0, 0, 0)
               .withBrake(true)
               .withInvert(false)
               .withCurrent(40)
-              .withMeterMotor(DRIVE_GEAR_RATIO, WHEEL_DIAMETER),
+              .withMeterMotor(DRIVE_GEAR_RATIO, WHEEL_DIAMETER)
+              .withDetectStall(20, 0.1, 0.5, 0.1),
           new CancoderConfig(name + " Cancoder", i * 3 + 3, CAN_BUS)
             .withInvert(false))
           .withPosion(MODULE_LOCATIONS[i])

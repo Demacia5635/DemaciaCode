@@ -77,30 +77,30 @@ public class RobotContainer implements Sendable {
   }
 
   private void setController() {
-    SmartDashboard.putData("SHOOTING", new InstantCommand(() -> {
+    controller.upButton().onTrue(new InstantCommand(() -> {
       intake.setState(IntakeConstants.IntakeStates.SHOOTING);
       shinua.setState(ShinuaConstants.ShinuaStates.SHOOTING);
       turret.setState(TurretConstants.TurretStates.SHOOTING);
       shooter.setState(ShooterConstants.ShooterStates.SHOOTING);
-    }));
-    SmartDashboard.putData("INTAKING", new InstantCommand(() -> {
+    }).ignoringDisable(true));
+    controller.downButton().onTrue(new InstantCommand(() -> {
       intake.setState(IntakeConstants.IntakeStates.INTAKING);
       shinua.setState(ShinuaConstants.ShinuaStates.NO_MECANUM);
       turret.setState(TurretConstants.TurretStates.SHOOTING);
       shooter.setState(ShooterConstants.ShooterStates.TRANCH);
-    }));
-    SmartDashboard.putData("ready to shoot", new InstantCommand(() -> {
+    }).ignoringDisable(true));
+    controller.rightButton().onTrue(new InstantCommand(() -> {
       intake.setState(IntakeConstants.IntakeStates.CLOSED);
       shinua.setState(ShinuaConstants.ShinuaStates.NOT_SHOOTING);
       turret.setState(TurretConstants.TurretStates.SHOOTING);
       shooter.setState(ShooterConstants.ShooterStates.TRANCH);
-    }));
-    SmartDashboard.putData("IDLE", new InstantCommand(() -> {
+    }).ignoringDisable(true));
+    controller.leftButton().onTrue(new InstantCommand(() -> {
       intake.setState(intake.IDLE_STATE);
       shinua.setState(shinua.IDLE_STATE);
       turret.setState(turret.IDLE_STATE);
       shooter.setState(shooter.IDLE_STATE);
-    }));
+    }).ignoringDisable(true));
   }
 
   @Override

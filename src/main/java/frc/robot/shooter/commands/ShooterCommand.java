@@ -34,15 +34,18 @@ public class ShooterCommand extends DefaultCommand<ShooterStates> {
             case SHOOTING, DELIVERY, TRANCH:
                 shooter.setFlywheelVelocity(shooter.getValue(FLYWHEEL_NAME));
                 shooter.setHoodMotion(shooter.getValue(HOOD_NAME));
-                if (Shinua.getInstance().isStuckMecanum() || 
-                        Shinua.getInstance().isStuckShinuaRollers() || 
-                        shooter.isStuckFeeder()) {
-                    shooter.setFeederPower(FEEDER_POOPING_POWER);
-                } else if (shooter.isShooterReady() && 
+                // if (Shinua.getInstance().isStuckMecanum() || 
+                //         Shinua.getInstance().isStuckShinuaRollers() || 
+                //         shooter.isStuckFeeder()) {
+                //     shooter.setFeederPower(FEEDER_POOPING_POWER);
+                // } else 
+                if (shooter.isShooterReady() && 
                         Turret.getInstance().isTurretReady()) {
                     shooter.setFeederPower(0);
                 } else {
-                    shooter.setFeederPower(shooter.getValue(FEEDER_NAME));
+                    if (shooter.getState() != ShooterStates.TRANCH) {
+                     shooter.setFeederPower(shooter.getValue(FEEDER_NAME));
+                    }
                 }
                 break;
             default:

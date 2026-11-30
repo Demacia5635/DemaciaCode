@@ -14,8 +14,8 @@ public class ShinuaConstants {
         public static final boolean SHINUA_ROLLERS_BRAKE = false;
         public static final boolean SHINUA_ROLLERS_INVERT = true;
         public static final double SHINUA_ROLLERS_RAMP_TIME = 0.6;
-        public static final double MECANUM_MAX_CURRENT = 25;
-        public static final double SHINUA_ROLLERS_HIGH_CURRENT_THRESHOLD = 20.0; // TODO
+        public static final double MECANUM_MAX_CURRENT = 30;
+        public static final double SHINUA_ROLLERS_HIGH_CURRENT_THRESHOLD = 25.0; // TODO
         public static final double SHINUA_ROLLERS_LOW_VELOCITY_THRESHOLD = 5.0; // TODO
         public static final double SHINUA_ROLLERS_STALL_CONFIRM_SECONDS = 0.2; // TODO
         public static final double SHINUA_ROLLERS_STUCK_DURATION_SECONDS = 0.2; // TODO
@@ -32,10 +32,10 @@ public class ShinuaConstants {
         public static final String MECANUM_NAME = "mecanum";
         public static final int MECANUM_ID = 41;
         public static final Canbus MECANUM_CANBUS = Canbus.Rio; // TODO
-        public static final boolean MECANUM_BRAKE = false;
+        public static final boolean MECANUM_BRAKE = true;
         public static final boolean MECANUM_INVERT = true;
-        public static final double MECANUM_MAX_CURRENT = 25;
-        public static final double MECANUM_HIGH_CURRENT_THRESHOLD = 20.0; // TODO
+        public static final double MECANUM_MAX_CURRENT = 30;
+        public static final double MECANUM_HIGH_CURRENT_THRESHOLD = 25.0; // TODO
         public static final double MECANUM_LOW_VELOCITY_THRESHOLD = 5.0; // TODO
         public static final double MECANUM_STALL_CONFIRM_SECONDS = 0.2; // TODO
         public static final double MECANUM_STUCK_DURATION_SECONDS = 0.2; // TODO
