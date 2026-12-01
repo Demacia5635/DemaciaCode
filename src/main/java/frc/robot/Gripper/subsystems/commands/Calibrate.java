@@ -8,34 +8,31 @@ import frc.robot.Gripper.subsystems.constants.ConstantsGripper.CalibrateSide;
 public class Calibrate extends Command {
 
   private final SubsystemGripper gripperSub;
+  private final double calibratePower = 0.1; // Adjust this value as needed
+
+  boolean atPitch = false;
+  boolean atRoll = false;
 
   public Calibrate(SubsystemGripper gripperSub) {
     this.gripperSub = gripperSub;
     addRequirements(gripperSub);
-    SmartDashboard.putData("Calibrate Command", this);
   }
 
   @Override
-  public void initialize() {}
+  public void initialize() {
+  }
 
   @Override
   public void execute() {
-    switch (gripperSub.getCalibrateSide()) {
-      case LEFT:
-      gripperSub.setPowerWrist(-0.6, -0.6);
-      gripperSub.Leftcalibrate();
-      break;
-      case RIGHT:
-      gripperSub.setPowerWrist(0.6, 0.6);
-      gripperSub.Rightcalibrate();  
-      break;       
-      case NONE:
+    atPitch = gripperSub.isPitchAtHomeLimit();
+    atRoll = gripperSub.isRollAtHomeLimit();
+    if(!atPitch) {
+        gripperSub.setPowerWrist(calibratePower, calibratePower);
+    } else if(!atRoll) {
+        gripperSub.setPowerWrist(calibratePower, -calibratePower);
+    } else {
         gripperSub.stopWristMotors();
-        break;
-      default:
-        gripperSub.stopWristMotors();
-        break;
-        
+        gripperSub.atCalibrationPoint();
     }
   }
 
@@ -46,10 +43,6 @@ public class Calibrate extends Command {
 
   @Override
   public boolean isFinished() {
-    CalibrateSide side = gripperSub.getCalibrateSide();
-    if (side == CalibrateSide.LEFT || side == CalibrateSide.RIGHT) {
-      return gripperSub.isPitchAtHomeLimit();
-    }
-    return false;
+    return atPitch && atRoll;
   }
 }

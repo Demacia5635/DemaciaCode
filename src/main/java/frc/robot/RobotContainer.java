@@ -31,7 +31,8 @@ public class RobotContainer implements Sendable{
   public static boolean isComp = false;
   private static boolean hasRemovedFromLog = false;
   public static boolean isRed = false;
-public static SubsystemGripper gripperSub = new SubsystemGripper();
+public static SubsystemGripper gripperSub;
+public static Tests testsCommand;
   // The robot's subsystems and commands are defined here...
 
 
@@ -45,7 +46,8 @@ public static SubsystemGripper gripperSub = new SubsystemGripper();
   public RobotContainer() {
     SmartDashboard.putData("RC", this);
     new DemaciaUtils(() -> getIsComp(), () -> getIsRed());
-    
+    gripperSub = new SubsystemGripper();
+ 
     // Configure the trigger bindings
     configureBindings();
   }
@@ -60,10 +62,8 @@ public static SubsystemGripper gripperSub = new SubsystemGripper();
    * joysticks}.
    */
 private void configureBindings() {
-  // Creates the command once so "Wrist FF Test" appears on Elastic
-  new Tests(gripperSub);
-}
 
+}
 
 
   public static boolean getIsRed() {

@@ -10,74 +10,67 @@ public class ConstantsGripper {
 
     // --------------------------------------------------------- Calibration ------------------------------------------------------------
     public static double ZeroPositionCalibrate = 0;
+    public static final double MIN_PITCH  = Math.toRadians(-90); // -90 degrees
+    public static final double MAX_PITCH = Math.toRadians(90); // 90 degrees
+    public static final double MIN_ROLL = Math.toRadians(-170); // -90 degrees
+    public static final double MAX_ROLL = Math.toRadians(170); // 90 degrees
 
     // --------------------------------------------------------- Limit Switches ---------------------------------------------------------
-    public static final int KRAKEN_ROLL_LIMIT_SWITCH_ID = -1;
-    public static final String KRAKEN_ROLL_LIMIT_SWITCH_NAME = "Kraken_Roll_Limit_Switch";
-    public static final boolean KRAKEN_ROLL_LIMIT_SWITCH_INVERTED = false;
-    public static final LimitSwitchConfig KRAKEN_ROLL_LIMIT_SWITCH_CONFIG = new LimitSwitchConfig(
-        KRAKEN_ROLL_LIMIT_SWITCH_ID, KRAKEN_ROLL_LIMIT_SWITCH_NAME
-    ).withInvert(KRAKEN_ROLL_LIMIT_SWITCH_INVERTED);
+    public static final int ROLL_LIMIT_SWITCH_ID = 1;
+    public static final String ROLL_LIMIT_SWITCH_NAME = "Roll_Limit";
+    public static final boolean ROLL_LIMIT_SWITCH_INVERTED = false;
+    public static final LimitSwitchConfig ROLL_LIMIT_SWITCH_CONFIG = new LimitSwitchConfig(
+        ROLL_LIMIT_SWITCH_ID, ROLL_LIMIT_SWITCH_NAME
+    ).withInvert(ROLL_LIMIT_SWITCH_INVERTED);
 
-    public static final int KRAKEN_PITCH_LIMIT_SWITCH_ID = -1;
-    public static final String KRAKEN_PITCH_LIMIT_SWITCH_NAME = "Kraken_Pitch_Limit_Switch";
-    public static final boolean KRAKEN_PITCH_LIMIT_SWITCH_INVERTED = false;
-    public static final LimitSwitchConfig KRAKEN_PITCH_LIMIT_SWITCH_CONFIG = new LimitSwitchConfig(
-        KRAKEN_PITCH_LIMIT_SWITCH_ID, KRAKEN_PITCH_LIMIT_SWITCH_NAME
-    ).withInvert(KRAKEN_PITCH_LIMIT_SWITCH_INVERTED);
+    public static final int PITCH_LIMIT_SWITCH_ID = 2;
+    public static final String PITCH_LIMIT_SWITCH_NAME = "Pitch_Limit";
+    public static final boolean PITCH_LIMIT_SWITCH_INVERTED = false;
+    public static final LimitSwitchConfig PITCH_LIMIT_SWITCH_CONFIG = new LimitSwitchConfig(
+        PITCH_LIMIT_SWITCH_ID, PITCH_LIMIT_SWITCH_NAME
+    ).withInvert(PITCH_LIMIT_SWITCH_INVERTED);
 
     // --------------------------------------------------- Shared Kraken Defaults -------------------------------------------------------
-    public static final Canbus KRAKEN_CANBUS = Canbus.Rio;
+    public static final Canbus MOTORS_CANBUS = Canbus.Rio;
 
     private static final boolean IS_BRAKE = true;
     private static final boolean IS_INVERTED = false;
-    private static final double GEAR_RATIO = 1; //TODO
+    private static final double GEAR_RATIO = 3; //TODO
     private static final double RAMP_TIME = 0.5; // seconds3
-    private static final double MAX_CURRENT = 10;
-    public static final double KRAKEN_PITCH_MIN_RADIANS  = Math.toRadians(-90); // -90 degrees
-    public static final double KRAKEN_PITCH_MAX_RADIANS = Math.toRadians(90); // 90 degrees
+    private static final double MAX_CURRENT = 5;
     // --------------------------------------------------- Kraken Roll (TalonFX) --------------------------------------------------------
-    public static final double ROLL_KP = 0;
-    public static final double ROLL_KI = 0;
-    public static final double ROLL_KD = 0;
-    public static final double ROLL_KS = 0;
-    public static final double ROLL_KV = 0;
-    public static final double ROLL_KA = 0;
-    public static final double ROLL_KG = 0;
+    public static final double DIFFERENTIAL_KP = 0;
+    public static final double DIFFERENTIAL_KI = 0;
+    public static final double DIFFERENTIAL_KD = 0;
+    public static final double DIFFERENTIAL_KS = 0;
+    public static final double DIFFERENTIAL_KV = 0;
+    public static final double DIFFERENTIAL_KA = 0;
+    public static final double DIFFERENTIAL_KG = 0;
 
-    public static final int KRAKEN_ROLL_ID = -1;
-    public static final String KRAKEN_ROLL_NAME = "Kraken_Roll";
-    public static final TalonFXConfig KRAKEN_ROLL_CONFIG = new TalonFXConfig(
-            KRAKEN_ROLL_ID, KRAKEN_CANBUS, KRAKEN_ROLL_NAME
+    public static final int DIFFERENTIAL1_ID = 11;
+    public static final String DIFFERENTIAL1_NAME = "Differential1";
+    public static final int DIFFERENTIAL2_ID = 12;
+    public static final String DIFFERENTIAL2_NAME = "Differential2";
+    public static final TalonFXConfig DIFFERENTIAL1_CONFIG = new TalonFXConfig(
+            DIFFERENTIAL1_ID, MOTORS_CANBUS, DIFFERENTIAL1_NAME
         )
-        .withPID(ROLL_KP, ROLL_KI, ROLL_KD, ROLL_KS, ROLL_KV, ROLL_KA, ROLL_KG)
+        .withPID(DIFFERENTIAL_KP, DIFFERENTIAL_KI, DIFFERENTIAL_KD, DIFFERENTIAL_KS, DIFFERENTIAL_KV, DIFFERENTIAL_KA, DIFFERENTIAL_KG)
         .withBrake(IS_BRAKE)
         .withInvert(IS_INVERTED)
         .withRadiansMotor(GEAR_RATIO)
         .withRampTime(RAMP_TIME)
         .withCurrent(MAX_CURRENT);
 
-    // -------------------------------------------------- Kraken Pitch (TalonFX) --------------------------------------------------------
-    public static final double PITCH_KP = 0;
-    public static final double PITCH_KI = 0;
-    public static final double PITCH_KD = 0;
-    public static final double PITCH_KS = 0;
-    public static final double PITCH_KV = 0;
-    public static final double PITCH_KA = 0;
-    public static final double PITCH_KG = 0;
-
-    public static final int KRAKEN_PITCH_ID = -1;
-    public static final String KRAKEN_PITCH_NAME = "Kraken_Pitch";
-    public static final TalonFXConfig KRAKEN_PITCH_CONFIG = new TalonFXConfig(
-            KRAKEN_PITCH_ID, KRAKEN_CANBUS, KRAKEN_PITCH_NAME
+    public static final TalonFXConfig DIFFERENTIAL2_CONFIG = new TalonFXConfig(
+            DIFFERENTIAL2_ID, MOTORS_CANBUS, DIFFERENTIAL2_NAME
         )
-        .withPID(PITCH_KP, PITCH_KI, PITCH_KD, PITCH_KS, PITCH_KV, PITCH_KA, PITCH_KG)
+        .withPID(DIFFERENTIAL_KP, DIFFERENTIAL_KI, DIFFERENTIAL_KD, DIFFERENTIAL_KS, DIFFERENTIAL_KV, DIFFERENTIAL_KA, DIFFERENTIAL_KG)
         .withBrake(IS_BRAKE)
-        .withInvert(IS_INVERTED)
+        .withInvert(!IS_INVERTED) // Opposite inversion for the second motor
         .withRadiansMotor(GEAR_RATIO)
         .withRampTime(RAMP_TIME)
         .withCurrent(MAX_CURRENT);
-
+ 
     // ------------------------------------------------- Snowblower Claw (TalonSRX) -----------------------------------------------------
     public static final int SNOWBLOWER_CLAW_ID = 32;
     public static final String SNOWBLOWER_CLAW_NAME = "Snowblower_Claw";
@@ -114,8 +107,8 @@ public class ConstantsGripper {
 
     public enum CalibrateSide {
         NONE,
-        LEFT,
-        RIGHT
+        PITCH,
+        ROLL
     }
 
     // Pose 1: Pitch 45°, Roll 90°

@@ -14,8 +14,8 @@ public class Gripper_Command extends Command {
   // =========================================================================
 
   private final SubsystemGripper gripperSub;
-  private double targetPitchRadians = 0;
-  private double targetRollRadians = 0;
+  private double targetPitch = 0;
+  private double targetRoll = 0;
 
   // =========================================================================
   // Constructor
@@ -35,12 +35,12 @@ public class Gripper_Command extends Command {
     super.initSendable(builder);
     builder.addDoubleProperty(
         "Target Pitch (Deg)",
-        () -> Math.toDegrees(targetPitchRadians),
-        (deg) -> targetPitchRadians = Math.toRadians(deg));
+        () -> Math.toDegrees(targetPitch),
+        (deg) -> targetPitch = Math.toRadians(deg));
     builder.addDoubleProperty(
         "Target Roll (Deg)",
-        () -> Math.toDegrees(targetRollRadians),
-        (deg) -> targetRollRadians = Math.toRadians(deg));
+        () -> Math.toDegrees(targetRoll),
+        (deg) -> targetRoll = Math.toRadians(deg));
   }
 
   // =========================================================================
@@ -66,7 +66,7 @@ public class Gripper_Command extends Command {
           gripperSub.setClawPower(POWER_CLAW);
         }
         // Pitch: 45°, Roll: 90°
-        gripperSub.setWristPositionRadians(gripperSub.getState().targetPitchRadians,
+        gripperSub.setWristPosition(gripperSub.getState().targetPitchRadians,
             gripperSub.getState().targetRollRadians);
 
         break;
@@ -80,7 +80,7 @@ public class Gripper_Command extends Command {
 
       case MANUAL:
         // Uses the live Target Pitch (Deg) & Target Roll (Deg) values from Elastic
-        gripperSub.setWristPositionRadians(targetPitchRadians, targetRollRadians);
+        gripperSub.setWristPosition(targetPitch, targetRoll);
         break;
     }
   }
