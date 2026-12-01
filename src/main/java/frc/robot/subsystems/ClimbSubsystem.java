@@ -28,6 +28,8 @@ public class ClimbSubsystem extends SubsystemBase {
   private final Pigeon gyro;
   private boolean leftCalibrated;
   private boolean rightCalibrated;
+  private boolean leftPulledMore;
+  private boolean rightPulledMore;
   private ClimbState state = ClimbState.IDLE;
   public static ClimbSubsystem instance;
 
@@ -39,6 +41,7 @@ public class ClimbSubsystem extends SubsystemBase {
     gyro = Chassis.getInstance().getGyro();
     SmartDashboard.putData("Climb Subsystem", this);
     SmartDashboard.putData("Climb Calibration Command", new ClimbCalibrationCommand());
+    SmartDashboard.putData("Climb Command", new ClimbCommand().onlyIf(climbSubsystem::isCalibrated));
     addSendableChooser();
     Log.putData("State", ()-> getState());
   }
@@ -148,19 +151,35 @@ public class ClimbSubsystem extends SubsystemBase {
   //     setPosition(leftTarget, rightTarget);   
   // }
 
+  public void resetPulledMore(){
+    leftPulledMore = false;
+    rightPulledMore = false;
+  }
+
   public void climbAndBalance(){
     double baseDuty = 1;
     double roll = getRoll();
-    double balanceCorrection = 0;
-    if(Math.abs(roll) > ClimbConstants.BALANCE_TOLERANCE) {
-      balanceCorrection = MathUtil.clamp(roll * ClimbConstants.BALANCE_FACTOR, -ClimbConstants.MAX_BALANCE_CORRECTION, ClimbConstants.MAX_BALANCE_CORRECTION);
+
+    if(!leftPulledMore && !rightPulledMore && Math.abs(roll) > ClimbConstants.BALANCE_TOLERANCE){
+      if(roll > 0){
+        leftPulledMore = true;
+      } else {
+        rightPulledMore = true;
+      }
     }
-    double leftTrim = Math.max(0, -balanceCorrection);
-    double rightTrim = Math.max(0, balanceCorrection);
 
-    double leftDuty = MathUtil.clamp(baseDuty - leftTrim, 0, 1);;
-    double rightDuty = MathUtil.clamp(baseDuty - rightTrim, 0, 1);
+    leftDuty = baseDuty;
+    rightDuty = baseDuty;
 
+    double balanceAdjustment = MathUtil.clamp(roll * ClimbConstants.BALANCE_FACTOR, -ClimbConstants.MAX_BALANCE_CORRECTION, ClimbConstants.MAX_BALANCE_CORRECTION);
+
+    if(leftPulledMore){
+    rightDuty = baseDuty;
+    leftDuty = MathUtil.clamp(baseDuty - Math.abs(balanceAdjustment), 0, 1);
+    } else if(rightPulledMore){
+    leftDuty = baseDuty;
+    rightDuty = MathUtil.clamp(baseDuty - Math.abs(balanceAdjustment), 0, 1);
+    }
     setLeftDuty(leftDuty);
     setRightDuty(rightDuty);
   }
