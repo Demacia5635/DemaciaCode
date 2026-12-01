@@ -16,6 +16,8 @@ import frc.demacia.utils.DemaciaUtils;
 import frc.demacia.utils.controller.CommandController;
 import frc.demacia.utils.controller.CommandController.ControllerType;
 import frc.demacia.utils.log.LogManager;
+import frc.robot.Gripper.subsystems.commands.Tests;
+import frc.robot.Gripper.subsystems.subsystems.SubsystemGripper;
 
 
 /**
@@ -29,7 +31,7 @@ public class RobotContainer implements Sendable{
   public static boolean isComp = false;
   private static boolean hasRemovedFromLog = false;
   public static boolean isRed = false;
-
+public static SubsystemGripper gripperSub = new SubsystemGripper();
   // The robot's subsystems and commands are defined here...
 
 
@@ -39,8 +41,7 @@ public class RobotContainer implements Sendable{
 
   // private final CommandPS4Controller m_driverPS4 = new CommandPS4Controller(1);
   // private final CommandXboxController m_driverXbox = new CommandXboxController(0);
-  // private final CommandController m_driverController = new CommandController();       
-  private final CommandController controller = new CommandController(0, ControllerType.kPS5);   
+    private final CommandController controller = new CommandController(0, ControllerType.kPS5);   
   public RobotContainer() {
     SmartDashboard.putData("RC", this);
     new DemaciaUtils(() -> getIsComp(), () -> getIsRed());
@@ -58,9 +59,12 @@ public class RobotContainer implements Sendable{
    * PS4} controllers or {@link edu.wpi.first.wpilibj2.command.button.CommandJoystick Flight
    * joysticks}.
    */
-  private void configureBindings() {
-  // m_driverPS4.cross().whileTrue(new RunSnowBlowerCommand(m_snowBlower, 0.5));
+private void configureBindings() {
+  // Creates the command once so "Wrist FF Test" appears on Elastic
+  new Tests(gripperSub);
 }
+
+
 
   public static boolean getIsRed() {
     return isRed;
