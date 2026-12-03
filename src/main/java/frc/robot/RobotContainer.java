@@ -15,7 +15,6 @@ import edu.wpi.first.wpilibj2.command.Command;
 import frc.demacia.RobotPose.RobotPose;
 import frc.demacia.path.DemaciaTrajectory;
 import frc.demacia.path.commands.FollowTrajectoryCommand;
-import frc.robot.vision.VisionConstants;
 import frc.demacia.utils.chassis.Chassis;
 import frc.demacia.utils.chassis.DriveCommand;
 import frc.robot.chassis.MK4iChassisConstants;
@@ -38,7 +37,7 @@ public class RobotContainer implements Sendable {
 
   public static CommandController controller = new CommandController(0, ControllerType.kPS5);
 
-  public static SwerveCommand driveCommand;
+  public static DriveCommand driveCommand;
   public static FollowTrajectoryCommand pathCommand;
   public List<Pose2d> points = new ArrayList<Pose2d>();
   public DemaciaTrajectory trajectory;
@@ -49,12 +48,13 @@ public class RobotContainer implements Sendable {
   public RobotContainer() {
     SmartDashboard.putData("RC", this);
     Chassis.initialize(MK5nChassisConstansRobotC.CHASSIS_CONFIG);
-    driveCommand = new SwerveCommand(controller, new Vision((VisionConstants.Tags.TAGS_ARRAY)));
+    // driveCommand = new SwerveCommand(controller, new Vision((VisionConstants.Tags.TAGS_ARRAY)));
+    driveCommand = new DriveCommand(controller);
     addPoints();
 
     RobotPose.initialize(
       RobotCChassisConstants.STATE_STD, 
-      VisionConstants.visionConfig);
+      RobotCChassisConstants.VisionConstants.visionConfig);
 
     configureBindings();
     setDefaultCommands();
@@ -71,7 +71,7 @@ public class RobotContainer implements Sendable {
   }
 
   private void setController() {
-
+    
   }
 
   @Override

@@ -85,6 +85,45 @@
             }
           },
           {
+            "type": "Text Display",
+            "title": "Voltage",
+            "x": 896.0,
+            "y": 0.0,
+            "width": 128.0,
+            "height": 128.0,
+            "properties": {
+              "topic": "/SmartDashboard/motors/Front Left Steer/Voltage",
+              "period": 0.06,
+              "data_type": "double"
+            }
+          },
+          {
+            "type": "Text Display",
+            "title": "Velocity",
+            "x": 1024.0,
+            "y": 0.0,
+            "width": 128.0,
+            "height": 128.0,
+            "properties": {
+              "topic": "/SmartDashboard/motors/Front Left Steer/Velocity",
+              "period": 0.06,
+              "data_type": "double"
+            }
+          },
+          {
+            "type": "Text Display",
+            "title": "Position",
+            "x": 1152.0,
+            "y": 0.0,
+            "width": 128.0,
+            "height": 128.0,
+            "properties": {
+              "topic": "/SmartDashboard/motors/Front Left Steer/Position",
+              "period": 0.06,
+              "data_type": "double"
+            }
+          },
+          {
             "type": "Boolean Box",
             "title": "Front Left Drive",
             "x": 0.0,
@@ -159,6 +198,45 @@
               "topic": "/Log/motors/Front Left Drive/current value",
               "period": 0.06,
               "data_type": "double", "show_submit_button": true
+            }
+          },
+          {
+            "type": "Text Display",
+            "title": "Voltage",
+            "x": 896.0,
+            "y": 128.0,
+            "width": 128.0,
+            "height": 128.0,
+            "properties": {
+              "topic": "/SmartDashboard/motors/Front Left Drive/Voltage",
+              "period": 0.06,
+              "data_type": "double"
+            }
+          },
+          {
+            "type": "Text Display",
+            "title": "Velocity",
+            "x": 1024.0,
+            "y": 128.0,
+            "width": 128.0,
+            "height": 128.0,
+            "properties": {
+              "topic": "/SmartDashboard/motors/Front Left Drive/Velocity",
+              "period": 0.06,
+              "data_type": "double"
+            }
+          },
+          {
+            "type": "Text Display",
+            "title": "Position",
+            "x": 1152.0,
+            "y": 128.0,
+            "width": 128.0,
+            "height": 128.0,
+            "properties": {
+              "topic": "/SmartDashboard/motors/Front Left Drive/Position",
+              "period": 0.06,
+              "data_type": "double"
             }
           },
           {
@@ -239,6 +317,45 @@
             }
           },
           {
+            "type": "Text Display",
+            "title": "Voltage",
+            "x": 896.0,
+            "y": 256.0,
+            "width": 128.0,
+            "height": 128.0,
+            "properties": {
+              "topic": "/SmartDashboard/motors/Front Right Steer/Voltage",
+              "period": 0.06,
+              "data_type": "double"
+            }
+          },
+          {
+            "type": "Text Display",
+            "title": "Velocity",
+            "x": 1024.0,
+            "y": 256.0,
+            "width": 128.0,
+            "height": 128.0,
+            "properties": {
+              "topic": "/SmartDashboard/motors/Front Right Steer/Velocity",
+              "period": 0.06,
+              "data_type": "double"
+            }
+          },
+          {
+            "type": "Text Display",
+            "title": "Position",
+            "x": 1152.0,
+            "y": 256.0,
+            "width": 128.0,
+            "height": 128.0,
+            "properties": {
+              "topic": "/SmartDashboard/motors/Front Right Steer/Position",
+              "period": 0.06,
+              "data_type": "double"
+            }
+          },
+          {
             "type": "Boolean Box",
             "title": "Front Right Drive",
             "x": 0.0,
@@ -313,6 +430,45 @@
               "topic": "/Log/motors/Front Right Drive/current value",
               "period": 0.06,
               "data_type": "double", "show_submit_button": true
+            }
+          },
+          {
+            "type": "Text Display",
+            "title": "Voltage",
+            "x": 896.0,
+            "y": 384.0,
+            "width": 128.0,
+            "height": 128.0,
+            "properties": {
+              "topic": "/SmartDashboard/motors/Front Right Drive/Voltage",
+              "period": 0.06,
+              "data_type": "double"
+            }
+          },
+          {
+            "type": "Text Display",
+            "title": "Velocity",
+            "x": 1024.0,
+            "y": 384.0,
+            "width": 128.0,
+            "height": 128.0,
+            "properties": {
+              "topic": "/SmartDashboard/motors/Front Right Drive/Velocity",
+              "period": 0.06,
+              "data_type": "double"
+            }
+          },
+          {
+            "type": "Text Display",
+            "title": "Position",
+            "x": 1152.0,
+            "y": 384.0,
+            "width": 128.0,
+            "height": 128.0,
+            "properties": {
+              "topic": "/SmartDashboard/motors/Front Right Drive/Position",
+              "period": 0.06,
+              "data_type": "double"
             }
           }
         ]
@@ -401,6 +557,45 @@
             }
           },
           {
+            "type": "Text Display",
+            "title": "Voltage",
+            "x": 896.0,
+            "y": 0.0,
+            "width": 128.0,
+            "height": 128.0,
+            "properties": {
+              "topic": "/SmartDashboard/motors/Back Left Steer/Voltage",
+              "period": 0.06,
+              "data_type": "double"
+            }
+          },
+          {
+            "type": "Text Display",
+            "title": "Velocity",
+            "x": 1024.0,
+            "y": 0.0,
+            "width": 128.0,
+            "height": 128.0,
+            "properties": {
+              "topic": "/SmartDashboard/motors/Back Left Steer/Velocity",
+              "period": 0.06,
+              "data_type": "double"
+            }
+          },
+          {
+            "type": "Text Display",
+            "title": "Position",
+            "x": 1152.0,
+            "y": 0.0,
+            "width": 128.0,
+            "height": 128.0,
+            "properties": {
+              "topic": "/SmartDashboard/motors/Back Left Steer/Position",
+              "period": 0.06,
+              "data_type": "double"
+            }
+          },
+          {
             "type": "Boolean Box",
             "title": "Back Left Drive",
             "x": 0.0,
@@ -475,6 +670,45 @@
               "topic": "/Log/motors/Back Left Drive/current value",
               "period": 0.06,
               "data_type": "double", "show_submit_button": true
+            }
+          },
+          {
+            "type": "Text Display",
+            "title": "Voltage",
+            "x": 896.0,
+            "y": 128.0,
+            "width": 128.0,
+            "height": 128.0,
+            "properties": {
+              "topic": "/SmartDashboard/motors/Back Left Drive/Voltage",
+              "period": 0.06,
+              "data_type": "double"
+            }
+          },
+          {
+            "type": "Text Display",
+            "title": "Velocity",
+            "x": 1024.0,
+            "y": 128.0,
+            "width": 128.0,
+            "height": 128.0,
+            "properties": {
+              "topic": "/SmartDashboard/motors/Back Left Drive/Velocity",
+              "period": 0.06,
+              "data_type": "double"
+            }
+          },
+          {
+            "type": "Text Display",
+            "title": "Position",
+            "x": 1152.0,
+            "y": 128.0,
+            "width": 128.0,
+            "height": 128.0,
+            "properties": {
+              "topic": "/SmartDashboard/motors/Back Left Drive/Position",
+              "period": 0.06,
+              "data_type": "double"
             }
           },
           {
@@ -555,6 +789,45 @@
             }
           },
           {
+            "type": "Text Display",
+            "title": "Voltage",
+            "x": 896.0,
+            "y": 256.0,
+            "width": 128.0,
+            "height": 128.0,
+            "properties": {
+              "topic": "/SmartDashboard/motors/Back Right Steer/Voltage",
+              "period": 0.06,
+              "data_type": "double"
+            }
+          },
+          {
+            "type": "Text Display",
+            "title": "Velocity",
+            "x": 1024.0,
+            "y": 256.0,
+            "width": 128.0,
+            "height": 128.0,
+            "properties": {
+              "topic": "/SmartDashboard/motors/Back Right Steer/Velocity",
+              "period": 0.06,
+              "data_type": "double"
+            }
+          },
+          {
+            "type": "Text Display",
+            "title": "Position",
+            "x": 1152.0,
+            "y": 256.0,
+            "width": 128.0,
+            "height": 128.0,
+            "properties": {
+              "topic": "/SmartDashboard/motors/Back Right Steer/Position",
+              "period": 0.06,
+              "data_type": "double"
+            }
+          },
+          {
             "type": "Boolean Box",
             "title": "Back Right Drive",
             "x": 0.0,
@@ -629,6 +902,45 @@
               "topic": "/Log/motors/Back Right Drive/current value",
               "period": 0.06,
               "data_type": "double", "show_submit_button": true
+            }
+          },
+          {
+            "type": "Text Display",
+            "title": "Voltage",
+            "x": 896.0,
+            "y": 384.0,
+            "width": 128.0,
+            "height": 128.0,
+            "properties": {
+              "topic": "/SmartDashboard/motors/Back Right Drive/Voltage",
+              "period": 0.06,
+              "data_type": "double"
+            }
+          },
+          {
+            "type": "Text Display",
+            "title": "Velocity",
+            "x": 1024.0,
+            "y": 384.0,
+            "width": 128.0,
+            "height": 128.0,
+            "properties": {
+              "topic": "/SmartDashboard/motors/Back Right Drive/Velocity",
+              "period": 0.06,
+              "data_type": "double"
+            }
+          },
+          {
+            "type": "Text Display",
+            "title": "Position",
+            "x": 1152.0,
+            "y": 384.0,
+            "width": 128.0,
+            "height": 128.0,
+            "properties": {
+              "topic": "/SmartDashboard/motors/Back Right Drive/Position",
+              "period": 0.06,
+              "data_type": "double"
             }
           }
         ]
@@ -717,6 +1029,45 @@
             }
           },
           {
+            "type": "Text Display",
+            "title": "Voltage",
+            "x": 896.0,
+            "y": 0.0,
+            "width": 128.0,
+            "height": 128.0,
+            "properties": {
+              "topic": "/SmartDashboard/motors/intake rollers/Voltage",
+              "period": 0.06,
+              "data_type": "double"
+            }
+          },
+          {
+            "type": "Text Display",
+            "title": "Velocity",
+            "x": 1024.0,
+            "y": 0.0,
+            "width": 128.0,
+            "height": 128.0,
+            "properties": {
+              "topic": "/SmartDashboard/motors/intake rollers/Velocity",
+              "period": 0.06,
+              "data_type": "double"
+            }
+          },
+          {
+            "type": "Text Display",
+            "title": "Position",
+            "x": 1152.0,
+            "y": 0.0,
+            "width": 128.0,
+            "height": 128.0,
+            "properties": {
+              "topic": "/SmartDashboard/motors/intake rollers/Position",
+              "period": 0.06,
+              "data_type": "double"
+            }
+          },
+          {
             "type": "Boolean Box",
             "title": "intake deploy",
             "x": 0.0,
@@ -791,6 +1142,45 @@
               "topic": "/Log/motors/intake deploy/current value",
               "period": 0.06,
               "data_type": "double", "show_submit_button": true
+            }
+          },
+          {
+            "type": "Text Display",
+            "title": "Voltage",
+            "x": 896.0,
+            "y": 128.0,
+            "width": 128.0,
+            "height": 128.0,
+            "properties": {
+              "topic": "/SmartDashboard/motors/intake deploy/Voltage",
+              "period": 0.06,
+              "data_type": "double"
+            }
+          },
+          {
+            "type": "Text Display",
+            "title": "Velocity",
+            "x": 1024.0,
+            "y": 128.0,
+            "width": 128.0,
+            "height": 128.0,
+            "properties": {
+              "topic": "/SmartDashboard/motors/intake deploy/Velocity",
+              "period": 0.06,
+              "data_type": "double"
+            }
+          },
+          {
+            "type": "Text Display",
+            "title": "Position",
+            "x": 1152.0,
+            "y": 128.0,
+            "width": 128.0,
+            "height": 128.0,
+            "properties": {
+              "topic": "/SmartDashboard/motors/intake deploy/Position",
+              "period": 0.06,
+              "data_type": "double"
             }
           },
           {
@@ -871,6 +1261,45 @@
             }
           },
           {
+            "type": "Text Display",
+            "title": "Voltage",
+            "x": 896.0,
+            "y": 256.0,
+            "width": 128.0,
+            "height": 128.0,
+            "properties": {
+              "topic": "/SmartDashboard/motors/shinua rollers/Voltage",
+              "period": 0.06,
+              "data_type": "double"
+            }
+          },
+          {
+            "type": "Text Display",
+            "title": "Velocity",
+            "x": 1024.0,
+            "y": 256.0,
+            "width": 128.0,
+            "height": 128.0,
+            "properties": {
+              "topic": "/SmartDashboard/motors/shinua rollers/Velocity",
+              "period": 0.06,
+              "data_type": "double"
+            }
+          },
+          {
+            "type": "Text Display",
+            "title": "Position",
+            "x": 1152.0,
+            "y": 256.0,
+            "width": 128.0,
+            "height": 128.0,
+            "properties": {
+              "topic": "/SmartDashboard/motors/shinua rollers/Position",
+              "period": 0.06,
+              "data_type": "double"
+            }
+          },
+          {
             "type": "Boolean Box",
             "title": "mecanum",
             "x": 0.0,
@@ -945,6 +1374,45 @@
               "topic": "/Log/motors/mecanum/current value",
               "period": 0.06,
               "data_type": "double", "show_submit_button": true
+            }
+          },
+          {
+            "type": "Text Display",
+            "title": "Voltage",
+            "x": 896.0,
+            "y": 384.0,
+            "width": 128.0,
+            "height": 128.0,
+            "properties": {
+              "topic": "/SmartDashboard/motors/mecanum/Voltage",
+              "period": 0.06,
+              "data_type": "double"
+            }
+          },
+          {
+            "type": "Text Display",
+            "title": "Velocity",
+            "x": 1024.0,
+            "y": 384.0,
+            "width": 128.0,
+            "height": 128.0,
+            "properties": {
+              "topic": "/SmartDashboard/motors/mecanum/Velocity",
+              "period": 0.06,
+              "data_type": "double"
+            }
+          },
+          {
+            "type": "Text Display",
+            "title": "Position",
+            "x": 1152.0,
+            "y": 384.0,
+            "width": 128.0,
+            "height": 128.0,
+            "properties": {
+              "topic": "/SmartDashboard/motors/mecanum/Position",
+              "period": 0.06,
+              "data_type": "double"
             }
           }
         ]
@@ -1033,6 +1501,45 @@
             }
           },
           {
+            "type": "Text Display",
+            "title": "Voltage",
+            "x": 896.0,
+            "y": 0.0,
+            "width": 128.0,
+            "height": 128.0,
+            "properties": {
+              "topic": "/SmartDashboard/motors/turret motor/Voltage",
+              "period": 0.06,
+              "data_type": "double"
+            }
+          },
+          {
+            "type": "Text Display",
+            "title": "Velocity",
+            "x": 1024.0,
+            "y": 0.0,
+            "width": 128.0,
+            "height": 128.0,
+            "properties": {
+              "topic": "/SmartDashboard/motors/turret motor/Velocity",
+              "period": 0.06,
+              "data_type": "double"
+            }
+          },
+          {
+            "type": "Text Display",
+            "title": "Position",
+            "x": 1152.0,
+            "y": 0.0,
+            "width": 128.0,
+            "height": 128.0,
+            "properties": {
+              "topic": "/SmartDashboard/motors/turret motor/Position",
+              "period": 0.06,
+              "data_type": "double"
+            }
+          },
+          {
             "type": "Boolean Box",
             "title": "flywheel",
             "x": 0.0,
@@ -1107,6 +1614,45 @@
               "topic": "/Log/motors/flywheel/current value",
               "period": 0.06,
               "data_type": "double", "show_submit_button": true
+            }
+          },
+          {
+            "type": "Text Display",
+            "title": "Voltage",
+            "x": 896.0,
+            "y": 128.0,
+            "width": 128.0,
+            "height": 128.0,
+            "properties": {
+              "topic": "/SmartDashboard/motors/flywheel/Voltage",
+              "period": 0.06,
+              "data_type": "double"
+            }
+          },
+          {
+            "type": "Text Display",
+            "title": "Velocity",
+            "x": 1024.0,
+            "y": 128.0,
+            "width": 128.0,
+            "height": 128.0,
+            "properties": {
+              "topic": "/SmartDashboard/motors/flywheel/Velocity",
+              "period": 0.06,
+              "data_type": "double"
+            }
+          },
+          {
+            "type": "Text Display",
+            "title": "Position",
+            "x": 1152.0,
+            "y": 128.0,
+            "width": 128.0,
+            "height": 128.0,
+            "properties": {
+              "topic": "/SmartDashboard/motors/flywheel/Position",
+              "period": 0.06,
+              "data_type": "double"
             }
           },
           {
@@ -1187,6 +1733,45 @@
             }
           },
           {
+            "type": "Text Display",
+            "title": "Voltage",
+            "x": 896.0,
+            "y": 256.0,
+            "width": 128.0,
+            "height": 128.0,
+            "properties": {
+              "topic": "/SmartDashboard/motors/hood/Voltage",
+              "period": 0.06,
+              "data_type": "double"
+            }
+          },
+          {
+            "type": "Text Display",
+            "title": "Velocity",
+            "x": 1024.0,
+            "y": 256.0,
+            "width": 128.0,
+            "height": 128.0,
+            "properties": {
+              "topic": "/SmartDashboard/motors/hood/Velocity",
+              "period": 0.06,
+              "data_type": "double"
+            }
+          },
+          {
+            "type": "Text Display",
+            "title": "Position",
+            "x": 1152.0,
+            "y": 256.0,
+            "width": 128.0,
+            "height": 128.0,
+            "properties": {
+              "topic": "/SmartDashboard/motors/hood/Position",
+              "period": 0.06,
+              "data_type": "double"
+            }
+          },
+          {
             "type": "Boolean Box",
             "title": "feeder",
             "x": 0.0,
@@ -1261,6 +1846,45 @@
               "topic": "/Log/motors/feeder/current value",
               "period": 0.06,
               "data_type": "double", "show_submit_button": true
+            }
+          },
+          {
+            "type": "Text Display",
+            "title": "Voltage",
+            "x": 896.0,
+            "y": 384.0,
+            "width": 128.0,
+            "height": 128.0,
+            "properties": {
+              "topic": "/SmartDashboard/motors/feeder/Voltage",
+              "period": 0.06,
+              "data_type": "double"
+            }
+          },
+          {
+            "type": "Text Display",
+            "title": "Velocity",
+            "x": 1024.0,
+            "y": 384.0,
+            "width": 128.0,
+            "height": 128.0,
+            "properties": {
+              "topic": "/SmartDashboard/motors/feeder/Velocity",
+              "period": 0.06,
+              "data_type": "double"
+            }
+          },
+          {
+            "type": "Text Display",
+            "title": "Position",
+            "x": 1152.0,
+            "y": 384.0,
+            "width": 128.0,
+            "height": 128.0,
+            "properties": {
+              "topic": "/SmartDashboard/motors/feeder/Position",
+              "period": 0.06,
+              "data_type": "double"
             }
           }
         ]
@@ -1548,7 +2172,7 @@
             }
           },
           {
-            "type": "Boolean Box",
+            "type": "Text Display",
             "title": "battery quest",
             "x": 256.0,
             "y": 128.0,
@@ -1557,7 +2181,7 @@
             "properties": {
               "topic": "/SmartDashboard/vision/quest/battery",
               "period": 0.06,
-              "data_type": "boolean"
+              "data_type": "double"
             }
           },
           {
@@ -5545,19 +6169,6 @@
             }
           },
           {
-            "type": "Boolean Box",
-            "title": "is stuck",
-            "x": 640.0,
-            "y": 0.0,
-            "width": 128.0,
-            "height": 128.0,
-            "properties": {
-              "topic": "/SmartDashboard/motors/intake rollers/Is Stuck",
-              "period": 0.06,
-              "data_type": "boolean", "true_color": 4283215696, "false_color": 4294198070
-            }
-          },
-          {
             "type": "Text Display",
             "title": "intake deploy wanted",
             "x": 768.0,
@@ -6479,6 +7090,196 @@
               "topic": "/SmartDashboard/sensors/hood min Limit Switch/Value",
               "period": 0.06,
               "data_type": "boolean"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Robot",
+      "grid_layout": {
+        "layouts": [],
+        "containers": [
+          {
+            "type": "ComboBox Chooser",
+            "title": "intake State Chooser",
+            "x": 0.0,
+            "y": 0.0,
+            "width": 128.0,
+            "height": 128.0,
+            "properties": {
+              "topic": "/SmartDashboard/intake/intake State Chooser",
+              "period": 0.06,
+              "sort_options": false
+            }
+          },
+          {
+            "type": "Text Display",
+            "title": "State",
+            "x": 128.0,
+            "y": 0.0,
+            "width": 128.0,
+            "height": 128.0,
+            "properties": {
+              "topic": "/SmartDashboard/intake/intake State",
+              "period": 0.06,
+              "data_type": "string", "show_submit_button": false
+            }
+          },
+          {
+            "type": "Text Display",
+            "title": "Test Values",
+            "x": 0.0,
+            "y": 128.0,
+            "width": 256.0,
+            "height": 128.0,
+            "properties": {
+              "topic": "/SmartDashboard/intake/intake Test Values",
+              "period": 0.06,
+              "data_type": "double[]", "show_submit_button": true
+            }
+          },
+          {
+            "type": "ComboBox Chooser",
+            "title": "shinua State Chooser",
+            "x": 256.0,
+            "y": 0.0,
+            "width": 128.0,
+            "height": 128.0,
+            "properties": {
+              "topic": "/SmartDashboard/shinua/shinua State Chooser",
+              "period": 0.06,
+              "sort_options": false
+            }
+          },
+          {
+            "type": "Text Display",
+            "title": "State",
+            "x": 384.0,
+            "y": 0.0,
+            "width": 128.0,
+            "height": 128.0,
+            "properties": {
+              "topic": "/SmartDashboard/shinua/shinua State",
+              "period": 0.06,
+              "data_type": "string", "show_submit_button": false
+            }
+          },
+          {
+            "type": "Text Display",
+            "title": "Test Values",
+            "x": 256.0,
+            "y": 128.0,
+            "width": 256.0,
+            "height": 128.0,
+            "properties": {
+              "topic": "/SmartDashboard/shinua/shinua Test Values",
+              "period": 0.06,
+              "data_type": "double[]", "show_submit_button": true
+            }
+          },
+          {
+            "type": "ComboBox Chooser",
+            "title": "turret State Chooser",
+            "x": 512.0,
+            "y": 0.0,
+            "width": 128.0,
+            "height": 128.0,
+            "properties": {
+              "topic": "/SmartDashboard/turret/turret State Chooser",
+              "period": 0.06,
+              "sort_options": false
+            }
+          },
+          {
+            "type": "Text Display",
+            "title": "State",
+            "x": 640.0,
+            "y": 0.0,
+            "width": 128.0,
+            "height": 128.0,
+            "properties": {
+              "topic": "/SmartDashboard/turret/turret State",
+              "period": 0.06,
+              "data_type": "string", "show_submit_button": false
+            }
+          },
+          {
+            "type": "Text Display",
+            "title": "Test Values",
+            "x": 512.0,
+            "y": 128.0,
+            "width": 256.0,
+            "height": 128.0,
+            "properties": {
+              "topic": "/SmartDashboard/turret/turret Test Values",
+              "period": 0.06,
+              "data_type": "double[]", "show_submit_button": true
+            }
+          },
+          {
+            "type": "ComboBox Chooser",
+            "title": "shooter State Chooser",
+            "x": 768.0,
+            "y": 0.0,
+            "width": 128.0,
+            "height": 128.0,
+            "properties": {
+              "topic": "/SmartDashboard/shooter/shooter State Chooser",
+              "period": 0.06,
+              "sort_options": false
+            }
+          },
+          {
+            "type": "Text Display",
+            "title": "State",
+            "x": 896.0,
+            "y": 0.0,
+            "width": 128.0,
+            "height": 128.0,
+            "properties": {
+              "topic": "/SmartDashboard/shooter/shooter State",
+              "period": 0.06,
+              "data_type": "string", "show_submit_button": false
+            }
+          },
+          {
+            "type": "Text Display",
+            "title": "Test Values",
+            "x": 768.0,
+            "y": 128.0,
+            "width": 256.0,
+            "height": 128.0,
+            "properties": {
+              "topic": "/SmartDashboard/shooter/shooter Test Values",
+              "period": 0.06,
+              "data_type": "double[]", "show_submit_button": true
+            }
+          },
+          {
+            "type": "Command",
+            "title": "Reset Gyro",
+            "x": 0.0,
+            "y": 256.0,
+            "width": 256.0,
+            "height": 128.0,
+            "properties": {
+              "topic": "/SmartDashboard/chassis/reset gyro",
+              "period": 0.06,
+              "show_type": true
+            }
+          },
+          {
+            "type": "Command",
+            "title": "Reset 180",
+            "x": 0.0,
+            "y": 384.0,
+            "width": 256.0,
+            "height": 128.0,
+            "properties": {
+              "topic": "/SmartDashboard/chassis/reset gyro 180",
+              "period": 0.06,
+              "show_type": true
             }
           }
         ]

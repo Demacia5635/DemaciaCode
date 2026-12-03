@@ -204,14 +204,13 @@ public class Data<T> {
     private void refreshSupplier() {
         changed = false;
         if (isDouble) {
-            // Call the supplier only once: some suppliers have side effects (e.g. motor simulation)
-            Number newNumber = (Number) supplier.get();
-            double newVal = newNumber.doubleValue();
+            Number value = (Number) supplier.get();
+            double newVal = value.doubleValue();
             if (doubleValue != newVal) {
                 changed = true;
                 doubleValue = newVal;
             }
-            float newFloatVal = newNumber.floatValue();
+            float newFloatVal = value.floatValue();
             if (floatValue != newFloatVal) {
                 changed = true;
                 floatValue = newFloatVal;
