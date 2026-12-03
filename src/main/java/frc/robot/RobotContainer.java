@@ -9,6 +9,7 @@ import edu.wpi.first.wpilibj2.command.Command;
 import frc.demacia.RobotPose.RobotPose;
 import frc.demacia.utils.chassis.Chassis;
 import frc.demacia.utils.chassis.DriveCommand;
+import frc.robot.Gripper.subsystems.subsystems.SubsystemGripper;
 import frc.robot.chassis.RobotCChassisConstants;
 
 /**
@@ -25,6 +26,7 @@ public class RobotContainer implements Sendable {
   public static CommandController controller = new CommandController(0, ControllerType.kPS5);
 
   public static DriveCommand driveCommand;
+  private final SubsystemGripper gripperSubsystem;
 
   /**
    * The container for the robot. Contains subsystems, OI devices, and commands.
@@ -33,6 +35,7 @@ public class RobotContainer implements Sendable {
     SmartDashboard.putData("RC", this);
     Chassis.initialize(RobotCChassisConstants.CHASSIS_CONFIG);
     driveCommand = new DriveCommand(Chassis.getInstance(), controller);
+    gripperSubsystem = new SubsystemGripper();
 
     RobotPose.initialize(
       RobotCChassisConstants.STATE_STD, 
