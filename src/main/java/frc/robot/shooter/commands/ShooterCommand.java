@@ -5,7 +5,6 @@ import static frc.robot.shooter.ShooterConstants.HoodConstants.*;
 import static frc.robot.shooter.ShooterConstants.FeederConstants.*;
 import frc.demacia.utils.mechanisms.DefaultCommand;
 import frc.demacia.utils.motors.MotorInterface.ControlMode;
-import frc.robot.shinua.subsystems.Shinua;
 import frc.robot.shooter.ShooterConstants.ShooterStates;
 import frc.robot.shooter.subsystems.Shooter;
 import frc.robot.turret.subsystems.Turret;
@@ -39,13 +38,11 @@ public class ShooterCommand extends DefaultCommand<ShooterStates> {
                 //         shooter.isStuckFeeder()) {
                 //     shooter.setFeederPower(FEEDER_POOPING_POWER);
                 // } else 
-                if (shooter.isShooterReady() && 
+                if (shooter.getState() != ShooterStates.TRANCH && shooter.isShooterReady() && 
                         Turret.getInstance().isTurretReady()) {
-                    shooter.setFeederPower(0);
+                    shooter.setFeederPower(shooter.getValue(FEEDER_NAME));
                 } else {
-                    if (shooter.getState() != ShooterStates.TRANCH) {
-                     shooter.setFeederPower(shooter.getValue(FEEDER_NAME));
-                    }
+                    shooter.setFeederPower(0);
                 }
                 break;
             default:

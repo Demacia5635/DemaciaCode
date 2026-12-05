@@ -212,15 +212,9 @@ public interface MotorInterface extends Sendable {
    */
   void applyControlModeValue(ControlMode mode, double value);
 
-  /**
-   * Checks if a specific motor has reached its target value within a specified
-   * tolerance.
-   * * @param motorName The name of the motor
-   * 
-   * @param allowedError The allowable tolerance
-   * @return true if the motor is within tolerance, false otherwise
-   */
   boolean isReady(double allowedError);
+
+  boolean isReady(double allowedError, ControlMode mode, double target);
 
   boolean isStuck();
 

@@ -40,6 +40,9 @@ public class Shooter extends StateBaseMechanism<ShooterStates> {
         withPowerCommand(FLYWHEEL_NAME, () -> RobotContainer.controller.getRightX());
         withPowerCommand(HOOD_NAME, () -> RobotContainer.controller.getRightX());
         withAutoCalibration(HOOD_NAME, this::atHoodResetPos, HOOD_AUTO_CALIBRATION_RESET_POS);
+        //to initiolize the is ready so we can see it write in elastic without using any command
+        isFlywheelReady();
+        isHoodReady();
         SmartDashboard.putData(SHOOTER_NAME + "/" + HOOD_NAME + " Calibration Command", new HoodCalibrationCommand(this));
     }
 
@@ -81,9 +84,11 @@ public class Shooter extends StateBaseMechanism<ShooterStates> {
     public boolean isFlywheelReady() {
         return isReady(FLYWHEEL_NAME, FLYWHEEL_ALLOWED_ERROR);
     }
+
     public boolean isHoodReady() {
         return isReady(HOOD_NAME, HOOD_ALLOWED_ERROR);
     }
+    
     public boolean isShooterReady() {
         return isFlywheelReady() && isHoodReady();
     }
@@ -135,7 +140,5 @@ public class Shooter extends StateBaseMechanism<ShooterStates> {
         super.periodic();
 
         ShootingValues.getInstance().updateShootingValues();
-        isFlywheelReady();
-        isHoodReady();
     }
 }

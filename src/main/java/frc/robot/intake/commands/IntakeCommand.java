@@ -2,13 +2,11 @@ package frc.robot.intake.commands;
 
 import static frc.robot.intake.IntakeConstants.IntakeRollersConstants.*;
 import static frc.robot.intake.IntakeConstants.IntakeDeployConstants.*;
-import static frc.robot.intake.IntakeConstants.IntakeStates.*;
+// import static frc.robot.intake.IntakeConstants.IntakeStates.*;
 import frc.demacia.utils.mechanisms.DefaultCommand;
 import frc.demacia.utils.motors.MotorInterface.ControlMode;
 import frc.robot.intake.IntakeConstants.IntakeStates;
 import frc.robot.intake.subsystems.Intake;
-import frc.robot.shinua.subsystems.Shinua;
-import frc.robot.shooter.subsystems.Shooter;
 
 public class IntakeCommand extends DefaultCommand<IntakeStates> {
     private final Intake intake = Intake.getInstance();

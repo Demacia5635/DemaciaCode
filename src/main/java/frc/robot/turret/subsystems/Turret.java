@@ -35,6 +35,8 @@ public class Turret extends StateBaseMechanism<TurretStates> {
         addLimit(TURRET_MOTOR_NAME, TURRET_MOTOR_MIN_LIMIT, TURRET_MOTOR_MAX_LIMIT);
         withPowerCommand(TURRET_MOTOR_NAME, () -> RobotContainer.controller.getRightX());
         withAutoCalibration(TURRET_MOTOR_NAME, this::atTurretMotorAutoResetPos, TURRET_MOTOR_AUTO_CALIBRATION_RESET_POS);
+        //to initiolize the is ready so we can see it write in elastic without using any command
+        isTurretReady();
         SmartDashboard.putData(TURRET_NAME + "/" + TURRET_MOTOR_NAME + " Calibration Command", new TurretMotorCalibrationCommand(this));
     }
 

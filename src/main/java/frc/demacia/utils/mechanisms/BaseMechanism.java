@@ -10,6 +10,7 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.demacia.utils.elastic.ElasticGenerator;
 import frc.demacia.utils.log.Log;
 import frc.demacia.utils.motors.MotorInterface;
+import frc.demacia.utils.motors.MotorInterface.ControlMode;
 import frc.demacia.utils.sensors.SensorInterface;
 
 /**
@@ -556,26 +557,6 @@ public class BaseMechanism extends SubsystemBase{
             min,
             max);
     }
-
-    /**
-     * Checks if all motors in the mechanism have reached their target values within specified tolerances.
-     * * @param allowedErrors An array of tolerances, matching the order of registered motors
-     * @return true if all motors are within their allowed error, false otherwise
-     */
-    public boolean isReady(double[] allowedErrors){
-        if (allowedErrors.length != motorsAmount){
-            Log.log("errors amount is not the motors amounts");
-            return true;
-        }
-        for (int i = 0; i < motorsAmount; i++){
-            MotorNode node = getNode(motorNames[i]);
-            MotorInterface motor = node.motor;
-            if (!motor.isReady(allowedErrors[i])){
-                return false;
-            }
-        }
-        return true;
-    }
     
     /**
      * Checks if a specific motor has reached its target value within a specified tolerance.
@@ -603,6 +584,22 @@ public class BaseMechanism extends SubsystemBase{
      */
     public boolean isReady(int motorIndex ,double allowedError){
         return isReady(isValidMotor(motorIndex) ? motorNames[motorIndex] : "", allowedError);
+    }
+
+    public boolean isReady(String motorName, double allowedError, ControlMode mode, double target){
+        MotorNode node = getNode(motorName);
+        if (node == null){
+            Log.log("Invalid motor: " + motorName);
+            return false;
+        }
+        
+        MotorInterface motor = node.motor;
+
+        return motor.isReady(allowedError, mode, target);
+    }
+
+    public boolean isReady(int motorIndex ,double allowedError, ControlMode mode, double target){
+        return isReady(isValidMotor(motorIndex) ? motorNames[motorIndex] : "", allowedError, mode, target);
     }
 
     /**
