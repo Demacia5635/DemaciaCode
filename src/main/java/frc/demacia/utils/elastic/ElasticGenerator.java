@@ -328,6 +328,13 @@ public class ElasticGenerator {
     
             while (visionSourceIndex < visionSources.size() && col < MAX_COLS) {
                 VisionSource visionSource = visionSources.get(visionSourceIndex);
+                
+                int requiredWidth = visionSource instanceof Quest ? 4 : 2;
+
+                if (col + requiredWidth > MAX_COLS) {
+                    break;
+                }
+                
                 String visionSourcePath = "/SmartDashboard/vision/" + visionSource.getName();
     
                 widgets.add(createWidget("Field", visionSource.getName() + " Field", col, 0, 2, 3, visionSourcePath + "/field", "\"field_rotation\": 90.0"));
