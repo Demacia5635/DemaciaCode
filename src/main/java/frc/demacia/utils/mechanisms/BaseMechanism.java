@@ -569,14 +569,10 @@ public class BaseMechanism extends SubsystemBase{
             Log.log("Invalid motor: " + motorName);
             return false;
         }
-
-        if (!getIsCalibration(motorName)) {
-            return true;
-        }
         
         MotorInterface motor = node.motor;
 
-        return motor.isReady(allowedError);
+        return motor.isReady(allowedError) || !node.hasCalibrated;
     }
 
     /**
