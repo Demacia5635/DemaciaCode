@@ -6219,11 +6219,19 @@
               "period": 0.06,
               "data_type": "double"
             }
-          },
+          }
+        ]
+      }
+    },
+    {
+      "name": "intake 2",
+      "grid_layout": {
+        "layouts": [],
+        "containers": [
           {
             "type": "Text Display",
             "title": "intake deploy wanted",
-            "x": 768.0,
+            "x": 0.0,
             "y": 0.0,
             "width": 128.0,
             "height": 128.0,
@@ -6236,7 +6244,7 @@
           {
             "type": "Text Display",
             "title": "intake deploy value",
-            "x": 896.0,
+            "x": 128.0,
             "y": 0.0,
             "width": 128.0,
             "height": 128.0,
@@ -6249,7 +6257,7 @@
           {
             "type": "Command",
             "title": "Coast intake deploy",
-            "x": 768.0,
+            "x": 0.0,
             "y": 128.0,
             "width": 256.0,
             "height": 128.0,
@@ -6262,7 +6270,7 @@
           {
             "type": "Command",
             "title": "Brake intake deploy",
-            "x": 768.0,
+            "x": 0.0,
             "y": 256.0,
             "width": 256.0,
             "height": 128.0,
@@ -6275,7 +6283,7 @@
           {
             "type": "Command",
             "title": "Power intake deploy",
-            "x": 768.0,
+            "x": 0.0,
             "y": 384.0,
             "width": 256.0,
             "height": 128.0,
@@ -6288,7 +6296,7 @@
           {
             "type": "Command",
             "title": "Calibration Command intake deploy",
-            "x": 1024.0,
+            "x": 256.0,
             "y": 0.0,
             "width": 256.0,
             "height": 128.0,
@@ -6301,7 +6309,7 @@
           {
             "type": "Command",
             "title": "Reset intake deploy",
-            "x": 1024.0,
+            "x": 256.0,
             "y": 128.0,
             "width": 256.0,
             "height": 128.0,
@@ -6314,7 +6322,7 @@
           {
             "type": "Boolean Box",
             "title": "Calibrated",
-            "x": 1024.0,
+            "x": 256.0,
             "y": 256.0,
             "width": 256.0,
             "height": 128.0,
@@ -6327,7 +6335,7 @@
           {
             "type": "Boolean Box",
             "title": "is ready",
-            "x": 1024.0,
+            "x": 256.0,
             "y": 384.0,
             "width": 128.0,
             "height": 128.0,
@@ -6340,7 +6348,7 @@
           {
             "type": "Boolean Box",
             "title": "is stuck",
-            "x": 1152.0,
+            "x": 384.0,
             "y": 384.0,
             "width": 128.0,
             "height": 128.0,
@@ -6353,7 +6361,7 @@
           {
             "type": "Text Display",
             "title": "Current",
-            "x": 1280.0,
+            "x": 512.0,
             "y": 0.0,
             "width": 128.0,
             "height": 128.0,
@@ -6366,7 +6374,7 @@
           {
             "type": "Text Display",
             "title": "Velocity",
-            "x": 1408.0,
+            "x": 640.0,
             "y": 0.0,
             "width": 128.0,
             "height": 128.0,
@@ -6379,7 +6387,7 @@
           {
             "type": "Text Display",
             "title": "Position",
-            "x": 1280.0,
+            "x": 512.0,
             "y": 128.0,
             "width": 128.0,
             "height": 128.0,
@@ -6388,19 +6396,11 @@
               "period": 0.06,
               "data_type": "double"
             }
-          }
-        ]
-      }
-    },
-    {
-      "name": "intake 2",
-      "grid_layout": {
-        "layouts": [],
-        "containers": [
+          },
           {
             "type": "Boolean Box",
             "title": "intake deploy max Limit Switch",
-            "x": 0.0,
+            "x": 768.0,
             "y": 0.0,
             "width": 256.0,
             "height": 128.0,
@@ -7135,11 +7135,19 @@
               "period": 0.06,
               "data_type": "double"
             }
-          },
+          }
+        ]
+      }
+    },
+    {
+      "name": "shooter 2",
+      "grid_layout": {
+        "layouts": [],
+        "containers": [
           {
             "type": "Text Display",
             "title": "hood wanted",
-            "x": 768.0,
+            "x": 0.0,
             "y": 0.0,
             "width": 128.0,
             "height": 128.0,
@@ -7152,7 +7160,7 @@
           {
             "type": "Text Display",
             "title": "hood value",
-            "x": 896.0,
+            "x": 128.0,
             "y": 0.0,
             "width": 128.0,
             "height": 128.0,
@@ -7165,7 +7173,7 @@
           {
             "type": "Command",
             "title": "Coast hood",
-            "x": 768.0,
+            "x": 0.0,
             "y": 128.0,
             "width": 256.0,
             "height": 128.0,
@@ -7178,7 +7186,7 @@
           {
             "type": "Command",
             "title": "Brake hood",
-            "x": 768.0,
+            "x": 0.0,
             "y": 256.0,
             "width": 256.0,
             "height": 128.0,
@@ -7191,7 +7199,7 @@
           {
             "type": "Command",
             "title": "Power hood",
-            "x": 768.0,
+            "x": 0.0,
             "y": 384.0,
             "width": 256.0,
             "height": 128.0,
@@ -7204,7 +7212,7 @@
           {
             "type": "Command",
             "title": "Calibration Command hood",
-            "x": 1024.0,
+            "x": 256.0,
             "y": 0.0,
             "width": 256.0,
             "height": 128.0,
@@ -7217,7 +7225,7 @@
           {
             "type": "Command",
             "title": "Reset hood",
-            "x": 1024.0,
+            "x": 256.0,
             "y": 128.0,
             "width": 256.0,
             "height": 128.0,
@@ -7230,7 +7238,7 @@
           {
             "type": "Boolean Box",
             "title": "Calibrated",
-            "x": 1024.0,
+            "x": 256.0,
             "y": 256.0,
             "width": 256.0,
             "height": 128.0,
@@ -7243,7 +7251,7 @@
           {
             "type": "Boolean Box",
             "title": "is ready",
-            "x": 1024.0,
+            "x": 256.0,
             "y": 384.0,
             "width": 128.0,
             "height": 128.0,
@@ -7256,7 +7264,7 @@
           {
             "type": "Boolean Box",
             "title": "is stuck",
-            "x": 1152.0,
+            "x": 384.0,
             "y": 384.0,
             "width": 128.0,
             "height": 128.0,
@@ -7269,7 +7277,7 @@
           {
             "type": "Text Display",
             "title": "Current",
-            "x": 1280.0,
+            "x": 512.0,
             "y": 0.0,
             "width": 128.0,
             "height": 128.0,
@@ -7282,7 +7290,7 @@
           {
             "type": "Text Display",
             "title": "Velocity",
-            "x": 1408.0,
+            "x": 640.0,
             "y": 0.0,
             "width": 128.0,
             "height": 128.0,
@@ -7295,7 +7303,7 @@
           {
             "type": "Text Display",
             "title": "Position",
-            "x": 1280.0,
+            "x": 512.0,
             "y": 128.0,
             "width": 128.0,
             "height": 128.0,
@@ -7304,19 +7312,11 @@
               "period": 0.06,
               "data_type": "double"
             }
-          }
-        ]
-      }
-    },
-    {
-      "name": "shooter 2",
-      "grid_layout": {
-        "layouts": [],
-        "containers": [
+          },
           {
             "type": "Text Display",
             "title": "feeder wanted",
-            "x": 0.0,
+            "x": 768.0,
             "y": 0.0,
             "width": 128.0,
             "height": 128.0,
@@ -7329,7 +7329,7 @@
           {
             "type": "Text Display",
             "title": "feeder value",
-            "x": 128.0,
+            "x": 896.0,
             "y": 0.0,
             "width": 128.0,
             "height": 128.0,
@@ -7342,7 +7342,7 @@
           {
             "type": "Command",
             "title": "Coast feeder",
-            "x": 0.0,
+            "x": 768.0,
             "y": 128.0,
             "width": 256.0,
             "height": 128.0,
@@ -7355,7 +7355,7 @@
           {
             "type": "Command",
             "title": "Brake feeder",
-            "x": 0.0,
+            "x": 768.0,
             "y": 256.0,
             "width": 256.0,
             "height": 128.0,
@@ -7368,7 +7368,7 @@
           {
             "type": "Boolean Box",
             "title": "Calibrated",
-            "x": 0.0,
+            "x": 768.0,
             "y": 384.0,
             "width": 256.0,
             "height": 128.0,
@@ -7381,7 +7381,7 @@
           {
             "type": "Boolean Box",
             "title": "is ready",
-            "x": 256.0,
+            "x": 1024.0,
             "y": 0.0,
             "width": 128.0,
             "height": 128.0,
@@ -7394,7 +7394,7 @@
           {
             "type": "Boolean Box",
             "title": "is stuck",
-            "x": 384.0,
+            "x": 1152.0,
             "y": 0.0,
             "width": 128.0,
             "height": 128.0,
@@ -7407,7 +7407,7 @@
           {
             "type": "Text Display",
             "title": "Current",
-            "x": 256.0,
+            "x": 1024.0,
             "y": 128.0,
             "width": 128.0,
             "height": 128.0,
@@ -7420,7 +7420,7 @@
           {
             "type": "Text Display",
             "title": "Velocity",
-            "x": 384.0,
+            "x": 1152.0,
             "y": 128.0,
             "width": 128.0,
             "height": 128.0,
@@ -7433,7 +7433,7 @@
           {
             "type": "Text Display",
             "title": "Position",
-            "x": 256.0,
+            "x": 1024.0,
             "y": 256.0,
             "width": 128.0,
             "height": 128.0,
@@ -7442,11 +7442,19 @@
               "period": 0.06,
               "data_type": "double"
             }
-          },
+          }
+        ]
+      }
+    },
+    {
+      "name": "shooter 3",
+      "grid_layout": {
+        "layouts": [],
+        "containers": [
           {
             "type": "Boolean Box",
             "title": "hood min Limit Switch",
-            "x": 512.0,
+            "x": 0.0,
             "y": 0.0,
             "width": 256.0,
             "height": 128.0,

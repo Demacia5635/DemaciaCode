@@ -563,14 +563,14 @@ public class ElasticGenerator {
 
                     String motorName = motor.getName();
                     
-                    int requiredRows = 4;
+                    int requiredRows = 7;
                     if (powerCmds.contains(new Pair<>(mech, motor))) requiredRows++;
                     if (autoCalibration.contains(new Pair<>(mech, motor))) requiredRows++;
                     if (NetworkTableInstance.getDefault().getTable("SmartDashboard").getSubTable(mech.getName()).containsSubTable(motorName + " Calibration Command")) requiredRows++;
                     
-                    boolean needsExtraCol = requiredRows > MAX_ROWS;
-                    
-                    if ((!needsExtraCol && xOffset >= MAX_COLS) || (needsExtraCol && xOffset > MAX_COLS - (WIDGET_WIDTH * 2))) {
+                    int requiredWidth = ((requiredRows + MAX_ROWS - 1) / MAX_ROWS) * WIDGET_WIDTH;
+
+                    if (xOffset + requiredWidth > MAX_COLS) {
                         break;
                     }
                     
