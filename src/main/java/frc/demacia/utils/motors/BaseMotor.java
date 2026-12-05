@@ -527,6 +527,7 @@ public abstract class BaseMotor implements MotorInterface {
     config.maxVelocity = maxVelocity;
     config.maxAcceleration = maxAcceleration;
     config.maxJerk = maxJerk;
+    configMotionMagic(maxVelocity, maxAcceleration, maxJerk);
     applyMotionMagicConfigs();
   }
 
@@ -624,9 +625,11 @@ public abstract class BaseMotor implements MotorInterface {
         setAngle(value);
         break;
       case DUTYCYCLE:
+        setDuty(value);
+        break;
       case DISABLE:
       default:
-        setDuty(value);
+        stop();
         break;
     }
   }

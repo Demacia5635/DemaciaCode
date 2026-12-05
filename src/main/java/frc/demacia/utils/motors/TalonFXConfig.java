@@ -17,28 +17,4 @@ public class TalonFXConfig extends BaseMotorConfig<TalonFXConfig> {
     super(name, id, canbus);
     motorClass = MotorControllerType.TalonFX;
   }
-
-  /**
-   * * Creates a new TalonFX Configuration by copying another config.
-   * 
-   * @param id     The new CAN bus ID
-   * @param name   The new name
-   * @param config The existing configuration to copy from
-   */
-  public TalonFXConfig(String name, int id, BaseMotorConfig<?> config) {
-    super(name, id);
-    copyBaseFields(config);
-  }
-
-  public int getId() {
-    return id;
-  }
-
-  public Canbus getCanbus() {
-    return canbus;
-  }
-
-  public String name() {
-    return name;
-  }
 }

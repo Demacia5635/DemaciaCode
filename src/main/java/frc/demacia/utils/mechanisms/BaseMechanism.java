@@ -213,7 +213,8 @@ public class BaseMechanism extends SubsystemBase{
      */
     public void addLimit(String motorName, double min,  double max) {
         if (min >= max) {
-            // Log.alert("min is greater or equal to max in " + getName());
+            Log.log("min is greater or equal to max in " + getName());
+            return;
         }
 
         MotorNode node = getNode(motorName);
@@ -453,8 +454,7 @@ public class BaseMechanism extends SubsystemBase{
     public void setPositionVoltage(String motorName, double position){
         MotorNode node = getNode(motorName);
         if (node != null && !node.hasCalibrated) {
-            // Log.alert(motorName + " is not Calibrated")
-            //     .withDescription("you tried using setPositionVoltage on " + motorName + " but its not calibrated");
+            node.motor.stop();
         } else if (node != null) {
             node.motor.setPositionVoltage(clampInLimits(node, position));
         }
@@ -479,8 +479,7 @@ public class BaseMechanism extends SubsystemBase{
     public void setMotion(String motorName, double position){
         MotorNode node = getNode(motorName);
         if (node != null && !node.hasCalibrated) {
-            // Log.alert(motorName + " is not Calibrated")
-            //     .withDescription("you tried using setMotion on " + motorName + " but its not calibrated");
+            node.motor.stop();
         } else if (node != null) {
             node.motor.setMotion(clampInLimits(node, position));
         }
@@ -505,8 +504,7 @@ public class BaseMechanism extends SubsystemBase{
     public void setAngle(String motorName, double angle){
         MotorNode node = getNode(motorName);
         if (node != null && !node.hasCalibrated) {
-            // Log.alert(motorName + " is not Calibrated")
-            //     .withDescription("you tried using setAngle on " + motorName + " but its not calibrated");
+            node.motor.stop();
         } else if (node != null) {
             double targetAngle = clampAngleInLimits(node, angle);
             node.motor.setMotion(targetAngle);
@@ -545,7 +543,7 @@ public class BaseMechanism extends SubsystemBase{
         double range = max - min;
 
         if (Double.isInfinite(min) || Double.isInfinite(max)) {
-            return angle;
+            return Math.min(max, Math.max(min, angle));
         }
     
         return MathUtil.clamp(
