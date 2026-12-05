@@ -6293,7 +6293,7 @@
             "width": 256.0,
             "height": 128.0,
             "properties": {
-              "topic": "/SmartDashboard/intake/intake deploy/intake deploy Calibration Command",
+              "topic": "/SmartDashboard/intake/intake deploy Calibration Command",
               "period": 0.06,
               "show_type": true
             }
@@ -6837,7 +6837,7 @@
             "width": 256.0,
             "height": 128.0,
             "properties": {
-              "topic": "/SmartDashboard/turret/turret motor/turret motor Calibration Command",
+              "topic": "/SmartDashboard/turret/turret motor Calibration Command",
               "period": 0.06,
               "show_type": true
             }
@@ -7209,7 +7209,7 @@
             "width": 256.0,
             "height": 128.0,
             "properties": {
-              "topic": "/SmartDashboard/shooter/hood/hood Calibration Command",
+              "topic": "/SmartDashboard/shooter/hood Calibration Command",
               "period": 0.06,
               "show_type": true
             }

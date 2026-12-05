@@ -213,7 +213,7 @@ public class BaseMechanism extends SubsystemBase{
      */
     public void addLimit(String motorName, double min,  double max) {
         if (min > max) {
-            Log.log("min is greater or equal to max in " + getName());
+            Log.log("min is greater than max in " + getName());
             return;
         }
 

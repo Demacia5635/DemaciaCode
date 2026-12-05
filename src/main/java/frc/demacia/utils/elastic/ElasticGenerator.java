@@ -379,7 +379,7 @@ public class ElasticGenerator {
 
         sb.append(",\n");
 
-        while (motorIndex < motors.size() || (motors.isEmpty())) {
+        while (motorIndex < motors.size() || firstTab) {
             if (!firstTab) sb.append(",\n");
             
             String tabName = "Sysid" + (tabIndex > 1 ? " " + tabIndex : "");
@@ -596,7 +596,7 @@ public class ElasticGenerator {
 
                     if (NetworkTableInstance.getDefault().getTable("SmartDashboard").getSubTable(mech.getName()).containsSubTable(motorName + " Calibration Command")) {
                         if (yOffset >= MAX_ROWS) { yOffset = 0; xOffset += WIDGET_WIDTH; }
-                        widgets.add(createWidget("Command", "Calibration Command " + motorName, xOffset, yOffset, WIDGET_WIDTH, 1, baseTopic + motorName + " Calibration Command", "\"show_type\": true"));
+                        widgets.add(createWidget("Command", "Calibration Command " + motorName, xOffset, yOffset, WIDGET_WIDTH, 1, mechPath + "/" + motorName + " Calibration Command", "\"show_type\": true"));
                         yOffset++;
                     }
                     
