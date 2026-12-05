@@ -185,7 +185,7 @@ public class ElasticGenerator {
                 col++;
                 widgets.add(createWidget("Text Display", "Current Values", col, row, 1, 1, logManagerMotorPath + "/current value", "\"data_type\": \"double\", \"show_submit_button\": true"));
                 col++;
-                widgets.add(createWidget("Text Display", "Voltage", col, row, 1, 1, motorPath + "/Voltage", "\"data_type\": \"double\""));
+                widgets.add(createWidget("Text Display", "Current", col, row, 1, 1, motorPath + "/Current", "\"data_type\": \"double\""));
                 col++;
                 widgets.add(createWidget("Text Display", "Velocity", col, row, 1, 1, motorPath + "/Velocity", "\"data_type\": \"double\""));
                 col++;
@@ -616,7 +616,15 @@ public class ElasticGenerator {
                         widgets.add(createWidget("Boolean Box", "is stuck", xOffset + 1, yOffset, 1, 1, "/SmartDashboard/motors/" + motorName + "/Is Stuck", "\"data_type\": \"boolean\", \"true_color\": 4283215696, \"false_color\": 4294198070"));
                     }
                     yOffset++;
-                    
+
+                    if (yOffset >= MAX_ROWS) { yOffset = 0; xOffset += WIDGET_WIDTH; }
+                    widgets.add(createWidget("Text Display", "Current", xOffset, yOffset, 1, 1, "/SmartDashboard/motors/" + motorName + "/Current", "\"data_type\": \"double\""));
+                    widgets.add(createWidget("Text Display", "Velocity", xOffset+1, yOffset, 1, 1, "/SmartDashboard/motors/" + motorName + "/Velocity", "\"data_type\": \"double\""));
+                    yOffset++;
+                    if (yOffset >= MAX_ROWS) { yOffset = 0; xOffset += WIDGET_WIDTH; }
+                    widgets.add(createWidget("Text Display", "Position", xOffset, yOffset, 1, 1, "/SmartDashboard/motors/" + motorName + "/Position", "\"data_type\": \"double\""));
+                    yOffset++;
+
                     xOffset += WIDGET_WIDTH;
                     yOffset = 0;
                     motorIndex++;

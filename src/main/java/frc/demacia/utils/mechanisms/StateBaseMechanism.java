@@ -219,7 +219,7 @@ public class StateBaseMechanism<S extends StateBaseMechanism.MechanismState> ext
      * @param index The index of the motor in the motorArray.
      */
     public double getValue(int motorIndex) {
-        return getValue(motorNames[motorIndex]);
+        return getValue(isValidMotor(motorIndex) ? motorNames[motorIndex] : "");
     }
 
     /**
@@ -234,7 +234,9 @@ public class StateBaseMechanism<S extends StateBaseMechanism.MechanismState> ext
      * @param testValues The new values array
      */
     public void setTestValues(double[] testValues){
-        this.testValues = testValues;
+        if (testValues.length == motorsAmount) {
+            this.testValues = testValues;
+        }
     }
 
     /**

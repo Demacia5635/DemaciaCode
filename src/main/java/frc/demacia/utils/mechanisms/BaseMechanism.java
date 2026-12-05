@@ -244,7 +244,9 @@ public class BaseMechanism extends SubsystemBase{
     public void addLimitMax(String motorName, double max) {
         MotorNode node = getNode(motorName);
         if (node != null) {
-            node.maxLimit = max;
+            if (max >= node.minLimit) {
+                node.maxLimit = max;
+            }
         } else {
             Log.log("Invalid motor: " + motorName);
         }
@@ -267,7 +269,9 @@ public class BaseMechanism extends SubsystemBase{
     public void addLimitMin(String motorName, double min) {
         MotorNode node = getNode(motorName);
         if (node != null) {
-            node.minLimit = min;
+            if (min >= node.maxLimit) {
+                node.minLimit = min;
+            }
         } else {
             Log.log("Invalid motor: " + motorName);
         }
@@ -507,7 +511,12 @@ public class BaseMechanism extends SubsystemBase{
             node.motor.stop();
         } else if (node != null) {
             double targetAngle = clampAngleInLimits(node, angle);
-            node.motor.setMotion(targetAngle);
+            if (Double.isInfinite(node.minLimit) || Double.isInfinite(node.maxLimit)) {
+                node.motor.setAngle(targetAngle);
+            } else {
+                node.motor.setMotion(targetAngle);
+            }
+
         }
     }
 

@@ -38,8 +38,7 @@ public class ShooterCommand extends DefaultCommand<ShooterStates> {
                 //         shooter.isStuckFeeder()) {
                 //     shooter.setFeederPower(FEEDER_POOPING_POWER);
                 // } else 
-                if (shooter.getState() != ShooterStates.TRANCH && shooter.isShooterReady() && 
-                        Turret.getInstance().isTurretReady()) {
+                if (shooter.isShooterReady() && Turret.getInstance().isTurretReady()) {
                     shooter.setFeederPower(shooter.getValue(FEEDER_NAME));
                 } else {
                     shooter.setFeederPower(0);
