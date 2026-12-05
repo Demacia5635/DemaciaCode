@@ -360,7 +360,7 @@ public class Pigeon extends Pigeon2 implements SensorInterface{
     public void initSendable(SendableBuilder builder) {
         builder.setSmartDashboardType("Gyro");
         builder.addBooleanProperty("is Connected", this::isConnected, null);
-        builder.addDoubleProperty("value", this::getCurrentYaw, RobotBase.isSimulation() ? yaw -> setYaw(Math.toDegrees(yaw)) : null);
+        builder.addDoubleProperty("Value", this::getCurrentYaw, RobotBase.isSimulation() ? yaw -> setYaw(Math.toDegrees(yaw)) : null);
         builder.addDoubleProperty("yaw", this::getCurrentYaw, RobotBase.isSimulation() ? yaw -> setYaw(Math.toDegrees(yaw)) : null);
         builder.addDoubleProperty("yaw Degree", this::getCurrentYawDegree, RobotBase.isSimulation() ? yawDeg -> setYaw(yawDeg) : null);
         builder.addDoubleProperty("pitch", this::getCurrentPitch, RobotBase.isSimulation() ? pitch -> getSimState().setPitch(Math.toDegrees(pitch)) : null);

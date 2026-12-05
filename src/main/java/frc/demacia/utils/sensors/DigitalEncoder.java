@@ -119,7 +119,7 @@ public class DigitalEncoder extends DutyCycleEncoder implements AnalogSensorInte
     public void initSendable(SendableBuilder builder) {
         builder.setSmartDashboardType("AbsoluteEncoder");
         builder.addDoubleProperty("Position", this::get, RobotBase.isSimulation() ? pos -> sim.set(pos) : null);
-        builder.addDoubleProperty("value", this::get, RobotBase.isSimulation() ? pos -> sim.set(pos) : null);
+        builder.addDoubleProperty("Value", this::get, RobotBase.isSimulation() ? pos -> sim.set(pos) : null);
         builder.addBooleanProperty("Is Connected", this::isConnected, null);
     }
 }

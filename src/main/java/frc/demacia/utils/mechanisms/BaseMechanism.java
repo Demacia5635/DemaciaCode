@@ -212,7 +212,7 @@ public class BaseMechanism extends SubsystemBase{
      * @param max The maximum allowed position
      */
     public void addLimit(String motorName, double min,  double max) {
-        if (min >= max) {
+        if (min > max) {
             Log.log("min is greater or equal to max in " + getName());
             return;
         }
@@ -269,7 +269,7 @@ public class BaseMechanism extends SubsystemBase{
     public void addLimitMin(String motorName, double min) {
         MotorNode node = getNode(motorName);
         if (node != null) {
-            if (min >= node.maxLimit) {
+            if (min <= node.maxLimit) {
                 node.minLimit = min;
             }
         } else {
@@ -511,7 +511,7 @@ public class BaseMechanism extends SubsystemBase{
             node.motor.stop();
         } else if (node != null) {
             double targetAngle = clampAngleInLimits(node, angle);
-            if (Double.isInfinite(node.minLimit) || Double.isInfinite(node.maxLimit)) {
+            if (Double.isInfinite(node.minLimit) && Double.isInfinite(node.maxLimit)) {
                 node.motor.setAngle(targetAngle);
             } else {
                 node.motor.setMotion(targetAngle);

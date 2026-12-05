@@ -691,13 +691,10 @@ public class ElasticGenerator {
             }
         }
 
-        sb.append(String.join(",\n", widgets));
-        
-        sb.append(",\n");
-        sb.append(createWidget("Command", "Reset Gyro", 0, 2, 2, 1, "/SmartDashboard/chassis/reset gyro", "\"show_type\": true"));
-        sb.append(",\n");
-        sb.append(createWidget("Command", "Reset 180", 0, 3, 2, 1, "/SmartDashboard/chassis/reset gyro 180", "\"show_type\": true"));
+        widgets.add(createWidget("Command", "Reset Gyro", 0, 2, 2, 1, "/SmartDashboard/chassis/reset gyro", "\"show_type\": true"));
+        widgets.add(createWidget("Command", "Reset 180", 0, 3, 2, 1, "/SmartDashboard/chassis/reset gyro 180", "\"show_type\": true"));
 
+        sb.append(String.join(",\n", widgets));
         sb.append("\n        ]\n      }\n    }");
 
         return sb.toString();   
