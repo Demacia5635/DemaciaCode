@@ -57,11 +57,8 @@ public abstract class BaseMotor implements MotorInterface {
   private Timer stallConfirmTimer;
   private Timer stuckDurationTimer;
 
-  private double allowedError;
-  private ControlMode allowedErrorMode;
-  private double allowedErrorTarget; 
+  private double allowedError = 0;
   
-
   protected double lastSimVelocity = 0;
   protected static final double MAX_SIM_VEL = 50;
 
@@ -82,7 +79,6 @@ public abstract class BaseMotor implements MotorInterface {
     setSignals();
     addLog();
     configureStallDetection();
-    configureIsReady();
 
     SmartDashboard.putData("motors/" + name, this);
     Log.log(name + " motor initialized");
@@ -232,12 +228,6 @@ public abstract class BaseMotor implements MotorInterface {
       stuckDurationTimer.stop();
       stuckDurationTimer.reset();
     }
-  }
-
-  private void configureIsReady() {
-    allowedError = 0;
-    allowedErrorMode = null;
-    allowedErrorTarget = Double.NaN; 
   }
 
   @Override
@@ -642,47 +632,16 @@ public abstract class BaseMotor implements MotorInterface {
   }
 
   private boolean isReady() {
-    if (allowedError == 0 || isStuck()) {
+    if (allowedError == 0 || isStuck() || getCurrentControlMode() == ControlMode.DISABLE) {
       return false;
     }
-
-    if (allowedErrorMode == null) {
-      return Math.abs(getCurrentClosedLoopError()) < allowedError;
-    }
-
-    double controlValue = switch (allowedErrorMode) {
-      case VELOCITY -> getCurrentVelocity();
-      case POSITION_VOLTAGE, MAGIC_MOTION -> getCurrentPosition();
-      case ANGLE -> isRadiansMotor() ? getCurrentAngle() : 0;
-      default -> 0;
-    };
-
-    double target = (allowedErrorTarget == Double.NaN)
-        ? getWantedValue()
-        : allowedErrorTarget;
-
-    double error = target - controlValue;
-
-    if (allowedErrorMode == ControlMode.ANGLE) {
-        error = MathUtil.angleModulus(error);
-    }
-
-    return Math.abs(error) <= allowedError;
+    
+    return Math.abs(getCurrentClosedLoopError()) < allowedError;
   }
 
   @Override
   public boolean isReady(double allowedError) {
     this.allowedError = allowedError;
-    allowedErrorMode = null;
-    allowedErrorTarget = Double.NaN;
-    return isReady();
-  }
-
-  @Override
-  public boolean isReady(double allowedError, ControlMode mode, double target) {
-    this.allowedError = allowedError;
-    allowedErrorMode = mode;
-    allowedErrorTarget = target;
     return isReady();
   }
 

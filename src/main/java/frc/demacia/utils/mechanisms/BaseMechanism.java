@@ -10,7 +10,6 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.demacia.utils.elastic.ElasticGenerator;
 import frc.demacia.utils.log.Log;
 import frc.demacia.utils.motors.MotorInterface;
-import frc.demacia.utils.motors.MotorInterface.ControlMode;
 import frc.demacia.utils.sensors.SensorInterface;
 
 /**
@@ -570,6 +569,10 @@ public class BaseMechanism extends SubsystemBase{
             Log.log("Invalid motor: " + motorName);
             return false;
         }
+
+        if (!getIsCalibration(motorName)) {
+            return true;
+        }
         
         MotorInterface motor = node.motor;
 
@@ -584,22 +587,6 @@ public class BaseMechanism extends SubsystemBase{
      */
     public boolean isReady(int motorIndex ,double allowedError){
         return isReady(isValidMotor(motorIndex) ? motorNames[motorIndex] : "", allowedError);
-    }
-
-    public boolean isReady(String motorName, double allowedError, ControlMode mode, double target){
-        MotorNode node = getNode(motorName);
-        if (node == null){
-            Log.log("Invalid motor: " + motorName);
-            return false;
-        }
-        
-        MotorInterface motor = node.motor;
-
-        return motor.isReady(allowedError, mode, target);
-    }
-
-    public boolean isReady(int motorIndex ,double allowedError, ControlMode mode, double target){
-        return isReady(isValidMotor(motorIndex) ? motorNames[motorIndex] : "", allowedError, mode, target);
     }
 
     /**

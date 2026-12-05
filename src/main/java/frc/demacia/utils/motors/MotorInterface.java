@@ -214,8 +214,6 @@ public interface MotorInterface extends Sendable {
 
   boolean isReady(double allowedError);
 
-  boolean isReady(double allowedError, ControlMode mode, double target);
-
   boolean isStuck();
 
   boolean isRadiansMotor();
