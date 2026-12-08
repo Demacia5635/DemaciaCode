@@ -47,6 +47,7 @@ public class RobotContainer implements Sendable {
   }
 
   private void configureBindings() {
+  gripperSubsystem.SecuringClaw();
 
   }
 

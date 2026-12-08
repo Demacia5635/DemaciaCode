@@ -35,7 +35,7 @@ public class ConstantsGripper {
 
     private static final boolean IS_BRAKE = true;
     private static final boolean IS_INVERTED = false;
-    private static final double GEAR_RATIO = 3; //TODO
+    private static final double GEAR_RATIO = 2; //TODO
     private static final double RAMP_TIME = 0.5; // seconds3
     private static final double MAX_CURRENT = 5;
     // --------------------------------------------------- Kraken Roll (TalonFX) --------------------------------------------------------
@@ -49,7 +49,7 @@ public class ConstantsGripper {
 
     public static final int DIFFERENTIAL1_ID = 11;
     public static final String DIFFERENTIAL1_NAME = "Differential1";
-    public static final int DIFFERENTIAL2_ID = 12;
+    public static final int DIFFERENTIAL2_ID = 19;
     public static final String DIFFERENTIAL2_NAME = "Differential2";
     public static final TalonFXConfig DIFFERENTIAL1_CONFIG = new TalonFXConfig(
            DIFFERENTIAL1_NAME, DIFFERENTIAL1_ID, MOTORS_CANBUS
