@@ -61,7 +61,7 @@ public abstract class BaseMotorConfig<T extends BaseMotorConfig<T>> {
     public MotorControllerType motorClass = MotorControllerType.TalonFX;
     public String name;
 
-    public double maxCurrent = 10;
+    public double maxCurrent = 20;
     public double maxVolt = 12;
     public double minVolt = -12;
     public double rampUpTime = 0.3;
@@ -298,35 +298,5 @@ public abstract class BaseMotorConfig<T extends BaseMotorConfig<T>> {
 
     public T withDetectStall(double current, double velocity, double stallConfirmSeconds) {
         return withDetectStall(current, velocity, stallConfirmSeconds, Double.POSITIVE_INFINITY);
-    }
-
-    /**
-     * Helper method to copy fields from another configuration object.
-     * 
-     * @param other The config to copy from
-     */
-    protected void copyBaseFields(BaseMotorConfig<?> other) {
-        this.canbus = other.canbus;
-        this.maxCurrent = other.maxCurrent;
-        this.maxVolt = other.maxVolt;
-        this.minVolt = other.minVolt;
-        this.rampUpTime = other.rampUpTime;
-        this.highCurrentThreshold = other.highCurrentThreshold;
-        this.lowVelocityThreshold = other.lowVelocityThreshold;
-        this.stallConfirmSeconds = other.stallConfirmSeconds;
-        this.stuckDurationSeconds = other.stuckDurationSeconds;
-        this.brake = other.brake;
-        this.motorRatio = other.motorRatio;
-        this.inverted = other.inverted;
-        this.posToRad = other.posToRad;
-        this.maxAcceleration = other.maxAcceleration;
-        this.maxVelocity = other.maxVelocity;
-        this.maxJerk = other.maxJerk;
-        this.pidFfParams[0] = (other.pidFfParams[0]);
-        this.pidFfParams[1] = (other.pidFfParams[1]);
-        this.pidFfParams[2] = (other.pidFfParams[2]);
-        this.pidFfParams[3] = (other.pidFfParams[3]);
-        this.isMeterMotor = other.isMeterMotor;
-        this.isRadiansMotor = other.isRadiansMotor;
     }
 }

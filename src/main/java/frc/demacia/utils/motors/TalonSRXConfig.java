@@ -16,16 +16,4 @@ public class TalonSRXConfig extends BaseMotorConfig<TalonSRXConfig> {
         super(name, id);
         motorClass = MotorControllerType.TalonSRX;
     }
-
-    /**
-     * * Creates a new Talon SRX Configuration by copying another config.
-     * 
-     * @param id     The new CAN bus ID
-     * @param name   The new name
-     * @param config The existing configuration to copy from
-     */
-    public TalonSRXConfig(String name, int id, BaseMotorConfig<?> config) {
-        super(name, id);
-        copyBaseFields(config);
-    }
 }

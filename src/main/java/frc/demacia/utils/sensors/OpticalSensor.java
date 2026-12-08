@@ -102,7 +102,7 @@ public class OpticalSensor extends AnalogInput implements SensorInterface {
      */
     @Override
     public void initSendable(SendableBuilder builder) {
-        builder.addDoubleProperty("value" , this::get, null);
+        builder.addDoubleProperty("Value" , this::get, null);
     }
 }
 

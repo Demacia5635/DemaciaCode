@@ -114,7 +114,7 @@ public class AnalogEncoder extends edu.wpi.first.wpilibj.AnalogEncoder implement
     @Override
     public void initSendable(SendableBuilder builder) {
         builder.setSmartDashboardType("AbsoluteEncoder");
-        builder.addDoubleProperty("value", this::get, RobotBase.isSimulation() ? pos -> sim.set(pos) : null);
+        builder.addDoubleProperty("Value", this::get, RobotBase.isSimulation() ? pos -> sim.set(pos) : null);
         builder.addDoubleProperty("Position", this::get, RobotBase.isSimulation() ? pos -> sim.set(pos) : null);
     }
 }

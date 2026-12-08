@@ -86,13 +86,13 @@
           },
           {
             "type": "Text Display",
-            "title": "Voltage",
+            "title": "Current",
             "x": 896.0,
             "y": 0.0,
             "width": 128.0,
             "height": 128.0,
             "properties": {
-              "topic": "/SmartDashboard/motors/Front Left Steer/Voltage",
+              "topic": "/SmartDashboard/motors/Front Left Steer/Current",
               "period": 0.06,
               "data_type": "double"
             }
@@ -202,13 +202,13 @@
           },
           {
             "type": "Text Display",
-            "title": "Voltage",
+            "title": "Current",
             "x": 896.0,
             "y": 128.0,
             "width": 128.0,
             "height": 128.0,
             "properties": {
-              "topic": "/SmartDashboard/motors/Front Left Drive/Voltage",
+              "topic": "/SmartDashboard/motors/Front Left Drive/Current",
               "period": 0.06,
               "data_type": "double"
             }
@@ -318,13 +318,13 @@
           },
           {
             "type": "Text Display",
-            "title": "Voltage",
+            "title": "Current",
             "x": 896.0,
             "y": 256.0,
             "width": 128.0,
             "height": 128.0,
             "properties": {
-              "topic": "/SmartDashboard/motors/Front Right Steer/Voltage",
+              "topic": "/SmartDashboard/motors/Front Right Steer/Current",
               "period": 0.06,
               "data_type": "double"
             }
@@ -434,13 +434,13 @@
           },
           {
             "type": "Text Display",
-            "title": "Voltage",
+            "title": "Current",
             "x": 896.0,
             "y": 384.0,
             "width": 128.0,
             "height": 128.0,
             "properties": {
-              "topic": "/SmartDashboard/motors/Front Right Drive/Voltage",
+              "topic": "/SmartDashboard/motors/Front Right Drive/Current",
               "period": 0.06,
               "data_type": "double"
             }
@@ -558,13 +558,13 @@
           },
           {
             "type": "Text Display",
-            "title": "Voltage",
+            "title": "Current",
             "x": 896.0,
             "y": 0.0,
             "width": 128.0,
             "height": 128.0,
             "properties": {
-              "topic": "/SmartDashboard/motors/Back Left Steer/Voltage",
+              "topic": "/SmartDashboard/motors/Back Left Steer/Current",
               "period": 0.06,
               "data_type": "double"
             }
@@ -674,13 +674,13 @@
           },
           {
             "type": "Text Display",
-            "title": "Voltage",
+            "title": "Current",
             "x": 896.0,
             "y": 128.0,
             "width": 128.0,
             "height": 128.0,
             "properties": {
-              "topic": "/SmartDashboard/motors/Back Left Drive/Voltage",
+              "topic": "/SmartDashboard/motors/Back Left Drive/Current",
               "period": 0.06,
               "data_type": "double"
             }
@@ -790,13 +790,13 @@
           },
           {
             "type": "Text Display",
-            "title": "Voltage",
+            "title": "Current",
             "x": 896.0,
             "y": 256.0,
             "width": 128.0,
             "height": 128.0,
             "properties": {
-              "topic": "/SmartDashboard/motors/Back Right Steer/Voltage",
+              "topic": "/SmartDashboard/motors/Back Right Steer/Current",
               "period": 0.06,
               "data_type": "double"
             }
@@ -906,13 +906,13 @@
           },
           {
             "type": "Text Display",
-            "title": "Voltage",
+            "title": "Current",
             "x": 896.0,
             "y": 384.0,
             "width": 128.0,
             "height": 128.0,
             "properties": {
-              "topic": "/SmartDashboard/motors/Back Right Drive/Voltage",
+              "topic": "/SmartDashboard/motors/Back Right Drive/Current",
               "period": 0.06,
               "data_type": "double"
             }
@@ -1030,13 +1030,13 @@
           },
           {
             "type": "Text Display",
-            "title": "Voltage",
+            "title": "Current",
             "x": 896.0,
             "y": 0.0,
             "width": 128.0,
             "height": 128.0,
             "properties": {
-              "topic": "/SmartDashboard/motors/intake rollers/Voltage",
+              "topic": "/SmartDashboard/motors/intake rollers/Current",
               "period": 0.06,
               "data_type": "double"
             }
@@ -1146,13 +1146,13 @@
           },
           {
             "type": "Text Display",
-            "title": "Voltage",
+            "title": "Current",
             "x": 896.0,
             "y": 128.0,
             "width": 128.0,
             "height": 128.0,
             "properties": {
-              "topic": "/SmartDashboard/motors/intake deploy/Voltage",
+              "topic": "/SmartDashboard/motors/intake deploy/Current",
               "period": 0.06,
               "data_type": "double"
             }
@@ -1262,13 +1262,13 @@
           },
           {
             "type": "Text Display",
-            "title": "Voltage",
+            "title": "Current",
             "x": 896.0,
             "y": 256.0,
             "width": 128.0,
             "height": 128.0,
             "properties": {
-              "topic": "/SmartDashboard/motors/shinua rollers/Voltage",
+              "topic": "/SmartDashboard/motors/shinua rollers/Current",
               "period": 0.06,
               "data_type": "double"
             }
@@ -1378,13 +1378,13 @@
           },
           {
             "type": "Text Display",
-            "title": "Voltage",
+            "title": "Current",
             "x": 896.0,
             "y": 384.0,
             "width": 128.0,
             "height": 128.0,
             "properties": {
-              "topic": "/SmartDashboard/motors/mecanum/Voltage",
+              "topic": "/SmartDashboard/motors/mecanum/Current",
               "period": 0.06,
               "data_type": "double"
             }
@@ -1502,13 +1502,13 @@
           },
           {
             "type": "Text Display",
-            "title": "Voltage",
+            "title": "Current",
             "x": 896.0,
             "y": 0.0,
             "width": 128.0,
             "height": 128.0,
             "properties": {
-              "topic": "/SmartDashboard/motors/turret motor/Voltage",
+              "topic": "/SmartDashboard/motors/turret motor/Current",
               "period": 0.06,
               "data_type": "double"
             }
@@ -1618,13 +1618,13 @@
           },
           {
             "type": "Text Display",
-            "title": "Voltage",
+            "title": "Current",
             "x": 896.0,
             "y": 128.0,
             "width": 128.0,
             "height": 128.0,
             "properties": {
-              "topic": "/SmartDashboard/motors/flywheel/Voltage",
+              "topic": "/SmartDashboard/motors/flywheel/Current",
               "period": 0.06,
               "data_type": "double"
             }
@@ -1734,13 +1734,13 @@
           },
           {
             "type": "Text Display",
-            "title": "Voltage",
+            "title": "Current",
             "x": 896.0,
             "y": 256.0,
             "width": 128.0,
             "height": 128.0,
             "properties": {
-              "topic": "/SmartDashboard/motors/hood/Voltage",
+              "topic": "/SmartDashboard/motors/hood/Current",
               "period": 0.06,
               "data_type": "double"
             }
@@ -1850,13 +1850,13 @@
           },
           {
             "type": "Text Display",
-            "title": "Voltage",
+            "title": "Current",
             "x": 896.0,
             "y": 384.0,
             "width": 128.0,
             "height": 128.0,
             "properties": {
-              "topic": "/SmartDashboard/motors/feeder/Voltage",
+              "topic": "/SmartDashboard/motors/feeder/Current",
               "period": 0.06,
               "data_type": "double"
             }
@@ -6169,9 +6169,69 @@
             }
           },
           {
+            "type": "Boolean Box",
+            "title": "is stuck",
+            "x": 640.0,
+            "y": 0.0,
+            "width": 128.0,
+            "height": 128.0,
+            "properties": {
+              "topic": "/SmartDashboard/motors/intake rollers/Is Stuck",
+              "period": 0.06,
+              "data_type": "boolean", "true_color": 4283215696, "false_color": 4294198070
+            }
+          },
+          {
+            "type": "Text Display",
+            "title": "Current",
+            "x": 512.0,
+            "y": 128.0,
+            "width": 128.0,
+            "height": 128.0,
+            "properties": {
+              "topic": "/SmartDashboard/motors/intake rollers/Current",
+              "period": 0.06,
+              "data_type": "double"
+            }
+          },
+          {
+            "type": "Text Display",
+            "title": "Velocity",
+            "x": 640.0,
+            "y": 128.0,
+            "width": 128.0,
+            "height": 128.0,
+            "properties": {
+              "topic": "/SmartDashboard/motors/intake rollers/Velocity",
+              "period": 0.06,
+              "data_type": "double"
+            }
+          },
+          {
+            "type": "Text Display",
+            "title": "Position",
+            "x": 512.0,
+            "y": 256.0,
+            "width": 128.0,
+            "height": 128.0,
+            "properties": {
+              "topic": "/SmartDashboard/motors/intake rollers/Position",
+              "period": 0.06,
+              "data_type": "double"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "intake 2",
+      "grid_layout": {
+        "layouts": [],
+        "containers": [
+          {
             "type": "Text Display",
             "title": "intake deploy wanted",
-            "x": 768.0,
+            "x": 0.0,
             "y": 0.0,
             "width": 128.0,
             "height": 128.0,
@@ -6184,7 +6244,7 @@
           {
             "type": "Text Display",
             "title": "intake deploy value",
-            "x": 896.0,
+            "x": 128.0,
             "y": 0.0,
             "width": 128.0,
             "height": 128.0,
@@ -6197,7 +6257,7 @@
           {
             "type": "Command",
             "title": "Coast intake deploy",
-            "x": 768.0,
+            "x": 0.0,
             "y": 128.0,
             "width": 256.0,
             "height": 128.0,
@@ -6210,7 +6270,7 @@
           {
             "type": "Command",
             "title": "Brake intake deploy",
-            "x": 768.0,
+            "x": 0.0,
             "y": 256.0,
             "width": 256.0,
             "height": 128.0,
@@ -6223,7 +6283,7 @@
           {
             "type": "Command",
             "title": "Power intake deploy",
-            "x": 768.0,
+            "x": 0.0,
             "y": 384.0,
             "width": 256.0,
             "height": 128.0,
@@ -6236,12 +6296,12 @@
           {
             "type": "Command",
             "title": "Calibration Command intake deploy",
-            "x": 1024.0,
+            "x": 256.0,
             "y": 0.0,
             "width": 256.0,
             "height": 128.0,
             "properties": {
-              "topic": "/SmartDashboard/intake/intake deploy/intake deploy Calibration Command",
+              "topic": "/SmartDashboard/intake/intake deploy Calibration Command",
               "period": 0.06,
               "show_type": true
             }
@@ -6249,7 +6309,7 @@
           {
             "type": "Command",
             "title": "Reset intake deploy",
-            "x": 1024.0,
+            "x": 256.0,
             "y": 128.0,
             "width": 256.0,
             "height": 128.0,
@@ -6262,7 +6322,7 @@
           {
             "type": "Boolean Box",
             "title": "Calibrated",
-            "x": 1024.0,
+            "x": 256.0,
             "y": 256.0,
             "width": 256.0,
             "height": 128.0,
@@ -6275,7 +6335,7 @@
           {
             "type": "Boolean Box",
             "title": "is ready",
-            "x": 1024.0,
+            "x": 256.0,
             "y": 384.0,
             "width": 128.0,
             "height": 128.0,
@@ -6284,19 +6344,63 @@
               "period": 0.06,
               "data_type": "boolean", "true_color": 4283215696, "false_color": 4294198070
             }
-          }
-        ]
-      }
-    },
-    {
-      "name": "intake 2",
-      "grid_layout": {
-        "layouts": [],
-        "containers": [
+          },
+          {
+            "type": "Boolean Box",
+            "title": "is stuck",
+            "x": 384.0,
+            "y": 384.0,
+            "width": 128.0,
+            "height": 128.0,
+            "properties": {
+              "topic": "/SmartDashboard/motors/intake deploy/Is Stuck",
+              "period": 0.06,
+              "data_type": "boolean", "true_color": 4283215696, "false_color": 4294198070
+            }
+          },
+          {
+            "type": "Text Display",
+            "title": "Current",
+            "x": 512.0,
+            "y": 0.0,
+            "width": 128.0,
+            "height": 128.0,
+            "properties": {
+              "topic": "/SmartDashboard/motors/intake deploy/Current",
+              "period": 0.06,
+              "data_type": "double"
+            }
+          },
+          {
+            "type": "Text Display",
+            "title": "Velocity",
+            "x": 640.0,
+            "y": 0.0,
+            "width": 128.0,
+            "height": 128.0,
+            "properties": {
+              "topic": "/SmartDashboard/motors/intake deploy/Velocity",
+              "period": 0.06,
+              "data_type": "double"
+            }
+          },
+          {
+            "type": "Text Display",
+            "title": "Position",
+            "x": 512.0,
+            "y": 128.0,
+            "width": 128.0,
+            "height": 128.0,
+            "properties": {
+              "topic": "/SmartDashboard/motors/intake deploy/Position",
+              "period": 0.06,
+              "data_type": "double"
+            }
+          },
           {
             "type": "Boolean Box",
             "title": "intake deploy max Limit Switch",
-            "x": 0.0,
+            "x": 768.0,
             "y": 0.0,
             "width": 256.0,
             "height": 128.0,
@@ -6446,6 +6550,45 @@
           },
           {
             "type": "Text Display",
+            "title": "Current",
+            "x": 512.0,
+            "y": 128.0,
+            "width": 128.0,
+            "height": 128.0,
+            "properties": {
+              "topic": "/SmartDashboard/motors/shinua rollers/Current",
+              "period": 0.06,
+              "data_type": "double"
+            }
+          },
+          {
+            "type": "Text Display",
+            "title": "Velocity",
+            "x": 640.0,
+            "y": 128.0,
+            "width": 128.0,
+            "height": 128.0,
+            "properties": {
+              "topic": "/SmartDashboard/motors/shinua rollers/Velocity",
+              "period": 0.06,
+              "data_type": "double"
+            }
+          },
+          {
+            "type": "Text Display",
+            "title": "Position",
+            "x": 512.0,
+            "y": 256.0,
+            "width": 128.0,
+            "height": 128.0,
+            "properties": {
+              "topic": "/SmartDashboard/motors/shinua rollers/Position",
+              "period": 0.06,
+              "data_type": "double"
+            }
+          },
+          {
+            "type": "Text Display",
             "title": "mecanum wanted",
             "x": 768.0,
             "y": 0.0,
@@ -6533,6 +6676,45 @@
               "topic": "/SmartDashboard/motors/mecanum/Is Stuck",
               "period": 0.06,
               "data_type": "boolean", "true_color": 4283215696, "false_color": 4294198070
+            }
+          },
+          {
+            "type": "Text Display",
+            "title": "Current",
+            "x": 1024.0,
+            "y": 128.0,
+            "width": 128.0,
+            "height": 128.0,
+            "properties": {
+              "topic": "/SmartDashboard/motors/mecanum/Current",
+              "period": 0.06,
+              "data_type": "double"
+            }
+          },
+          {
+            "type": "Text Display",
+            "title": "Velocity",
+            "x": 1152.0,
+            "y": 128.0,
+            "width": 128.0,
+            "height": 128.0,
+            "properties": {
+              "topic": "/SmartDashboard/motors/mecanum/Velocity",
+              "period": 0.06,
+              "data_type": "double"
+            }
+          },
+          {
+            "type": "Text Display",
+            "title": "Position",
+            "x": 1024.0,
+            "y": 256.0,
+            "width": 128.0,
+            "height": 128.0,
+            "properties": {
+              "topic": "/SmartDashboard/motors/mecanum/Position",
+              "period": 0.06,
+              "data_type": "double"
             }
           }
         ]
@@ -6655,7 +6837,7 @@
             "width": 256.0,
             "height": 128.0,
             "properties": {
-              "topic": "/SmartDashboard/turret/turret motor/turret motor Calibration Command",
+              "topic": "/SmartDashboard/turret/turret motor Calibration Command",
               "period": 0.06,
               "show_type": true
             }
@@ -6701,8 +6883,60 @@
           },
           {
             "type": "Boolean Box",
-            "title": "min Limit Switch",
+            "title": "is stuck",
+            "x": 640.0,
+            "y": 384.0,
+            "width": 128.0,
+            "height": 128.0,
+            "properties": {
+              "topic": "/SmartDashboard/motors/turret motor/Is Stuck",
+              "period": 0.06,
+              "data_type": "boolean", "true_color": 4283215696, "false_color": 4294198070
+            }
+          },
+          {
+            "type": "Text Display",
+            "title": "Current",
             "x": 768.0,
+            "y": 0.0,
+            "width": 128.0,
+            "height": 128.0,
+            "properties": {
+              "topic": "/SmartDashboard/motors/turret motor/Current",
+              "period": 0.06,
+              "data_type": "double"
+            }
+          },
+          {
+            "type": "Text Display",
+            "title": "Velocity",
+            "x": 896.0,
+            "y": 0.0,
+            "width": 128.0,
+            "height": 128.0,
+            "properties": {
+              "topic": "/SmartDashboard/motors/turret motor/Velocity",
+              "period": 0.06,
+              "data_type": "double"
+            }
+          },
+          {
+            "type": "Text Display",
+            "title": "Position",
+            "x": 768.0,
+            "y": 128.0,
+            "width": 128.0,
+            "height": 128.0,
+            "properties": {
+              "topic": "/SmartDashboard/motors/turret motor/Position",
+              "period": 0.06,
+              "data_type": "double"
+            }
+          },
+          {
+            "type": "Boolean Box",
+            "title": "min Limit Switch",
+            "x": 1024.0,
             "y": 0.0,
             "width": 256.0,
             "height": 128.0,
@@ -6851,133 +7085,55 @@
             }
           },
           {
-            "type": "Text Display",
-            "title": "hood wanted",
-            "x": 768.0,
-            "y": 0.0,
-            "width": 128.0,
-            "height": 128.0,
-            "properties": {
-              "topic": "/SmartDashboard/shooter/hood/hood wanted value",
-              "period": 0.06,
-              "data_type": "double", "show_submit_button": false
-            }
-          },
-          {
-            "type": "Text Display",
-            "title": "hood value",
-            "x": 896.0,
-            "y": 0.0,
-            "width": 128.0,
-            "height": 128.0,
-            "properties": {
-              "topic": "/SmartDashboard/shooter/hood/hood current Value",
-              "period": 0.06,
-              "data_type": "double", "show_submit_button": false
-            }
-          },
-          {
-            "type": "Command",
-            "title": "Coast hood",
-            "x": 768.0,
-            "y": 128.0,
-            "width": 256.0,
-            "height": 128.0,
-            "properties": {
-              "topic": "/SmartDashboard/shooter/hood/set coast hood",
-              "period": 0.06,
-              "show_type": true
-            }
-          },
-          {
-            "type": "Command",
-            "title": "Brake hood",
-            "x": 768.0,
-            "y": 256.0,
-            "width": 256.0,
-            "height": 128.0,
-            "properties": {
-              "topic": "/SmartDashboard/shooter/hood/set brake hood",
-              "period": 0.06,
-              "show_type": true
-            }
-          },
-          {
-            "type": "Command",
-            "title": "Power hood",
-            "x": 768.0,
-            "y": 384.0,
-            "width": 256.0,
-            "height": 128.0,
-            "properties": {
-              "topic": "/SmartDashboard/shooter/hood/set power command hood",
-              "period": 0.06,
-              "show_type": true
-            }
-          },
-          {
-            "type": "Command",
-            "title": "Calibration Command hood",
-            "x": 1024.0,
-            "y": 0.0,
-            "width": 256.0,
-            "height": 128.0,
-            "properties": {
-              "topic": "/SmartDashboard/shooter/hood/hood Calibration Command",
-              "period": 0.06,
-              "show_type": true
-            }
-          },
-          {
-            "type": "Command",
-            "title": "Reset hood",
-            "x": 1024.0,
-            "y": 128.0,
-            "width": 256.0,
-            "height": 128.0,
-            "properties": {
-              "topic": "/SmartDashboard/shooter/hood/hood manual reset",
-              "period": 0.06,
-              "show_type": true
-            }
-          },
-          {
-            "type": "Boolean Box",
-            "title": "Calibrated",
-            "x": 1024.0,
-            "y": 256.0,
-            "width": 256.0,
-            "height": 128.0,
-            "properties": {
-              "topic": "/SmartDashboard/shooter/hood/hood has Calibrated",
-              "period": 0.06,
-              "data_type": "boolean", "true_color": 4283215696, "false_color": 4294198070
-            }
-          },
-          {
-            "type": "Boolean Box",
-            "title": "is ready",
-            "x": 1024.0,
-            "y": 384.0,
-            "width": 128.0,
-            "height": 128.0,
-            "properties": {
-              "topic": "/SmartDashboard/motors/hood/Is Ready",
-              "period": 0.06,
-              "data_type": "boolean", "true_color": 4283215696, "false_color": 4294198070
-            }
-          },
-          {
             "type": "Boolean Box",
             "title": "is stuck",
-            "x": 1152.0,
+            "x": 640.0,
+            "y": 128.0,
+            "width": 128.0,
+            "height": 128.0,
+            "properties": {
+              "topic": "/SmartDashboard/motors/flywheel/Is Stuck",
+              "period": 0.06,
+              "data_type": "boolean", "true_color": 4283215696, "false_color": 4294198070
+            }
+          },
+          {
+            "type": "Text Display",
+            "title": "Current",
+            "x": 512.0,
+            "y": 256.0,
+            "width": 128.0,
+            "height": 128.0,
+            "properties": {
+              "topic": "/SmartDashboard/motors/flywheel/Current",
+              "period": 0.06,
+              "data_type": "double"
+            }
+          },
+          {
+            "type": "Text Display",
+            "title": "Velocity",
+            "x": 640.0,
+            "y": 256.0,
+            "width": 128.0,
+            "height": 128.0,
+            "properties": {
+              "topic": "/SmartDashboard/motors/flywheel/Velocity",
+              "period": 0.06,
+              "data_type": "double"
+            }
+          },
+          {
+            "type": "Text Display",
+            "title": "Position",
+            "x": 512.0,
             "y": 384.0,
             "width": 128.0,
             "height": 128.0,
             "properties": {
-              "topic": "/SmartDashboard/motors/hood/Is Stuck",
+              "topic": "/SmartDashboard/motors/flywheel/Position",
               "period": 0.06,
-              "data_type": "boolean", "true_color": 4283215696, "false_color": 4294198070
+              "data_type": "double"
             }
           }
         ]
@@ -6990,8 +7146,177 @@
         "containers": [
           {
             "type": "Text Display",
-            "title": "feeder wanted",
+            "title": "hood wanted",
             "x": 0.0,
+            "y": 0.0,
+            "width": 128.0,
+            "height": 128.0,
+            "properties": {
+              "topic": "/SmartDashboard/shooter/hood/hood wanted value",
+              "period": 0.06,
+              "data_type": "double", "show_submit_button": false
+            }
+          },
+          {
+            "type": "Text Display",
+            "title": "hood value",
+            "x": 128.0,
+            "y": 0.0,
+            "width": 128.0,
+            "height": 128.0,
+            "properties": {
+              "topic": "/SmartDashboard/shooter/hood/hood current Value",
+              "period": 0.06,
+              "data_type": "double", "show_submit_button": false
+            }
+          },
+          {
+            "type": "Command",
+            "title": "Coast hood",
+            "x": 0.0,
+            "y": 128.0,
+            "width": 256.0,
+            "height": 128.0,
+            "properties": {
+              "topic": "/SmartDashboard/shooter/hood/set coast hood",
+              "period": 0.06,
+              "show_type": true
+            }
+          },
+          {
+            "type": "Command",
+            "title": "Brake hood",
+            "x": 0.0,
+            "y": 256.0,
+            "width": 256.0,
+            "height": 128.0,
+            "properties": {
+              "topic": "/SmartDashboard/shooter/hood/set brake hood",
+              "period": 0.06,
+              "show_type": true
+            }
+          },
+          {
+            "type": "Command",
+            "title": "Power hood",
+            "x": 0.0,
+            "y": 384.0,
+            "width": 256.0,
+            "height": 128.0,
+            "properties": {
+              "topic": "/SmartDashboard/shooter/hood/set power command hood",
+              "period": 0.06,
+              "show_type": true
+            }
+          },
+          {
+            "type": "Command",
+            "title": "Calibration Command hood",
+            "x": 256.0,
+            "y": 0.0,
+            "width": 256.0,
+            "height": 128.0,
+            "properties": {
+              "topic": "/SmartDashboard/shooter/hood Calibration Command",
+              "period": 0.06,
+              "show_type": true
+            }
+          },
+          {
+            "type": "Command",
+            "title": "Reset hood",
+            "x": 256.0,
+            "y": 128.0,
+            "width": 256.0,
+            "height": 128.0,
+            "properties": {
+              "topic": "/SmartDashboard/shooter/hood/hood manual reset",
+              "period": 0.06,
+              "show_type": true
+            }
+          },
+          {
+            "type": "Boolean Box",
+            "title": "Calibrated",
+            "x": 256.0,
+            "y": 256.0,
+            "width": 256.0,
+            "height": 128.0,
+            "properties": {
+              "topic": "/SmartDashboard/shooter/hood/hood has Calibrated",
+              "period": 0.06,
+              "data_type": "boolean", "true_color": 4283215696, "false_color": 4294198070
+            }
+          },
+          {
+            "type": "Boolean Box",
+            "title": "is ready",
+            "x": 256.0,
+            "y": 384.0,
+            "width": 128.0,
+            "height": 128.0,
+            "properties": {
+              "topic": "/SmartDashboard/motors/hood/Is Ready",
+              "period": 0.06,
+              "data_type": "boolean", "true_color": 4283215696, "false_color": 4294198070
+            }
+          },
+          {
+            "type": "Boolean Box",
+            "title": "is stuck",
+            "x": 384.0,
+            "y": 384.0,
+            "width": 128.0,
+            "height": 128.0,
+            "properties": {
+              "topic": "/SmartDashboard/motors/hood/Is Stuck",
+              "period": 0.06,
+              "data_type": "boolean", "true_color": 4283215696, "false_color": 4294198070
+            }
+          },
+          {
+            "type": "Text Display",
+            "title": "Current",
+            "x": 512.0,
+            "y": 0.0,
+            "width": 128.0,
+            "height": 128.0,
+            "properties": {
+              "topic": "/SmartDashboard/motors/hood/Current",
+              "period": 0.06,
+              "data_type": "double"
+            }
+          },
+          {
+            "type": "Text Display",
+            "title": "Velocity",
+            "x": 640.0,
+            "y": 0.0,
+            "width": 128.0,
+            "height": 128.0,
+            "properties": {
+              "topic": "/SmartDashboard/motors/hood/Velocity",
+              "period": 0.06,
+              "data_type": "double"
+            }
+          },
+          {
+            "type": "Text Display",
+            "title": "Position",
+            "x": 512.0,
+            "y": 128.0,
+            "width": 128.0,
+            "height": 128.0,
+            "properties": {
+              "topic": "/SmartDashboard/motors/hood/Position",
+              "period": 0.06,
+              "data_type": "double"
+            }
+          },
+          {
+            "type": "Text Display",
+            "title": "feeder wanted",
+            "x": 768.0,
             "y": 0.0,
             "width": 128.0,
             "height": 128.0,
@@ -7004,7 +7329,7 @@
           {
             "type": "Text Display",
             "title": "feeder value",
-            "x": 128.0,
+            "x": 896.0,
             "y": 0.0,
             "width": 128.0,
             "height": 128.0,
@@ -7017,7 +7342,7 @@
           {
             "type": "Command",
             "title": "Coast feeder",
-            "x": 0.0,
+            "x": 768.0,
             "y": 128.0,
             "width": 256.0,
             "height": 128.0,
@@ -7030,7 +7355,7 @@
           {
             "type": "Command",
             "title": "Brake feeder",
-            "x": 0.0,
+            "x": 768.0,
             "y": 256.0,
             "width": 256.0,
             "height": 128.0,
@@ -7043,7 +7368,7 @@
           {
             "type": "Boolean Box",
             "title": "Calibrated",
-            "x": 0.0,
+            "x": 768.0,
             "y": 384.0,
             "width": 256.0,
             "height": 128.0,
@@ -7056,7 +7381,7 @@
           {
             "type": "Boolean Box",
             "title": "is ready",
-            "x": 256.0,
+            "x": 1024.0,
             "y": 0.0,
             "width": 128.0,
             "height": 128.0,
@@ -7069,7 +7394,7 @@
           {
             "type": "Boolean Box",
             "title": "is stuck",
-            "x": 384.0,
+            "x": 1152.0,
             "y": 0.0,
             "width": 128.0,
             "height": 128.0,
@@ -7080,9 +7405,56 @@
             }
           },
           {
+            "type": "Text Display",
+            "title": "Current",
+            "x": 1024.0,
+            "y": 128.0,
+            "width": 128.0,
+            "height": 128.0,
+            "properties": {
+              "topic": "/SmartDashboard/motors/feeder/Current",
+              "period": 0.06,
+              "data_type": "double"
+            }
+          },
+          {
+            "type": "Text Display",
+            "title": "Velocity",
+            "x": 1152.0,
+            "y": 128.0,
+            "width": 128.0,
+            "height": 128.0,
+            "properties": {
+              "topic": "/SmartDashboard/motors/feeder/Velocity",
+              "period": 0.06,
+              "data_type": "double"
+            }
+          },
+          {
+            "type": "Text Display",
+            "title": "Position",
+            "x": 1024.0,
+            "y": 256.0,
+            "width": 128.0,
+            "height": 128.0,
+            "properties": {
+              "topic": "/SmartDashboard/motors/feeder/Position",
+              "period": 0.06,
+              "data_type": "double"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "shooter 3",
+      "grid_layout": {
+        "layouts": [],
+        "containers": [
+          {
             "type": "Boolean Box",
             "title": "hood min Limit Switch",
-            "x": 512.0,
+            "x": 0.0,
             "y": 0.0,
             "width": 256.0,
             "height": 128.0,

@@ -208,7 +208,7 @@ public class Cancoder extends CANcoder implements AnalogSensorInterface {
     public void initSendable(SendableBuilder builder) {
         builder.setSmartDashboardType("CANcoder");
         builder.addBooleanProperty("is Connected", this::isConnected, null);
-        builder.addDoubleProperty("value", this::getCurrentAbsPosition, RobotBase.isSimulation() ? pos -> getSimState().setRawPosition(pos) : null);
+        builder.addDoubleProperty("Value", this::getCurrentAbsPosition, RobotBase.isSimulation() ? pos -> getSimState().setRawPosition(pos) : null);
         builder.addDoubleProperty("Abs Position", this::getCurrentAbsPosition, RobotBase.isSimulation() ? pos -> getSimState().setRawPosition(pos) : null);
         builder.addDoubleProperty("Position", this::getCurrentPosition, RobotBase.isSimulation() ? pos -> getSimState().setRawPosition(pos) : null);
         builder.addDoubleProperty("Velocity", this::getCurrentVelocity, RobotBase.isSimulation() ? vel -> getSimState().setVelocity(vel) : null);
