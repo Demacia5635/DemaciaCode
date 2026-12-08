@@ -15,31 +15,32 @@ import frc.robot.Gripper.subsystems.subsystems.SubsystemGripper;
 
 /* You should consider using the more terse Command factories API instead https://docs.wpilib.org/en/stable/docs/software/commandbased/organizing-command-based.html#defining-commands */
 public class ControllerGripperCommand extends Command {
-  private final SubsystemGripper gripper;
-  private final CommandController controller;
-  private double voltageDiff1 = 0.0;
-  private double voltageDiff2 = 0.0;
-  /** Creates a new ControllerGripperCommand. */
-  public ControllerGripperCommand(SubsystemGripper gripper, CommandController controller) {
-    this.gripper = gripper;
-    this.controller = controller;
-    addRequirements(gripper);
-    // Use addRequirements() here to declare subsystem dependencies.
-  }
-
-  // Called when the command is initially scheduled.
-  @Override
-  public void initialize() {
-
-  }
-  @Override
-  public void initSendable(SendableBuilder builder) {
-    super.initSendable(builder);
-    builder.addDoubleProperty(
-        "Voltage Diff 1",
-        () -> voltageDiff1,
-        // Clamps any input from Elastic so typos cannot exceed MAX_TEST_POWER
-        (val) -> voltageDiff1
+  private static final int MAX_TEST_POWER = 1;
+    private final SubsystemGripper gripper;
+    private final CommandController controller;
+    private double voltageDiff1 = 0.0;
+    private double voltageDiff2 = 0.0;
+    /** Creates a new ControllerGripperCommand. */
+    public ControllerGripperCommand(SubsystemGripper gripper, CommandController controller) {
+      this.gripper = gripper;
+      this.controller = controller;
+      addRequirements(gripper);
+      // Use addRequirements() here to declare subsystem dependencies.
+    }
+  
+    // Called when the command is initially scheduled.
+    @Override
+    public void initialize() {
+  
+    }
+    @Override
+    public void initSendable(SendableBuilder builder) {
+      super.initSendable(builder);
+      builder.addDoubleProperty(
+          "Voltage Diff 1",
+          () -> voltageDiff1,
+          // Clamps any input from Elastic so typos cannot exceed MAX_TEST_POWER
+          (val) -> voltageDiff1 = MathUtil.clamp(val, -MAX_TEST_POWER, MAX_TEST_POWER));
 
     builder.addDoubleProperty(
         "Voltage Diff 2",
