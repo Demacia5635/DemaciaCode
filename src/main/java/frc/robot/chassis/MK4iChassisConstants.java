@@ -14,7 +14,7 @@ import frc.demacia.utils.sensors.CancoderConfig;
 import frc.demacia.utils.sensors.PigeonConfig;
 
 public class MK4iChassisConstants {
-	public static final String NAME = "Mk4i Chassis";
+	public static final String NAME = "MK4i Chassis";
 
 	public static final int PIGEON_ID = 14;
 	public static final Canbus CAN_BUS = Canbus.Rio;

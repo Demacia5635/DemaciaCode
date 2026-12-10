@@ -12,6 +12,7 @@ import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.math.kinematics.SwerveModuleState;
 import frc.demacia.utils.RobotCommon;
 import frc.demacia.utils.chassis.Chassis;
+import frc.demacia.utils.log.Log;
 
 import static frc.demacia.kinematics.KinematicsConstants.*;
 
@@ -153,12 +154,12 @@ public class DemaciaKinematics {
      */
     public SwerveModuleState[] toSwerveModuleStates(ChassisSpeeds wantedSpeeds) {
 
-        linearAccelerationLimit(wantedSpeeds);
-        radialAccelerationLimit(wantedSpeeds);
+        accelerationLimit(wantedSpeeds);
 
         double omega = wantedSpeeds.omegaRadiansPerSecond;
 
-        ChassisSpeeds robotRelWantedSpeeds = ChassisSpeeds.fromFieldRelativeSpeeds(wantedSpeeds, Chassis.getInstance().getGyroAngle());
+        ChassisSpeeds robotRelWantedSpeeds = ChassisSpeeds.fromFieldRelativeSpeeds(wantedSpeeds,
+                Chassis.getInstance().getGyroAngle());
 
         for (int i = 0; i < modulePositionOnTheRobot.length; i++) {
             double moduleAngleFromCenter = modulePositionOnTheRobot[i].getAngle().getRadians();
@@ -196,24 +197,7 @@ public class DemaciaKinematics {
         }
     }
 
-    private void linearAccelerationLimit(ChassisSpeeds speeds) {
-        double tgtV = Math.hypot(speeds.vxMetersPerSecond, speeds.vyMetersPerSecond);
-        double curV = Math.hypot(lastSpeeds.vxMetersPerSecond, lastSpeeds.vyMetersPerSecond);
-        double tgtv1 = MathUtil.clamp(tgtV, curV - MAX_DELTA_V, curV + MAX_DELTA_V);
-        double ratio;
-        if(Math.abs(tgtV)<MIN_VELOCITY) {
-            if(Math.abs(tgtv1)<MIN_VELOCITY) 
-                return;
-
-            ratio = tgtv1/curV;
-        } else{
-            ratio = tgtv1/tgtV;
-        }
-        speeds.vxMetersPerSecond = speeds.vxMetersPerSecond * ratio;
-        speeds.vyMetersPerSecond = speeds.vyMetersPerSecond * ratio;
-    }
-
-    private void radialAccelerationLimit(ChassisSpeeds speeds) {
+    private void accelerationLimit(ChassisSpeeds speeds) {
 
         Translation2d speedsTranslation = new Translation2d(speeds.vxMetersPerSecond, speeds.vyMetersPerSecond);
         Translation2d lastSpeedsTranslation = new Translation2d(lastSpeeds.vxMetersPerSecond,
@@ -221,26 +205,47 @@ public class DemaciaKinematics {
 
         Translation2d deltaSpeedsTranslation = speedsTranslation.minus(lastSpeedsTranslation);
 
-        double radialAccel = Math.abs(
-                deltaSpeedsTranslation.rotateBy(speedsTranslation.getAngle().times(-1)).getY()) / RobotCommon.CYCLE_DT;
+        Translation2d deltaSpeedsRotatedTranslation = deltaSpeedsTranslation;
+        if (lastSpeedsTranslation.getNorm() > 0.01)
+            deltaSpeedsRotatedTranslation = deltaSpeedsTranslation
+                .rotateBy(lastSpeedsTranslation.getAngle().times(-1));
 
-        double minRaduis = Math.pow(speedsTranslation.getNorm(), 2) / MAX_RADIAL_ACCEL;
-        double currRaduis = Math.pow(speedsTranslation.getNorm(), 2) / radialAccel;
+        Translation2d limitedDeltaSpeedsRotatedTranslation = new Translation2d(MathUtil.clamp(deltaSpeedsRotatedTranslation.getX(), -MAX_LINEAR_ACCEL*RobotCommon.CYCLE_DT, MAX_LINEAR_ACCEL*RobotCommon.CYCLE_DT), MathUtil.clamp(deltaSpeedsRotatedTranslation.getY(), -MAX_RADIAL_ACCEL*RobotCommon.CYCLE_DT, MAX_RADIAL_ACCEL*RobotCommon.CYCLE_DT));
 
-        double radialOmega = (minRaduis > currRaduis) ? Math.sqrt(MAX_RADIAL_ACCEL / minRaduis)
-                : Math.sqrt(radialAccel / currRaduis);
+        Translation2d limitedDeltaSpeedsTranslation = limitedDeltaSpeedsRotatedTranslation;
+        if (lastSpeedsTranslation.getNorm() > 0.01)
+            limitedDeltaSpeedsTranslation = limitedDeltaSpeedsRotatedTranslation.rotateBy(lastSpeedsTranslation.getAngle());
 
-        // double radialOmega = ((MAX_RADIAL_ACCEL < radialAccel) ? MAX_RADIAL_ACCEL :
-        // radialAccel)
-        // / speedsTranslation.getNorm();
+        Translation2d limitedSpeeds = lastSpeedsTranslation.plus(limitedDeltaSpeedsTranslation);
+        // double something = speedsTranslation.rotateBy(lastSpeedsTranslation.getAngle()).getAngle().getRadians();
 
-        radialOmega *= Math.signum(
-                lastSpeedsTranslation.rotateBy(speedsTranslation.getAngle()).getAngle().getRadians());
+        // double radialAccel = Math.abs(deltaSpeedsRotatedTranslation.getY()) / RobotCommon.CYCLE_DT;
+        // double linearAccel = Math.abs(deltaSpeedsRotatedTranslation.getX()) / RobotCommon.CYCLE_DT;
 
-        speedsTranslation.rotateBy(new Rotation2d(radialOmega * RobotCommon.CYCLE_DT));
+        // double radialVel = ((MAX_RADIAL_ACCEL < radialAccel) ? MAX_RADIAL_ACCEL : radialAccel) / speedsTranslation.getNorm();
+        // Translation2d radialTranslation = new Translation2d(radialVel, speedsTranslation.getAngle().rotateBy(new Rotation2d(Math.signum(something) * 0.5 * Math.PI)));
 
-        speeds.vxMetersPerSecond = speedsTranslation.getX();
-        speeds.vyMetersPerSecond = speedsTranslation.getY();
+        // double linearVel = ((linearAccel < MAX_LINEAR_ACCEL) ? linearAccel : MAX_LINEAR_ACCEL) / speedsTranslation.getNorm();
+        // Translation2d linearVelTranslation = new Translation2d(linearVel, Rotation2d.k180deg.rotateBy(speedsTranslation.getAngle()));
+
+        // // double minRaduis = Math.pow(speedsTranslation.getNorm(), 2) / MAX_RADIAL_ACCEL;
+        // // double currRaduis = Math.pow(speedsTranslation.getNorm(), 2) / radialAccel;
+
+        // // double radialOmega = (minRaduis > currRaduis) ? Math.sqrt(MAX_RADIAL_ACCEL / minRaduis)
+        // //         : Math.sqrt(radialAccel / currRaduis);
+
+
+        // // radialOmega *= Math.signum(
+        // //         lastSpeedsTranslation.rotateBy(speedsTranslation.getAngle()).getAngle().getRadians());
+
+        // // speedsTranslation.rotateBy(new Rotation2d(radialOmega * RobotCommon.CYCLE_DT));
+
+        // lastSpeedsTranslation.plus(linearVelTranslation).plus(radialTranslation);
+
+        
+        speeds.vxMetersPerSecond = limitedSpeeds.getX();
+        speeds.vyMetersPerSecond = limitedSpeeds.getY();
+        if (deltaSpeedsRotatedTranslation.getX() > Math.abs(MAX_LINEAR_ACCEL*RobotCommon.CYCLE_DT) || deltaSpeedsRotatedTranslation.getY() > Math.abs(MAX_RADIAL_ACCEL*RobotCommon.CYCLE_DT)) Log.log(lastSpeedsTranslation + "speedsTranslation" + speedsTranslation + "limitedDeltaSpeedsTranslation" + limitedDeltaSpeedsTranslation + "limitedDeltaSpeedsRotatedTranslation" + limitedDeltaSpeedsRotatedTranslation + "deltaSpeedsRotatedTranslation" + deltaSpeedsRotatedTranslation + "deltaSpeedsTranslation" + deltaSpeedsTranslation + "limitedSpeeds" + limitedSpeeds);
 
         lastSpeeds = new ChassisSpeeds(speeds.vxMetersPerSecond, speeds.vyMetersPerSecond,
                 speeds.omegaRadiansPerSecond);

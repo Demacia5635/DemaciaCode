@@ -180,15 +180,15 @@ public class Chassis extends SubsystemBase {
             Math.abs(robotRelSpeeds.omegaRadiansPerSecond) < 0.01; //TODO: change this to an omega and for the hypot of it
 
         SwerveModuleState[] states = new SwerveModuleState[4]; //TODO: take the 4 modules from another place
+        states = demaciaKinematics.toSwerveModuleStates(robotRelSpeeds);
+            
         if (isStopped) {
             for (int i = 0; i < states.length; i++) {
                 states[i] = new SwerveModuleState(0, lastAngles[i]);
             }
-        } else {
-            states = demaciaKinematics.toSwerveModuleStates(robotRelSpeeds);
-            
+        }else {
             for (int i = 0; i < lastAngles.length; i++) {
-                lastAngles[i] = states[i].angle;
+                lastAngles[i] = states[i].angle;    
             }
         }
         setModuleStates(states);
