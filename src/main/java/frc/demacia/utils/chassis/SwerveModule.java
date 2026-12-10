@@ -108,11 +108,9 @@ public class SwerveModule {
      * @param positionRadians Target angle in radians
      */
     public void setSteerPosition(double positionRadians) {
-        if (Math.abs(positionRadians - steerMotor.getCurrentPosition()) <= Math.toRadians(0.5)) {
+        if (Math.abs(positionRadians - steerMotor.getCurrentPosition()) <= Math.toRadians(0.5))
             steerMotor.setDuty(0);
-        } else {
-            steerMotor.setPositionVoltage(positionRadians);
-        }
+        steerMotor.setPositionVoltage(positionRadians);
         checkMotorAndCancoderOposite();
 
         if (isDriveStop) {

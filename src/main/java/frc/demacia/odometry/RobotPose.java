@@ -1,173 +1,222 @@
-// Copyright (c) FIRST and other WPILib contributors.
-// Open Source Software; you can modify and/or share it under the terms of
-// the WPILib BSD license file in the root directory of this project.
-
 package frc.demacia.odometry;
 
-import org.ejml.simple.SimpleMatrix;
+import java.util.List;
+import java.util.function.Supplier;
 
 import edu.wpi.first.math.Matrix;
 import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Translation2d;
-import edu.wpi.first.math.kinematics.SwerveModulePosition;
+import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.math.numbers.N1;
 import edu.wpi.first.math.numbers.N3;
-import edu.wpi.first.wpilibj.BuiltInAccelerometer;
-import edu.wpi.first.wpilibj.Timer;
-import frc.demacia.odometry.DemaciaPoseEstimator.OdometryObservation;
+import edu.wpi.first.wpilibj.smartdashboard.Field2d;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
+import edu.wpi.first.wpilibj2.command.InstantCommand;
+import frc.demacia.RobotPose.Estimation.DemaciaPoseEstimator;
+import frc.demacia.RobotPose.Estimation.DemaciaPoseEstimator.OdometryData;
+import frc.demacia.RobotPose.Vision.TimestampedVisionMeasurement;
+import frc.demacia.RobotPose.Vision.VisionConfig;
+import frc.demacia.RobotPose.Vision.VisionSource;
+import frc.demacia.RobotPose.Vision.VisionTypes.Quest;
 import frc.demacia.utils.chassis.Chassis;
-import frc.demacia.vision.subsystem.Quest;
-import frc.demacia.vision.utils.Vision;
-import frc.demacia.vision.utils.VisionConstants;
 
-public class RobotPose {
+/**
+ * The robot's field pose. This is the only class the rest of the robot code should use
+ * to read or reset the pose.
+ *
+ * <p>Every loop {@link #periodic()} feeds the {@link DemaciaPoseEstimator} with:
+ * <ol>
+ * <li>one odometry sample (gyro + swerve module positions) from the supplier passed to
+ * {@link #initialize}, and</li>
+ * <li>every new measurement from the {@link VisionSource}s in the {@link VisionConfig}.</li>
+ * </ol>
+ *
+ * <p>Vision sources are handled generically through the {@link VisionSource} interface. The
+ * only exception is {@link Quest}: the Quest reports poses relative to the pose it was last
+ * set to, so RobotPose re-anchors it (see {@link Quest#setPose}) whenever it reconnects and
+ * whenever the pose is reset.
+ *
+ * <p>Singleton: call {@link #initialize} once (in RobotContainer, after
+ * {@code Chassis.initialize}), then {@link #getInstance()} everywhere else.
+ */
+public final class RobotPose {
 
     private static RobotPose instance;
 
-    private Vision vision;
-    private DemaciaPoseEstimator poseEstimator;
-    private Quest quest;
+    private final DemaciaPoseEstimator poseEstimator;
+    /** Reads the gyro and module positions; called once per loop (and by {@link #getGyroAngle()}). */
+    private final Supplier<OdometryData> odometryDataSupplier;
+    /** Every configured vision source, including the Quest if there is one. */
+    private final List<VisionSource> sources;
 
-    private Matrix<N3, N1> questSTD;
+    private Field2d field;
 
-    private boolean hasUpdatedQuestIntialPose;
-    private boolean hasQuestDisconnected;
+    private RobotPose(Supplier<OdometryData> odometryDataSupplier, Translation2d[] moduleLocations, 
+        Matrix<N3, N1> stateStd, List<VisionSource> sources) {
+        this.odometryDataSupplier = odometryDataSupplier;
+        this.poseEstimator = new DemaciaPoseEstimator(odometryDataSupplier.get().swerveModules(), moduleLocations, stateStd);
+        this.sources = sources;
+        field = new Field2d();
 
-    private Matrix<N3, N1> visionSTD;
-    private Matrix<N3, N1> questSTDWhileShooting;
-    private Chassis chassis;
-    private BuiltInAccelerometer accelerometer;
-
-    private RobotPose(Translation2d[] modulePositions, Matrix<N3, N1> stateSTD,Matrix<N3, N1> questSTD, Chassis chassis) {
-        this.vision = new Vision(VisionConstants.Tags.TAGS_ARRAY);
-
-        this.quest = new Quest();
-        this.questSTD = questSTD;
-        this.questSTDWhileShooting = new Matrix<N3, N1>(new SimpleMatrix(new double[] { 0.3, 0.3, 0 }));
-        this.visionSTD = new Matrix<N3, N1>(new SimpleMatrix(new double[] { 0.3, 0.3, 0 }));
-        this.hasUpdatedQuestIntialPose = false;
-        this.hasQuestDisconnected = false;
-        this.chassis = chassis;
-        this.poseEstimator = new DemaciaPoseEstimator(modulePositions, stateSTD, visionSTD, chassis);
-        this.accelerometer = new BuiltInAccelerometer(); 
-        // SmartDashboard.putData("resetPoseTo0", new InstantCommand(this::resetPose));
+        addLog();
     }
 
-    public Quest getQuest() {
-        return quest;
+    private void addLog() {
+        SmartDashboard.putData("chassis/reset gyro",
+                new InstantCommand(() -> setYaw(Rotation2d.kZero)).ignoringDisable(true));
+        SmartDashboard.putData("chassis/reset gyro 180",
+                new InstantCommand(() -> setYaw(Rotation2d.kPi)).ignoringDisable(true));
+        SmartDashboard.putData("chassis/field", field);
+        SmartDashboard.putData("chassis/reset pose",
+            new InstantCommand(() -> resetPose(new Pose2d())).ignoringDisable(true));
     }
 
-    public Vision getVision(){
-        return vision;
+        /**
+     * Runs one loop of pose estimation. Called from {@code Robot.robotPeriodic()}, after the
+     * CommandScheduler.
+     *
+     * <ol>
+     * <li>Adds this loop's odometry sample. This always happens first, so vision frames
+     * captured up to now have odometry around them to be placed into.</li>
+     * <li>Calls {@link VisionSource#periodic()} on every source. Sources read their device
+     * here (and the 3D Limelight sends it the current heading).</li>
+     * <li>For each source: if it is a Quest that just reconnected, re-anchors it to the
+     * current estimate and skips it this loop; otherwise, if {@link VisionSource#shouldUpdate()}
+     * is true, adds each of its measurements to the estimator.</li>
+     * </ol>
+     *
+     * Steps 2 and 3 are separate loops so that every source has read its device before any
+     * measurement is used.
+     */
+    public void periodic() {
+        poseEstimator.addOdometryData(odometryDataSupplier.get());
+
+        for (VisionSource source : sources) {
+            source.periodic();
+        }
+
+        for (VisionSource source : sources) {
+            if (source instanceof Quest && ((Quest) source).hasDrifted()) {
+                ((Quest) source).setPose(getEstimatedPose());
+            }
+            else if (source.shouldUpdate()) {
+                for (TimestampedVisionMeasurement measurement : source.getPoseEstimates()) {
+                    poseEstimator.addVisionMeasurement(measurement.pose(), measurement.timestampSeconds(),
+                            measurement.stdDevs());
+                }
+            }
+        }
+
+        field.setRobotPose(getEstimatedPose());
     }
 
-    public Pose2d getPose() {
-
+    /**
+     * @return The latest fused field pose (blue-alliance origin, meters and radians), as of
+     *         the last {@link #periodic()}.
+     */
+    public Pose2d getEstimatedPose() {
         return poseEstimator.getEstimatedPose();
     }
 
-    public static void initialize(Translation2d[] modulePositions, Matrix<N3, N1> stateSTD,Matrix<N3, N1> questSTD, Chassis chassis) {
-        if (instance == null)
-            instance = new RobotPose(modulePositions, stateSTD, questSTD, chassis);
+    /**
+     * The estimated pose at a past FPGA timestamp (e.g. a vision frame's capture time). Only
+     * the last {@link DemaciaPoseEstimator#HISTORY_LENGTH_SECONDS} are kept; older timestamps
+     * return the oldest kept pose.
+     *
+     * @param timestampSeconds FPGA time, in seconds.
+     */
+    public Pose2d getEstimatedPoseAt(double timestampSeconds) {
+        return poseEstimator.getPoseAt(timestampSeconds);
     }
 
-    public void resetPose() {
-        resetPose(Pose2d.kZero);
+    public Pose2d getFuturePose(double sec) {
+        Pose2d pose = getEstimatedPose();
+        ChassisSpeeds speed = Chassis.getInstance().getChassisSpeedsFieldRel();
+        
+        return new Pose2d(
+            pose.getX() + speed.vxMetersPerSecond * sec,
+            pose.getY() + speed.vyMetersPerSecond * sec,
+            pose.getRotation().plus(Rotation2d.fromRadians(speed.omegaRadiansPerSecond * sec)));
     }
 
+    /**
+     * Sets the robot's pose (position and heading). The gyro itself is not changed; the
+     * estimator stores the difference between the gyro and the new heading instead. The
+     * vision history is cleared and every Quest is re-anchored to the new pose.
+     *
+     * @param pose The new field pose.
+     */
     public void resetPose(Pose2d pose) {
-        System.out.println(pose);
-        poseEstimator.resetPose(pose);
+        resetEstimator(new Pose2d(pose.getTranslation(), getGyroAngle()), getGyroAngle());
     }
 
-    public static RobotPose getInstance() {
-        return instance;
-    }
-
-    public void addOdometryCalculation(OdometryObservation odometryObservation) {
-        poseEstimator.addOdometryCalculation(odometryObservation);
-    }
-
-    public void addOdometryCalculation(Pose2d odometryPose, Rotation2d gyroAngle,
-            SwerveModulePosition[] modulePositions) {
-        addOdometryCalculation(new OdometryObservation(Timer.getFPGATimestamp(), gyroAngle, modulePositions));
-    }
-
-    public void setQuestPose() {
-        if (vision.isSeeTag()) {
-            setQuestPose(vision.getPoseEstimation());
-        } 
-    }
-
-    public void setQuestHeading(Rotation2d heading) {
-        quest.setHeading(heading);
-    }
-
-    public void setQuestPose(Pose2d pose) {
-        hasUpdatedQuestIntialPose = true;
-        quest.setQuestPose(new Pose3d(pose));
-    }
-
-    public void addVisionMeasurement(Rotation2d gyroAngle) {
-        poseEstimator.setVisionMeasurementStdDevs(visionSTD);
-        poseEstimator.addVisionMeasurement(
-                new Pose2d(vision.getPoseEstimation().getX(), vision.getPoseEstimation().getY(), gyroAngle),
-                Timer.getFPGATimestamp() - 0.05);
-    }
-
-    public void addQuestMeasurement(Rotation2d gyroAngle) {
-        // poseEstimator.setVisionMeasurementStdDevs(RobotCommon.getState() == RobotStates.Hub ? questSTDWhileShooting : questSTD);
-        poseEstimator.addVisionMeasurement(
-                new Pose2d(quest.getRobotPose2d().getX(), quest.getRobotPose2d().getY(), gyroAngle),
-                Timer.getFPGATimestamp() - 0.05);
-
-    }
-
-    public void update(Pose2d odometryPose, Rotation2d gyroAngle,
-            SwerveModulePosition[] modulePositions, Translation2d currentVelocity) {
-        update(new OdometryObservation(Timer.getFPGATimestamp(), gyroAngle, modulePositions));
-
-    }
-
-    private boolean shouldUpdateVision() {
-        return vision.isSeeTag();
-
-    }
-
-    public void setAngle3DLimelight() {
-        Rotation2d newAngle = vision.getRobotAngle();
-        if (newAngle != null)
-            
-            chassis.setGyroYaw(newAngle);
-
-    }
-
-    public void update(OdometryObservation odometryObservation) {
-
-        vision.updateValues();
-        // if (!quest.isConnected())
-            // RobotContainer.getMainLeds().isQuestDisconnected = true;
-            // LogManager.log("quest is not connected"); //TODO: cange to led signal
-
-        if (Math.abs(accelerometer.getX()) < 0.3 && Math.abs(accelerometer.getZ()) < 0.3)
-            addOdometryCalculation(odometryObservation);
-
-        if (hasUpdatedQuestIntialPose && quest.isConnected()) {
-
-            addQuestMeasurement(odometryObservation.gyroAngle());
+    /**
+     * Sets the heading only, keeping the current position. Unlike {@link #resetPose}, this
+     * also writes the new angle to the gyro. Bound to the "chassis/reset gyro" and
+     * "chassis/reset gyro 180" dashboard buttons.
+     *
+     * @param angle The new field heading; {@code null} does nothing.
+     */
+    public void setYaw(Rotation2d angle) {
+        if (angle != null) {
+            Chassis.getInstance().setGyroYaw(angle);
+            // The gyro was just set to `angle`, so pass it as the gyro reading (the new value may
+            // not have been read back from the device yet).
+            resetEstimator(new Pose2d(getEstimatedPose().getTranslation(), angle), angle);
         }
-        if (shouldUpdateVision()) {
+    }
 
-            addVisionMeasurement(odometryObservation.gyroAngle());
-            if (hasQuestDisconnected && quest.isConnected()) {
-                // setQuestPose();
-                hasQuestDisconnected = false;
+    /**
+     * Resets the estimator and re-anchors every Quest to the new pose. The Quest reports poses
+     * relative to its last anchor, so without this its next frames pull the estimate back to
+     * the old pose.
+     */
+    private void resetEstimator(Pose2d pose, Rotation2d gyroAngle) {
+        poseEstimator.resetPose(pose, gyroAngle);
+        for (VisionSource source : sources) {
+            if (source instanceof Quest) {
+                ((Quest) source).setPose(pose);
             }
         }
-        if (!hasQuestDisconnected && !quest.isConnected()) {
-            hasQuestDisconnected = true;
-        }
+    }
+
+    /**
+     * @return The raw gyro reading, read now. This is not the field heading if the pose has
+     *         been reset without setting the gyro; use {@link #getEstimatedPose()} for that.
+     */
+    public Rotation2d getGyroAngle() {
+        return odometryDataSupplier.get().gyroAngle();
+    }
+
+
+    /**
+     * Creates the singleton. Call once from RobotContainer, after {@code Chassis.initialize}.
+     * A second call replaces the instance (and its history).
+     *
+     * @param odometryDataSupplier   Returns the current gyro angle and swerve module
+     *                               positions; called every loop.
+     * @param moduleLocations        Each module's position relative to the robot center
+     *                               (meters), in the same order as the module positions.
+     * @param stateStd               How much to trust odometry, per axis (x m, y m, theta rad).
+     *                               Larger values let vision correct the pose faster. A 0 on
+     *                               an axis means vision never changes that axis.
+     * @param visionConfig           The vision sources to use. They are already created when
+     *                               the config is built.
+     */
+    public static synchronized void initialize(Matrix<N3, N1> stateStd, VisionConfig visionConfig) {
+        instance = new RobotPose(
+            ()->new OdometryData(Chassis.getInstance().getGyroAngle(), Chassis.getInstance().getModulePositions()), 
+            Chassis.getInstance().getModuleLocations(), 
+            stateStd, 
+            visionConfig.getSources());
+    }
+
+    /**
+     * Returns the singleton instance, or null if initialize(...) has not been
+     * called yet.
+     */
+    public static synchronized RobotPose getInstance() {
+        return instance;
     }
 }

@@ -1,29 +1,19 @@
 package frc.robot;
 
-import java.security.PublicKey;
-import java.util.ArrayList;
-import java.util.List;
-
 import edu.wpi.first.util.sendable.Sendable;
 import edu.wpi.first.util.sendable.SendableBuilder;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import frc.demacia.utils.controller.CommandController;
 import frc.demacia.utils.controller.CommandController.ControllerType;
-import frc.demacia.vision.utils.Vision;
-import frc.demacia.wpilibSwerve.command.SwerveCommand;
 import edu.wpi.first.wpilibj2.command.Command;
 import frc.demacia.RobotPose.RobotPose;
-import frc.demacia.path.DemaciaTrajectory;
-import frc.demacia.path.commands.FollowTrajectoryCommand;
-import frc.robot.vision.VisionConstants;
 import frc.demacia.utils.chassis.Chassis;
 import frc.demacia.utils.chassis.DriveCommand;
+import frc.demacia.utils.controller.CommandController;
+import frc.demacia.utils.controller.CommandController.ControllerType;
+import frc.demacia.utils.log.LogManager;
 import frc.robot.chassis.MK4iChassisConstants;
 import frc.robot.chassis.MK5nChassisConstansRobotC;
-import frc.robot.chassis.RobotCChassisConstants;
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.geometry.Translation2d;
 
 /**
  * This class is where the bulk of the robot should be declared. Since
@@ -36,21 +26,39 @@ import edu.wpi.first.math.geometry.Translation2d;
  */
 public class RobotContainer implements Sendable {
 
-  public static CommandController controller = new CommandController(0, ControllerType.kPS5);
-
-  public static SwerveCommand driveCommand;
-  public static FollowTrajectoryCommand pathCommand;
-  public List<Pose2d> points = new ArrayList<Pose2d>();
-  public DemaciaTrajectory trajectory;
-
-  /**
-   * The container for the robot. Contains subsystems, OI devices, and commands.
-   */
+  public static boolean isComp = false;
+  private static boolean hasRemovedFromLog = false;
+  public static boolean isRed = false;
+  // The robot's subsystems and commands are defined here...
+  public static Chassis chassis;
+  
+  // Replace with CommandPS4Controller or CommandJoystick if needed
+  private final CommandController controller = new CommandController(0, ControllerType.kXbox);
+  /** The container for the root. Contains subsystems, OI devices, and commands. */
   public RobotContainer() {
     SmartDashboard.putData("RC", this);
     Chassis.initialize(MK5nChassisConstansRobotC.CHASSIS_CONFIG);
-    driveCommand = new SwerveCommand(controller, new Vision((VisionConstants.Tags.TAGS_ARRAY)));
-    addPoints();
+    new DemaciaUtils(() -> getIsComp(), () -> getIsRed());
+    chassis = Chassis.getInstance();
+    chassis.setDefaultCommand(new DriveCommand(chassis, controller));
+    // Configure the trigger bindings
+    configureBindings();
+  }
+
+  /**
+   * Use this method to define your trigger->command mappings. Triggers can be created via the
+   * 
+   * {@link Trigger#Trigger(java.util.function.BooleanSupplier)} constructor with an arbitrary
+   * predicate, or via the named factories in {@link
+   * edu.wpi.first.wpilibj2.command.button.CommandGenericHID}'s subclasses for {@link
+   * CommandXboxController Xbox}/{@link edu.wpi.first.wpilibj2.command.button.CommandPS4Controller
+   * PS4} controllers or {@link edu.wpi.first.wpilibj2.command.button.CommandJoystick Flight
+   * joysticks}.
+   */
+  public RobotContainer() {
+    SmartDashboard.putData("RC", this);
+    Chassis.initialize(RobotCChassisConstants.CHASSIS_CONFIG);
+    driveCommand = new DriveCommand(Chassis.getInstance(), controller);
 
     RobotPose.initialize(
       RobotCChassisConstants.STATE_STD, 
@@ -67,7 +75,6 @@ public class RobotContainer implements Sendable {
 
   private void setDefaultCommands() {
     Chassis.getInstance().setDefaultCommand(driveCommand);
-    // controller.leftButton().onTrue(new FollowTrajectoryCommand(new DemaciaTrajectory(points), driveCommand));
   }
 
   private void setController() {
@@ -79,19 +86,11 @@ public class RobotContainer implements Sendable {
 
   }
 
-  public void addPoints(){
-    points.add(new Pose2d(new Translation2d(0, 0), new Rotation2d(0)));
-    points.add(new Pose2d(new Translation2d(2, -2), new Rotation2d(Math.toRadians(90))));
-    points.add(new Pose2d(new Translation2d(2, 0), new Rotation2d(Math.toRadians(180))));
-    points.add(new Pose2d(new Translation2d(1.5, -1), new Rotation2d(Math.toRadians(270))));
-    points.add(new Pose2d(new Translation2d(0, 0), new Rotation2d(0)));
-  }
-
   /**
    * Use this to pass the autonomous command to the main {@link Robot} class.
    *
    * @return the command to run in autonomous
-   */ 
+   */
   public Command getAutonomousCommand() {
     return null;
   }

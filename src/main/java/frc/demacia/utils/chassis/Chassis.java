@@ -15,7 +15,6 @@ import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.demacia.RobotPose.RobotPose;
-import frc.demacia.kinematics.DemaciaKinematics;
 import frc.demacia.utils.log.Log;
 import frc.demacia.utils.sensors.Cancoder;
 import frc.demacia.utils.sensors.Pigeon;
@@ -37,12 +36,15 @@ public class Chassis extends SubsystemBase {
 
     public SwerveModule[] modules;
     public Pigeon gyro;
+<<<<<<< HEAD
     
     private DemaciaKinematics demaciaKinematics;
     /** Only used in simulation, to turn the simulated gyro. */
     private SwerveDriveKinematics simKinematics;
     /** Only used in simulation: the real heading, kept here because the gyro reading lags one loop. */
     private double simYawRad = 0;
+=======
+>>>>>>> origin/wpilib_kinmatics
 
     private ChassisSpeeds lastSpeedsFieldRel = new ChassisSpeeds();
     private double lastAccelTime = Timer.getFPGATimestamp();
@@ -52,12 +54,22 @@ public class Chassis extends SubsystemBase {
 
     private Rotation2d[] lastAngles;
 
+<<<<<<< HEAD
+=======
+    private Translation2d[] modulePositions;
+
+>>>>>>> origin/wpilib_kinmatics
     private Chassis(ChassisConfig chassisConfig) {
         setName(getName());
 
         this.chassisConfig = chassisConfig;
         modules = new SwerveModule[4];
+<<<<<<< HEAD
         Translation2d[] modulePositions = new Translation2d[4];
+=======
+        modulePositions = new Translation2d[4];
+
+>>>>>>> origin/wpilib_kinmatics
         for (int i = 0; i < 4; i++) {
             modules[i] = new SwerveModule(chassisConfig.swerveModuleConfig[i]);
             modulePositions[i] = chassisConfig.swerveModuleConfig[i].position;
@@ -75,8 +87,11 @@ public class Chassis extends SubsystemBase {
         }
         gyro = new Pigeon(chassisConfig.pigeonConfig);
 
+<<<<<<< HEAD
         demaciaKinematics = new DemaciaKinematics(modulePositions);
         simKinematics = new SwerveDriveKinematics(modulePositions);
+=======
+>>>>>>> origin/wpilib_kinmatics
 
         addLog();
     }
@@ -313,6 +328,7 @@ public class Chassis extends SubsystemBase {
             RobotPose.getInstance().periodic();
         }
     }
+<<<<<<< HEAD
 
     /**
      * In simulation nothing turns the gyro, so turn it by the rotation the wheels are making.
@@ -325,4 +341,6 @@ public class Chassis extends SubsystemBase {
         gyro.getSimState().setRawYaw(Math.toDegrees(simYawRad));
         gyro.getSimState().setAngularVelocityZ(Math.toDegrees(omegaRadPerSec));
     }
+=======
+>>>>>>> origin/wpilib_kinmatics
 }

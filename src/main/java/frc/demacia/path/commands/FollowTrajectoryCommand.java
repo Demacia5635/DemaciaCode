@@ -5,6 +5,7 @@ import edu.wpi.first.wpilibj2.command.Command;
 import frc.demacia.RobotPose.RobotPose;
 import frc.demacia.path.DemaciaTrajectory;
 import frc.demacia.utils.chassis.Chassis;
+import frc.demacia.utils.chassis.DriveCommand;
 import frc.demacia.wpilibSwerve.command.SwerveCommand;
 
 /** Drives the chassis along a {@link DemaciaTrajectory} until it is finished. */
@@ -12,12 +13,12 @@ public class FollowTrajectoryCommand extends Command {
 
     private final DemaciaTrajectory trajectory;
     private final Chassis chassis;
-    private final SwerveCommand swerveCommand;
+    private final DriveCommand driveCommand;
 
-    public FollowTrajectoryCommand(DemaciaTrajectory trajectory, SwerveCommand swerveCommand) {
+    public FollowTrajectoryCommand(DemaciaTrajectory trajectory, DriveCommand swerveCommand) {
         this.chassis = Chassis.getInstance();
         this.trajectory = trajectory;
-        this.swerveCommand = swerveCommand;
+        this.driveCommand = swerveCommand;
         addRequirements(chassis);
     }
 
@@ -30,9 +31,8 @@ public class FollowTrajectoryCommand extends Command {
 
     @Override
     public void execute() {
-        ChassisSpeeds wantedSpeeds = trajectory.calculateChassisSpeeds(
-                chassis.getChassisSpeedsFieldRel(), RobotPose.getInstance().getEstimatedPose());
-        swerveCommand.setVelFieldRel(wantedSpeeds);
+        ChassisSpeeds wantedSpeeds = trajectory.calculateChassisSpeeds(chassis.getChassisSpeedsFieldRel(), RobotPose.getInstance().getEstimatedPose());
+        chassis.setSpeedsFieldRel(wantedSpeeds);
     }
 
     @Override
