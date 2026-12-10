@@ -63,10 +63,6 @@ public class SwerveModuleConfig {
         return this;
     }
 
-<<<<<<<<< Temporary merge branch 1
-    public SwerveModuleConfig withDrivePowerToSteerPower(double drivePowerToSteerPower){
-        this.steerVelToDriveVel = drivePowerToSteerPower;
-=========
     public SwerveModuleConfig withMetersFrom360Degs(double metersFrom360Degs) {
         steerVelToDriveVel = metersFrom360Degs / (2 * Math.PI);
         return this;

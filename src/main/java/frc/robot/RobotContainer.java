@@ -11,8 +11,8 @@ import frc.demacia.utils.chassis.Chassis;
 import frc.demacia.utils.chassis.DriveCommand;
 import frc.demacia.utils.controller.CommandController;
 import frc.demacia.utils.controller.CommandController.ControllerType;
-import frc.demacia.utils.log.LogManager;
-import frc.robot.chassis.MK4iChassisConstants;
+import frc.demacia.utils.log.Log;
+// import frc.robot.chassis.MK4iChassisConstants;
 import frc.robot.chassis.MK5nChassisConstansRobotC;
 
 /**
@@ -38,9 +38,9 @@ public class RobotContainer implements Sendable {
   public RobotContainer() {
     SmartDashboard.putData("RC", this);
     Chassis.initialize(MK5nChassisConstansRobotC.CHASSIS_CONFIG);
-    new DemaciaUtils(() -> getIsComp(), () -> getIsRed());
+    // new DemaciaUtils(() -> getIsComp(), () -> getIsRed());
     chassis = Chassis.getInstance();
-    chassis.setDefaultCommand(new DriveCommand(chassis, controller));
+    chassis.setDefaultCommand(new DriveCommand(controller));
     // Configure the trigger bindings
     configureBindings();
   }
@@ -55,26 +55,10 @@ public class RobotContainer implements Sendable {
    * PS4} controllers or {@link edu.wpi.first.wpilibj2.command.button.CommandJoystick Flight
    * joysticks}.
    */
-  public RobotContainer() {
-    SmartDashboard.putData("RC", this);
-    Chassis.initialize(RobotCChassisConstants.CHASSIS_CONFIG);
-    driveCommand = new DriveCommand(Chassis.getInstance(), controller);
 
-    RobotPose.initialize(
-      RobotCChassisConstants.STATE_STD, 
-      RobotCChassisConstants.VisionConstants.visionConfig);
-
-    configureBindings();
-    setDefaultCommands();
-    setController();
-  }
 
   private void configureBindings() {
 
-  }
-
-  private void setDefaultCommands() {
-    Chassis.getInstance().setDefaultCommand(driveCommand);
   }
 
   private void setController() {

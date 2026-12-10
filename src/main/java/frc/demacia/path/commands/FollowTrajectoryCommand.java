@@ -6,7 +6,6 @@ import frc.demacia.RobotPose.RobotPose;
 import frc.demacia.path.DemaciaTrajectory;
 import frc.demacia.utils.chassis.Chassis;
 import frc.demacia.utils.chassis.DriveCommand;
-import frc.demacia.wpilibSwerve.command.SwerveCommand;
 
 /** Drives the chassis along a {@link DemaciaTrajectory} until it is finished. */
 public class FollowTrajectoryCommand extends Command {
