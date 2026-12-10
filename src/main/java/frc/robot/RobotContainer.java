@@ -6,11 +6,9 @@ import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import frc.demacia.utils.controller.CommandController;
 import frc.demacia.utils.controller.CommandController.ControllerType;
 import edu.wpi.first.wpilibj2.command.Command;
-import frc.demacia.RobotPose.RobotPose;
-import frc.demacia.utils.chassis.Chassis;
 import frc.demacia.utils.chassis.DriveCommand;
+import frc.robot.Gripper.subsystems.commands.ControllerGripperCommand;
 import frc.robot.Gripper.subsystems.subsystems.SubsystemGripper;
-import frc.robot.chassis.RobotCChassisConstants;
 
 /**
  * This class is where the bulk of the robot should be declared. Since
@@ -23,23 +21,25 @@ import frc.robot.chassis.RobotCChassisConstants;
  */
 public class RobotContainer implements Sendable {
 
-  public static CommandController controller = new CommandController(0, ControllerType.kPS5);
-
+  public static CommandController controller = new CommandController(0, ControllerType.kXbox);
   public static DriveCommand driveCommand;
   private final SubsystemGripper gripperSubsystem;
+  private final ControllerGripperCommand gripperCommand;
 
   /**
    * The container for the robot. Contains subsystems, OI devices, and commands.
    */
   public RobotContainer() {
     SmartDashboard.putData("RC", this);
-    Chassis.initialize(RobotCChassisConstants.CHASSIS_CONFIG);
-    driveCommand = new DriveCommand(Chassis.getInstance(), controller);
-    gripperSubsystem = new SubsystemGripper();
+    // Chassis.initialize(RobotCChassisConstants.CHASSIS_CONFIG);
+    // driveCommand = new DriveCommand(Chassis.getInstance(), controller);
 
-    RobotPose.initialize(
-      RobotCChassisConstants.STATE_STD, 
-      RobotCChassisConstants.VisionConstants.visionConfig);
+    gripperSubsystem = new SubsystemGripper();
+    gripperCommand = new ControllerGripperCommand(gripperSubsystem, controller);
+    gripperSubsystem.setDefaultCommand(gripperCommand);
+    // RobotPose.initialize(
+    //   RobotCChassisConstants.STATE_STD, 
+    //   RobotCChassisConstants.VisionConstants.visionConfig);
 
     configureBindings();
     setDefaultCommands();
@@ -47,12 +47,11 @@ public class RobotContainer implements Sendable {
   }
 
   private void configureBindings() {
-  gripperSubsystem.SecuringClaw();
 
   }
 
   private void setDefaultCommands() {
-    Chassis.getInstance().setDefaultCommand(driveCommand);
+    // Chassis.getInstance().setDefaultCommand(driveCommand);
   }
 
   private void setController() {

@@ -4,7 +4,6 @@ import frc.demacia.utils.motors.BaseMotorConfig.Canbus;
 import frc.demacia.utils.motors.TalonFXConfig;
 import frc.demacia.utils.motors.TalonSRXConfig;
 import frc.demacia.utils.sensors.LimitSwitchConfig;
-import frc.demacia.utils.sensors.UltraSonicSensorConfig;
 
 public class ConstantsGripper {
 
@@ -16,7 +15,7 @@ public class ConstantsGripper {
     public static final double MAX_ROLL = Math.toRadians(170); // 90 degrees
 
     // --------------------------------------------------------- Limit Switches ---------------------------------------------------------
-    public static final int ROLL_LIMIT_SWITCH_ID = 7;
+    public static final int ROLL_LIMIT_SWITCH_ID = 9;
     public static final String ROLL_LIMIT_SWITCH_NAME = "Roll_Limit";
     public static final boolean ROLL_LIMIT_SWITCH_INVERTED = true;
     public static final LimitSwitchConfig ROLL_LIMIT_SWITCH_CONFIG = new LimitSwitchConfig(
@@ -34,10 +33,9 @@ public class ConstantsGripper {
     public static final Canbus MOTORS_CANBUS = Canbus.Rio;
 
     private static final boolean IS_BRAKE = true;
-    private static final boolean IS_INVERTED = false;
-    private static final double GEAR_RATIO = 2; //TODO
-    private static final double RAMP_TIME = 0.5; // seconds3
-    private static final double MAX_CURRENT = 5;
+    private static final boolean IS_INVERTED = true;
+    private static final double GEAR_RATIO = 3; 
+    private static final double MAX_CURRENT = 35;
     // --------------------------------------------------- Kraken Roll (TalonFX) --------------------------------------------------------
     public static final double DIFFERENTIAL_KP = 0;
     public static final double DIFFERENTIAL_KI = 0;
@@ -47,28 +45,26 @@ public class ConstantsGripper {
     public static final double DIFFERENTIAL_KA = 0;
     public static final double DIFFERENTIAL_KG = 0;
 
-    public static final int DIFFERENTIAL1_ID = 11;
+    public static final int DIFFERENTIAL2_ID = 11;
     public static final String DIFFERENTIAL1_NAME = "Differential1";
-    public static final int DIFFERENTIAL2_ID = 19;
+    public static final int DIFFERENTIAL1_ID = 19;
     public static final String DIFFERENTIAL2_NAME = "Differential2";
     public static final TalonFXConfig DIFFERENTIAL1_CONFIG = new TalonFXConfig(
            DIFFERENTIAL1_NAME, DIFFERENTIAL1_ID, MOTORS_CANBUS
         )
-        .withPID(DIFFERENTIAL_KP, DIFFERENTIAL_KI, DIFFERENTIAL_KD, DIFFERENTIAL_KS, DIFFERENTIAL_KV, DIFFERENTIAL_KA, DIFFERENTIAL_KG, 0, 0)
         .withBrake(IS_BRAKE)
-        .withInvert(IS_INVERTED)
+        .withInvert(!IS_INVERTED)
         .withRadiansMotor(GEAR_RATIO)
-        .withRampTime(RAMP_TIME)
-        .withCurrent(MAX_CURRENT);
+        .withCurrent(MAX_CURRENT)
+        .withDetectStall(MAX_CURRENT, 100, 10);
 
     public static final TalonFXConfig DIFFERENTIAL2_CONFIG = new TalonFXConfig(
           DIFFERENTIAL2_NAME, DIFFERENTIAL2_ID, MOTORS_CANBUS
         )
-        .withPID(DIFFERENTIAL_KP, DIFFERENTIAL_KI, DIFFERENTIAL_KD, DIFFERENTIAL_KS, DIFFERENTIAL_KV, DIFFERENTIAL_KA, DIFFERENTIAL_KG, 0 ,0)
         .withBrake(IS_BRAKE)
-        .withInvert(!IS_INVERTED) // Opposite inversion for the second motor
+        .withInvert(IS_INVERTED) // Opposite inversion for the second motor
         .withRadiansMotor(GEAR_RATIO)
-        .withRampTime(RAMP_TIME)
+        .withDetectStall(MAX_CURRENT, 100, 10)
         .withCurrent(MAX_CURRENT);
  
     // ------------------------------------------------- Snowblower Claw (TalonSRX) -----------------------------------------------------
@@ -81,8 +77,8 @@ public class ConstantsGripper {
     );
 
     // ------------------------------------------------------- Ultrasonic Sensor --------------------------------------------------------
-    public static final UltraSonicSensorConfig ULTRASONIC_SENSOR_CONFIG = new UltraSonicSensorConfig(
-       "Ultra Sonic_Sensor", 9, 8);
+    // public static final UltraSonicSensorConfig ULTRASONIC_SENSOR_CONFIG = new UltraSonicSensorConfig(
+    //    "Ultra Sonic_Sensor", 9, 8);
 
     // ------------------------------------------------------- States & Poses -----------------------------------------------------------
     public static enum GripperState {
