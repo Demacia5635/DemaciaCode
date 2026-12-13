@@ -44,6 +44,41 @@ public class BaseMechanism extends SubsystemBase{
         }
     }
 
+    /**
+     * Internal class to hold motor instance, limits, current wanted value, and calibration state.
+     */
+    protected class CombinedMotorsNode {
+        public MotorInterface[] motors;
+        public double minLimit = Double.NEGATIVE_INFINITY;
+        public double maxLimit = Double.POSITIVE_INFINITY;
+        
+        public boolean hasCalibrated = true;
+        public Runnable autoCalibration = () -> {};
+
+        public Function<double[], Double> posFunction;
+        public DoubleSupplier[] motorsVelWhenCombinedVelIsOne;
+
+        public CombinedMotorsNode(MotorInterface[] motors, Function<double[], Double> posFunction, DoubleSupplier[] motorsVelWhenCombinedVelIsOne) {
+            this.motors = motors;
+            this.posFunction = posFunction;
+            this.motorsVelWhenCombinedVelIsOne = motorsVelWhenCombinedVelIsOne;
+        }
+
+        public double getPosition() {
+            double[] poses = new double[motors.length];
+            for (int i = 0; i <= motors.length; i++) {
+                poses[i] = motors[i].getCurrentPosition();
+            }
+            return posFunction.apply(poses);
+        }
+
+        public void setDuty() {
+            for (int i = 0; i <= motors.length; i++) {
+                motors[i].setDuty(motorsVelWhenCombinedVelIsOne[i].getAsDouble());
+            }
+        }
+    }
+
     /** Subclasses override this to create their own node type. */
     protected MotorNode createNode(MotorInterface motor) {
         return new MotorNode(motor);
@@ -115,6 +150,13 @@ public class BaseMechanism extends SubsystemBase{
     }
 
     public void withCombinedMotors(String name, String[] motorNames, Function<double[],Double> posFunction, DoubleSupplier[] motorsVelWhenCombinedVelIsOne) {
+        new CombinedMotorsNode(getMotors(), posFunction, motorsVelWhenCombinedVelIsOne);
+        
+        
+        
+        
+        
+        
         // withCombinedMotors("", 
         //     new String[0],
         //     (doubleArray) -> (doubleArray[0] + doubleArray[1]),

@@ -25,7 +25,7 @@ public class RobotCChassisConstants {
 
   public static final int PIGEON_ID = 14;
   public static final Canbus CAN_BUS = Canbus.CANIvore;
-  public static final Canbus PIGEON_CAN_BUS = Canbus.CANIvore;
+  public static final Canbus PIGEON_CAN_BUS = Canbus.Rio;
   public static final double STEER_GEAR_RATIO = Mk5nConstants.STEER_GEAR_RATIO;
   public static final double DRIVE_GEAR_RATIO = Mk5nConstants.R2.driveGearRatio;
   public static final double WHEEL_DIAMETER = 0.0963;
@@ -84,7 +84,7 @@ public class RobotCChassisConstants {
 
       ans[i] = new SwerveModuleConfig(
           name,
-          new TalonFXConfig(name + " Steer", i * 3 + 2, CAN_BUS)
+          new TalonFXConfig(name + " Steer", i * 3 + 2, (i == 3) ? Canbus.CANIvore : Canbus.Rio)
               .withPID(STEER_KP, STEER_KI, STEER_KD, STEER_KS, STEER_KV, STEER_KA, 0, 0, 0)
               .withBrake(true)
               .withInvert(false)
@@ -92,14 +92,14 @@ public class RobotCChassisConstants {
               .withRadiansMotor(STEER_GEAR_RATIO)
               .withRampTime(RAMP_TIME_STEER)
               .withDetectStall(20, 0.1, 0.5, 0.1),
-          new TalonFXConfig(name + " Drive", i * 3 + 1, CAN_BUS)
+          new TalonFXConfig(name + " Drive", i * 3 + 1, (i == 3) ? Canbus.CANIvore : Canbus.Rio)
               .withPID(DRIVE_KP, DRIVE_KI, DRIVE_KD, DRIVE_KS, DRIVE_KV, DRIVE_KA, 0, 0, 0)
               .withBrake(true)
               .withInvert(false)
               .withCurrent(40)
               .withMeterMotor(DRIVE_GEAR_RATIO, WHEEL_DIAMETER)
               .withDetectStall(20, 0.1, 0.5, 0.1),
-          new CancoderConfig(name + " Cancoder", i * 3 + 3, CAN_BUS)
+          new CancoderConfig(name + " Cancoder", i * 3 + 3,(i == 3) ? Canbus.CANIvore : Canbus.Rio)
             .withInvert(false))
           .withPosion(MODULE_LOCATIONS[i])
           .withSteerOffset(offsets[i])

@@ -31,7 +31,7 @@ public class ShinuaConstants {
     public static final class MecanumConstants {
         public static final String MECANUM_NAME = "mecanum";
         public static final int MECANUM_ID = 41;
-        public static final Canbus MECANUM_CANBUS = Canbus.Rio; // TODO
+        public static final Canbus MECANUM_CANBUS = Canbus.CANIvore; // TODO
         public static final boolean MECANUM_BRAKE = true;
         public static final boolean MECANUM_INVERT = true;
         public static final double MECANUM_MAX_CURRENT = 30;
