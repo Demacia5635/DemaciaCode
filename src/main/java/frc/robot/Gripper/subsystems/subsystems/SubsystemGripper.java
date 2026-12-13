@@ -79,7 +79,24 @@ public class SubsystemGripper extends SubsystemBase {
     builder.addBooleanProperty("Pitch Limit Switch", this::isPitchAtHomeLimit, null);
     builder.addBooleanProperty("Roll Limit Switch", this::isRollAtHomeLimit, null);
     builder.addDoubleProperty("Pitch Position", this::getPitch, null);
-    builder.addDoubleProperty("Roll Position", this::getRoll, null); 
+    builder.addDoubleProperty("Roll Position", this::getRoll, null);
+    builder.addBooleanProperty("isBottleSecured", this::getIsBottleSecured, this::setIsBottleSecured);
+
+    
+    
+    builder.addDoubleProperty("veldif", 
+      () -> Math.round(Math.abs(
+        Math.abs(differntial1.getCurrentVelocity()) - Math.abs(differential2.getCurrentVelocity())
+        ) * 10.0), 
+      null);
+  }
+
+  public boolean getIsBottleSecured() {
+    return isBottleSecured;
+  }
+
+  public void setIsBottleSecured(boolean isBottleSecured) {
+    this.isBottleSecured = isBottleSecured;
   }
 
   // =========================================================================

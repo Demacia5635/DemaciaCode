@@ -17,10 +17,14 @@ public class ControllerGripperCommand extends Command {
   private final SubsystemGripper gripper;
   private final CommandController controller;
   private double voltageDiff1And2 = 0.0;
-  private double ksRoll = 0.245;
-  private final double kg = (0.3 + 0.415) / 2;
-  private final double ksPitch = (0.3 - 0.415) / 2;
+  private double ksRoll = 0.26;
+  private final double kg = (0.415 + 0.3) / 2;
+  private final double ksPitch = (0.415 - 0.3) / 2;
+  private double ksBottleRoll = 0.26;
+  private final double kgBottle = (0.75 + 0.58) / 2;
+  private final double ksBottlePitch = (0.75 - 0.58) / 2;
   private final double allowedError = Math.toRadians(10);
+  private double additionksRoll =  0.035;
 
   // private double voltageDiff2 = 0.0;
   /** Creates a new ControllerGripperCommand. */
@@ -41,21 +45,27 @@ public class ControllerGripperCommand extends Command {
   @Override
   public void initSendable(SendableBuilder builder) {
     super.initSendable(builder);
-    builder.addDoubleProperty(
-        "set Voltage Diff 1 & 2", () -> voltageDiff1And2, (x) -> voltageDiff1And2 = x);
+    builder.addDoubleProperty("set Voltage Diff 1 & 2", () -> voltageDiff1And2, (x) -> voltageDiff1And2 = x);
+    builder.addDoubleProperty("additionksRoll", () -> additionksRoll, (x) -> additionksRoll = x);
   }
 
   // Called every time the scheduler runs while the command is scheduled.
   @Override
   public void execute() {
-
     double p = -controller.getRightY();
     double r = controller.getLeftX();
-    double voltPitch = p * p * p * 0.3;
+    double voltPitch = p * p * p * 0.5;
     double voltRoll = r * r * r * 0.001;
-    double additionksRoll =  0.035;
-    double finalVoltageRoll = voltRoll + Math.signum(voltRoll) * ksRoll + additionksRoll;
-    double finalVoltagePitch = voltPitch + Math.signum(voltPitch) * ksPitch + kg * Math.cos(gripper.getPitch());
+    double finalVoltageRoll = voltRoll + 
+      ((gripper.getIsBottleSecured()) ? 
+        Math.signum(voltRoll) * ksBottleRoll : 
+        Math.signum(voltRoll) * ksRoll)
+       + additionksRoll;
+    double finalVoltagePitch = voltPitch + 
+      ((gripper.getIsBottleSecured()) ? 
+        Math.signum(voltPitch) * ksBottlePitch + kgBottle * Math.cos(gripper.getPitch()) :
+        Math.signum(voltPitch) * ksPitch + kg * Math.cos(gripper.getPitch())
+      );
 
     if (gripper.getRoll() < ConstantsGripper.MIN_ROLL + allowedError
         || gripper.getRoll() > ConstantsGripper.MAX_ROLL - allowedError
@@ -79,6 +89,9 @@ public class ControllerGripperCommand extends Command {
       gripper.moveWristVoltage(finalVoltagePitch, finalVoltageRoll);
 
     }
+
+    
+    // gripper.moveWristVoltage(finalVoltagePitch, finalVoltageRoll);
   // gripper.setVoltageDiff1(-voltageDiff1And2);
   // gripper.setVoltageDiff2(voltageDiff1And2);
 
