@@ -30,7 +30,7 @@ public class ShinuaCommand extends DefaultCommand<ShinuaStates> {
         //     shinua.setState(POOPING);
         // }
 
-        if (!Intake.getInstance().isIntakeReady() && !mechanism.getMechanismState().equals(mechanism.IDLE_STATE)) {
+        if (!Intake.getInstance().isIntakeReady() && !shinua.getIsIdleState()) {
             shinua.setState(NO_MECANUM);
         }
 
