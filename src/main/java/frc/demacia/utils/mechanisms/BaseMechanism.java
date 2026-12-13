@@ -3,6 +3,7 @@ package frc.demacia.utils.mechanisms;
 import java.util.HashMap;
 import java.util.function.BooleanSupplier;
 import java.util.function.DoubleSupplier;
+import java.util.function.Function;
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
@@ -111,6 +112,17 @@ public class BaseMechanism extends SubsystemBase{
             Log.log("Invalid motor: " + motorName);
         }
         return node;
+    }
+
+    public void withCombinedMotors(String name, String[] motorNames, Function<double[],Double> posFunction, DoubleSupplier[] motorsVelWhenCombinedVelIsOne) {
+        // withCombinedMotors("", 
+        //     new String[0],
+        //     (doubleArray) -> (doubleArray[0] + doubleArray[1]),
+        //     new DoubleSupplier[] {
+        //         () -> 1,
+        //         () -> 1
+        //     }
+        // );
     }
 
     /**
