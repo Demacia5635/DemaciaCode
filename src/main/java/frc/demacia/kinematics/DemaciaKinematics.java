@@ -10,6 +10,8 @@ import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.math.kinematics.SwerveModuleState;
+import frc.demacia.utils.RobotCommon;
+import frc.demacia.utils.chassis.Chassis;
 
 import static frc.demacia.kinematics.KinematicsConstants.*;
 
@@ -20,42 +22,17 @@ public class DemaciaKinematics {
     private Pose2d startRobotPosition;
     private Translation2d[] modulePositionOnTheRobot;
     private SwerveModuleState[] lastStates = new SwerveModuleState[4];
+    private ChassisSpeeds lastSpeeds = new ChassisSpeeds();
 
     public DemaciaKinematics(Translation2d... modulePositionOnTheRobot) {
         this.startRobotPosition = Pose2d.kZero;
         this.modulePositionOnTheRobot = modulePositionOnTheRobot;
-        for (int i = 0; i < 4; i++) {
+        for (int i = 0; i < this.modulePositionOnTheRobot.length; i++) {
             swerveStates[i] = new SwerveModuleState();
             lastStates[i] = new SwerveModuleState();
         }
 
     }
-
-    // public SwerveModuleState[] udiTest(ChassisSpeeds wantedSpeeds, ChassisSpeeds
-    // currentSpeeds) {
-    // if(Math.abs(wantedSpeeds.vxMetersPerSecond) < 0.05 &&
-    // Math.abs(wantedSpeeds.vyMetersPerSecond) < 0.05 &&
-    // Math.abs(wantedSpeeds.omegaRadiansPerSecond)>0.01){
-    // SwerveModuleState[] rotationStates = new SwerveModuleState[4];
-    // for(int i = 0; i < 4; i++){
-    // rotationStates[i] = new SwerveModuleState(wantedSpeeds.omegaRadiansPerSecond
-    // * modulePositionOnTheRobot[i].getNorm(),
-    // modulePositionOnTheRobot[i].getAngle().plus(Rotation2d.kCW_90deg));
-    // }
-    // return rotationStates;
-    // }
-
-    // if(KinematicsUtilities.isInRange(currentSpeeds, 0.03) &&
-    // KinematicsUtilities.isInRange(wantedSpeeds, 0.03)){
-    // for (SwerveModuleState swerveModuleState : lastStates) {
-    // swerveModuleState.speedMetersPerSecond = 0;
-    // };
-    // return lastStates;
-    // }
-    // swerveStates = toSwerveModuleStates(wantedSpeeds);
-    // lastStates = swerveStates;
-    // return swerveStates;
-    // }
 
     /**
      * transforms from chassis speeds to swerve module states (speeds in field
@@ -114,14 +91,17 @@ public class DemaciaKinematics {
 
         if (Math.abs(velocityHeadingDiff) < MAX_FAST_TURN_ANGLE) { // small heading change
             // accelerate to target v
-            targetVelocity = MathUtil.clamp(targetVelocity, currentVelocity - MAX_DELTA_V, currentVelocity + MAX_DELTA_V);
-        } else if (Math.abs(velocityHeadingDiff) > MIN_REVERSE_ANGLE) { // optimization - deaccdelerate and turn the other way
+            targetVelocity = MathUtil.clamp(targetVelocity, currentVelocity - MAX_DELTA_V,
+                    currentVelocity + MAX_DELTA_V);
+        } else if (Math.abs(velocityHeadingDiff) > MIN_REVERSE_ANGLE) { // optimization - deaccdelerate and turn the
+                                                                        // other way
 
             targetVelocity = currentVelocity - MAX_DELTA_V;
             velocityHeadingDiff = optimizeAngleChange(velocityHeadingDiff);
 
         } else {
-            targetVelocity = MathUtil.clamp(Math.min(MAX_ROTATION_VELOCITY, targetVelocity), currentVelocity - MAX_DELTA_V, currentVelocity + MAX_DELTA_V);
+            targetVelocity = MathUtil.clamp(Math.min(MAX_ROTATION_VELOCITY, targetVelocity),
+                    currentVelocity - MAX_DELTA_V, currentVelocity + MAX_DELTA_V);
         }
 
         if (targetVelocity < MIN_VELOCITY) {
@@ -129,13 +109,14 @@ public class DemaciaKinematics {
         }
         // calculate the maximum heading change using the target velocity and allowed
         // radial acceleration
-        double maxAngleChange = (MAX_RADIAL_ACCEL / targetVelocity) * CYCLE_DT;
+        double maxAngleChange = (MAX_RADIAL_ACCEL / targetVelocity) * RobotCommon.CYCLE_DT;
         // set the target angle
         velocityHeadingDiff = MathUtil.clamp(velocityHeadingDiff, -maxAngleChange, maxAngleChange);
         targetVelocityHeading = currentVelocityHeading + velocityHeadingDiff;
 
         // return the speeds - using target velocity and target angle
-        return new ChassisSpeeds(targetVelocity * Math.cos(targetVelocityHeading), targetVelocity * Math.sin(targetVelocityHeading),
+        return new ChassisSpeeds(targetVelocity * Math.cos(targetVelocityHeading),
+                targetVelocity * Math.sin(targetVelocityHeading),
                 wantedSpeeds.omegaRadiansPerSecond);
     }
 
@@ -161,45 +142,107 @@ public class DemaciaKinematics {
         return new ChassisSpeeds(sumVx / 4.0, sumVy / 4.0, omegaFromGyro);
     }
 
+    /**
+     * transforms from chassis speeds to swerve module states (speeds in field
+     * relative)
+     * 
+     * @param wantedSpeeds to the robot field relative
+     * 
+     * @return the swerve module states for each of the modules to get to the speeds
+     * 
+     */
     public SwerveModuleState[] toSwerveModuleStates(ChassisSpeeds wantedSpeeds) {
+
+        linearAccelerationLimit(wantedSpeeds);
+        radialAccelerationLimit(wantedSpeeds);
 
         double omega = wantedSpeeds.omegaRadiansPerSecond;
 
-        for (int i = 0; i < 4; i++) {
+        ChassisSpeeds robotRelWantedSpeeds = ChassisSpeeds.fromFieldRelativeSpeeds(wantedSpeeds, Chassis.getInstance().getGyroAngle());
+
+        for (int i = 0; i < modulePositionOnTheRobot.length; i++) {
             double moduleAngleFromCenter = modulePositionOnTheRobot[i].getAngle().getRadians();
             double moduleCurrentAngle = startRobotPosition.getRotation().getRadians();
             Translation2d velocityVector = new Translation2d(
-                    wantedSpeeds.vxMetersPerSecond + omega * modulePositionOnTheRobot[i].getNorm()
-                            * Math.sin(moduleCurrentAngle + omega * 0.02 + moduleAngleFromCenter),
-                    wantedSpeeds.vyMetersPerSecond - omega * modulePositionOnTheRobot[i].getNorm()
-                            * Math.cos(moduleCurrentAngle + omega * 0.02 + moduleAngleFromCenter));
+                    robotRelWantedSpeeds.vxMetersPerSecond + omega * modulePositionOnTheRobot[i].getNorm()
+                            * Math.sin(moduleCurrentAngle + omega * RobotCommon.CYCLE_DT + moduleAngleFromCenter),
+                    robotRelWantedSpeeds.vyMetersPerSecond - omega * modulePositionOnTheRobot[i].getNorm()
+                            * Math.cos(moduleCurrentAngle + omega * RobotCommon.CYCLE_DT + moduleAngleFromCenter));
             swerveStates[i] = new SwerveModuleState(velocityVector.getNorm(), new Rotation2d(
                     KinematicsUtilities.getAngleFromVector(velocityVector.getX(), velocityVector.getY())));
         }
 
-        swerveStates = factorModuleVelocities(swerveStates);
+        factorModuleVelocities(swerveStates);
+
         return swerveStates;
     }
 
-    private SwerveModuleState[] factorModuleVelocities(SwerveModuleState[] swerveStates) {
+    private void factorModuleVelocities(SwerveModuleState[] swerveStates) {
         double maxVelocityCalculated = 0;
         for (int i = 0; i < swerveStates.length; i++) {
             double cur = Math.abs(swerveStates[i].speedMetersPerSecond);
             if (cur == 0)
-                return swerveStates;
+                return;
             if (cur > maxVelocityCalculated)
                 maxVelocityCalculated = cur;
         }
         double factor = MAX_ALLOWED_MODULE_VELOCITY / maxVelocityCalculated;
 
         if (factor >= 1)
-            return swerveStates;
+            return;
 
         for (SwerveModuleState state : swerveStates) {
             state.speedMetersPerSecond = state.speedMetersPerSecond * factor;
         }
-        return swerveStates;
-
     }
 
+    private void linearAccelerationLimit(ChassisSpeeds speeds) {
+        double tgtV = Math.hypot(speeds.vxMetersPerSecond, speeds.vyMetersPerSecond);
+        double curV = Math.hypot(lastSpeeds.vxMetersPerSecond, lastSpeeds.vyMetersPerSecond);
+        double tgtv1 = MathUtil.clamp(tgtV, curV - MAX_DELTA_V, curV + MAX_DELTA_V);
+        double ratio;
+        if(Math.abs(tgtV)<MIN_VELOCITY) {
+            if(Math.abs(tgtv1)<MIN_VELOCITY) 
+                return;
+
+            ratio = tgtv1/curV;
+        } else{
+            ratio = tgtv1/tgtV;
+        }
+        speeds.vxMetersPerSecond = speeds.vxMetersPerSecond * ratio;
+        speeds.vyMetersPerSecond = speeds.vyMetersPerSecond * ratio;
+    }
+
+    private void radialAccelerationLimit(ChassisSpeeds speeds) {
+
+        Translation2d speedsTranslation = new Translation2d(speeds.vxMetersPerSecond, speeds.vyMetersPerSecond);
+        Translation2d lastSpeedsTranslation = new Translation2d(lastSpeeds.vxMetersPerSecond,
+                lastSpeeds.vyMetersPerSecond);
+
+        Translation2d deltaSpeedsTranslation = speedsTranslation.minus(lastSpeedsTranslation);
+
+        double radialAccel = Math.abs(
+                deltaSpeedsTranslation.rotateBy(speedsTranslation.getAngle().times(-1)).getY()) / RobotCommon.CYCLE_DT;
+
+        double minRaduis = Math.pow(speedsTranslation.getNorm(), 2) / MAX_RADIAL_ACCEL;
+        double currRaduis = Math.pow(speedsTranslation.getNorm(), 2) / radialAccel;
+
+        double radialOmega = (minRaduis > currRaduis) ? Math.sqrt(MAX_RADIAL_ACCEL / minRaduis)
+                : Math.sqrt(radialAccel / currRaduis);
+
+        // double radialOmega = ((MAX_RADIAL_ACCEL < radialAccel) ? MAX_RADIAL_ACCEL :
+        // radialAccel)
+        // / speedsTranslation.getNorm();
+
+        radialOmega *= Math.signum(
+                lastSpeedsTranslation.rotateBy(speedsTranslation.getAngle()).getAngle().getRadians());
+
+        speedsTranslation.rotateBy(new Rotation2d(radialOmega * RobotCommon.CYCLE_DT));
+
+        speeds.vxMetersPerSecond = speedsTranslation.getX();
+        speeds.vyMetersPerSecond = speedsTranslation.getY();
+
+        lastSpeeds = new ChassisSpeeds(speeds.vxMetersPerSecond, speeds.vyMetersPerSecond,
+                speeds.omegaRadiansPerSecond);
+    }
 }
