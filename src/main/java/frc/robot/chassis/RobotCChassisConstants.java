@@ -20,7 +20,6 @@ import frc.demacia.utils.sensors.CancoderConfig;
 import frc.demacia.utils.sensors.PigeonConfig;
 
 public class RobotCChassisConstants {
-
   public static final String NAME = "robot c Chassis";
 
   public static final int PIGEON_ID = 14;

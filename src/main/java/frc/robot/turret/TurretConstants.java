@@ -43,12 +43,12 @@ public class TurretConstants {
             .withMotionParam(TURRET_MOTOR_MAX_VELOCITY, TURRET_MOTOR_MAX_ACCELERATION, TURRET_MOTOR_MAX_JERK)
             .withDetectStall(SHINUA_ROLLERS_HIGH_CURRENT_THRESHOLD, SHINUA_ROLLERS_LOW_VELOCITY_THRESHOLD, SHINUA_ROLLERS_STALL_CONFIRM_SECONDS, SHINUA_ROLLERS_STUCK_DURATION_SECONDS);
 
-        public static final double TURRET_MOTOR_MIN_LIMIT = Math.toRadians(-317);
+        public static final double TURRET_MOTOR_MIN_LIMIT = Math.toRadians(-320);
         public static final double TURRET_MOTOR_MAX_LIMIT = Math.toRadians(24);
-        public static final double TURRET_MOTOR_ALLOWED_ERROR = Math.toRadians(2);
+        public static final double TURRET_MOTOR_ALLOWED_ERROR = Math.toRadians(7);
         public static final double TURRET_MOTOR_CALIBRATION_POWER = -0.1;
-        public static final double TURRET_MOTOR_CMD_CALIBRATION_RESET_POS = Math.toRadians(-317);
-        public static final double TURRET_MOTOR_AUTO_CALIBRATION_RESET_POS = Math.toRadians(-317);
+        public static final double TURRET_MOTOR_CMD_CALIBRATION_RESET_POS = Math.toRadians(-320);
+        public static final double TURRET_MOTOR_AUTO_CALIBRATION_RESET_POS = Math.toRadians(-320);
     }
 
     public static final class MinLimitSwitchConstants {

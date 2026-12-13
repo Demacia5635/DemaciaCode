@@ -100,10 +100,10 @@ public class Shooter extends StateBaseMechanism<ShooterStates> {
         return getMotor(FEEDER_NAME).isStuck();
     }
     public double[] getShooterValues() {
+        ShootingValuesRecord shootingValues = ShootingValues.getInstance().getShootingValues();
+
         switch ((ShooterStates) state) {
             case SHOOTING:
-                ShootingValuesRecord shootingValues = ShootingValues.getInstance().getShootingValues();
-
                 shooterValues[0] = shootingValues.velocity();
                 shooterValues[1] = shootingValues.hoodAngle();
                 shooterValues[2] = FEEDER_POWER;
@@ -114,7 +114,9 @@ public class Shooter extends StateBaseMechanism<ShooterStates> {
                 shooterValues[2] = FEEDER_POWER;
                 break;
             case TRANCH:
+                shooterValues[0] = shootingValues.velocity();
                 shooterValues[1] = 0;
+                shooterValues[2] = 0;
                 break;
             default:
                 break;

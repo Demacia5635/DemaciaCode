@@ -1,5 +1,6 @@
 package frc.robot;
 
+import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.util.sendable.Sendable;
 import edu.wpi.first.util.sendable.SendableBuilder;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
@@ -86,7 +87,7 @@ public class RobotContainer implements Sendable {
     controller.downButton().onTrue(new InstantCommand(() -> {
       intake.setState(IntakeConstants.IntakeStates.INTAKING);
       shinua.setState(ShinuaConstants.ShinuaStates.NO_MECANUM);
-      turret.setState(TurretConstants.TurretStates.SHOOTING);
+      turret.setState(turret.IDLE_STATE);
       shooter.setState(ShooterConstants.ShooterStates.TRANCH);
     }).ignoringDisable(true));
     controller.rightButton().onTrue(new InstantCommand(() -> {
@@ -101,6 +102,18 @@ public class RobotContainer implements Sendable {
       turret.setState(turret.IDLE_STATE);
       shooter.setState(shooter.IDLE_STATE);
     }).ignoringDisable(true));
+    controller.povDown().onTrue(new InstantCommand(() -> {
+      intake.setState(IntakeConstants.IntakeStates.POOPING);
+      shinua.setState(ShinuaConstants.ShinuaStates.POOPING);
+      turret.setState(turret.IDLE_STATE);
+      shooter.setState(shooter.IDLE_STATE);
+    }).ignoringDisable(true));
+    controller.getPS().onTrue(new InstantCommand(() -> 
+      RobotPose.getInstance().setYaw(Rotation2d.kZero))
+      .ignoringDisable(true));
+    controller.getTouchPad().onTrue(new InstantCommand(() -> 
+      RobotPose.getInstance().setYaw(Rotation2d.kPi))
+      .ignoringDisable(true));
   }
 
   @Override

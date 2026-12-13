@@ -8,8 +8,8 @@ public class ShootingValuesConstants {
     public static final LookUpTable LOOK_UP_TABLE = new LookUpTable(2);
     static {
         LOOK_UP_TABLE.add(0.93, 9.1, Math.toRadians(20));
-        LOOK_UP_TABLE.add(2.16, 9.55,Math.toRadians(30));
-        LOOK_UP_TABLE.add(2.43,9.8,Math.toRadians(40));
+        LOOK_UP_TABLE.add(2.16, 9.5,Math.toRadians(30));
+        LOOK_UP_TABLE.add(2.43,9.7,Math.toRadians(40));
         LOOK_UP_TABLE.add(3.2,10,Math.toRadians(46));
         LOOK_UP_TABLE.add(3.6,10.6,Math.toRadians(48));
         LOOK_UP_TABLE.add(4.16,11,Math.toRadians(50));
