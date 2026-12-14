@@ -14,7 +14,6 @@ import frc.demacia.utils.chassis.Chassis;
 import frc.demacia.utils.chassis.DriveCommand;
 import frc.robot.chassis.MK4iChassisConstants;
 import frc.robot.chassis.RobotCChassisConstants;
-import frc.robot.vision.VisionConstants;
 
 /**
  * This class is where the bulk of the robot should be declared. Since
