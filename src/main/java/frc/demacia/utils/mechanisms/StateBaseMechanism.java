@@ -50,6 +50,8 @@ public class StateBaseMechanism<S extends StateBaseMechanism.MechanismState> ext
     
     /** The current active state */
     public MechanismState state;
+
+    private Class<S> stateClass;
     
     /** * Default IDLE state.
      * Sets all motor targets to 0.
@@ -102,6 +104,8 @@ public class StateBaseMechanism<S extends StateBaseMechanism.MechanismState> ext
             ParameterizedType pt = (ParameterizedType) genericSuperclass;
             
             Class<S> enumClass = (Class<S>) pt.getActualTypeArguments()[0];
+
+            stateClass = enumClass;
             
             addNT(enumClass);
         } else {
@@ -179,13 +183,11 @@ public class StateBaseMechanism<S extends StateBaseMechanism.MechanismState> ext
 
     @SuppressWarnings("unchecked")
     public S getState() {
-        return (getMechanismState() == IDLE_STATE || 
-                getMechanismState() == TESTING_STATE || 
-                getMechanismState() == null) ? null
-            : (S) getMechanismState();
+        MechanismState current = getMechanismState();
+        return stateClass.isInstance(current) ? (S) current : null;
     }
 
-    protected double getStateValue(int index) {
+    public double getStateValue(int index) {
         double[] values = getValues();
         if (index < 0 || index >= values.length) {
             Log.log("State " + getMechanismState().name() + " has no value for motor index " + index
@@ -193,6 +195,14 @@ public class StateBaseMechanism<S extends StateBaseMechanism.MechanismState> ext
             return 0;
         }
         return values[index];
+    }
+
+    public Boolean getIsIdleState() {
+        return getMechanismState().equals(IDLE_STATE);
+    }
+
+    public Boolean getIsTestingState() {
+        return getMechanismState().equals(TESTING_STATE);
     }
 
     /**
@@ -217,7 +227,7 @@ public class StateBaseMechanism<S extends StateBaseMechanism.MechanismState> ext
      * @param index The index of the motor in the motorArray.
      */
     public double getValue(int motorIndex) {
-        return getValue(motorNames[motorIndex]);
+        return getValue(isValidMotor(motorIndex) ? motorNames[motorIndex] : "");
     }
 
     /**
@@ -232,7 +242,9 @@ public class StateBaseMechanism<S extends StateBaseMechanism.MechanismState> ext
      * @param testValues The new values array
      */
     public void setTestValues(double[] testValues){
-        this.testValues = testValues;
+        if (testValues.length == motorsAmount) {
+            this.testValues = testValues;
+        }
     }
 
     /**

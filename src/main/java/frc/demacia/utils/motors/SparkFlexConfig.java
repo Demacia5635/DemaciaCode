@@ -18,16 +18,4 @@ public class SparkFlexConfig extends BaseMotorConfig<SparkFlexConfig> {
         super(name, id);
         motorClass = MotorControllerType.SparkFlex;
     }
-
-    /**
-     * * Creates a new Spark Flex Configuration by copying another config.
-     * 
-     * @param id     The new CAN bus ID
-     * @param name   The new name
-     * @param config The existing configuration to copy from
-     */
-    public SparkFlexConfig(String name, int id, BaseMotorConfig<?> config) {
-        this(name, id);
-        copyBaseFields(config);
-    }
 }

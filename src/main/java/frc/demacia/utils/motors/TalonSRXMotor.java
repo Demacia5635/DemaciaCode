@@ -4,10 +4,13 @@ import com.ctre.phoenix.motorcontrol.DemandType;
 import com.ctre.phoenix.motorcontrol.Faults;
 import com.ctre.phoenix.motorcontrol.NeutralMode;
 import com.ctre.phoenix.motorcontrol.can.TalonSRX;
+import com.ctre.phoenix.unmanaged.Unmanaged;
+
 import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj.Alert.AlertType;
 import edu.wpi.first.wpilibj.RobotBase;
 import frc.demacia.utils.Data;
+import frc.demacia.utils.RobotCommon;
 import frc.demacia.utils.log.Log;
 
 /**
@@ -34,14 +37,13 @@ public class TalonSRXMotor extends BaseMotor {
 
     if (RobotBase.isSimulation()) {
       new Data(() -> {
-        double vel = getCurrentVelocity();
-        double pos = getCurrentPosition();
-    
-        double newPos = pos + vel * 0.02;
+        Unmanaged.feedEnable(100);
 
-        double nativePosition = (newPos * getTicksPerUnit());
-        motor.getSimCollection().setQuadratureRawPosition((int) nativePosition);
-      
+        double simVoltage = motor.getSimCollection().getMotorOutputLeadVoltage();
+        double velocity = calculateSimVelocity(simVoltage);
+
+        motor.getSimCollection().setQuadratureVelocity((int) (velocity * getTicksPerUnit() / 10.0));
+        motor.getSimCollection().addQuadraturePosition((int) (velocity * getTicksPerUnit() * RobotCommon.CYCLE_DT));
         return 0;
       });
     }
@@ -170,8 +172,16 @@ public class TalonSRXMotor extends BaseMotor {
     });
     voltageSignal = new Data<>(() -> motor.getMotorOutputVoltage());
     currentSignal = new Data<>(() -> motor.getStatorCurrent());
-    closedLoopSPSignal = new Data<>(() -> motor.getClosedLoopTarget(0) / getTicksPerUnit());
-    closedLoopErrorSignal = new Data<>(() -> motor.getClosedLoopError(0) / getTicksPerUnit());
+    closedLoopSPSignal = new Data<>(() -> isClosedLoop() ? motor.getClosedLoopTarget(0) / getTicksPerUnit() : 0);
+    closedLoopErrorSignal = new Data<>(() -> isClosedLoop() ? motor.getClosedLoopError(0) / getTicksPerUnit() : 0);
+  }
+
+  private boolean isClosedLoop() {
+    ControlMode mode = getCurrentControlMode();
+    return mode == ControlMode.VELOCITY || 
+        mode == ControlMode.POSITION_VOLTAGE || 
+        mode == ControlMode.MAGIC_MOTION || 
+        mode == ControlMode.ANGLE;
   }
 
   @Override
@@ -187,54 +197,39 @@ public class TalonSRXMotor extends BaseMotor {
   @Override
   protected void setMotorDuty(double power) {
     motor.set(com.ctre.phoenix.motorcontrol.ControlMode.PercentOutput, power);
-
-    if (RobotBase.isSimulation()) {
-      double nativeVelocity = (power * MAX_SIM_VEL * getTicksPerUnit()) / 10.0;
-      motor.getSimCollection().setQuadratureVelocity((int) nativeVelocity);
-    }
   }
 
   @Override
   protected void setMotorVoltage(double voltage) {
     motor.set(com.ctre.phoenix.motorcontrol.ControlMode.PercentOutput, voltage / config.maxVolt);
-
-    if (RobotBase.isSimulation()) {
-      double nativeVelocity = (voltage / config.maxVolt * MAX_SIM_VEL * getTicksPerUnit()) / 10.0;
-      motor.getSimCollection().setQuadratureVelocity((int) nativeVelocity);
-    }
   }
 
   @Override
   protected void setMotorVelocity(double velocity, double feedForward) {
     double nativeVelocity = (velocity * getTicksPerUnit()) / 10.0;
     motor.set(com.ctre.phoenix.motorcontrol.ControlMode.Velocity, nativeVelocity,
-        DemandType.ArbitraryFeedForward, feedForward / config.maxVolt);
-
-    if (RobotBase.isSimulation()) {
-      motor.getSimCollection().setQuadratureVelocity((int) nativeVelocity);
-    }
+        DemandType.ArbitraryFeedForward, 
+        (feedForward + staticFeedForward(velocity)) / config.maxVolt);
   }
 
   @Override
   protected void setMotorPositionVoltage(double position, double feedForward) {
     double nativePosition = position * getTicksPerUnit();
     motor.set(com.ctre.phoenix.motorcontrol.ControlMode.Position, nativePosition,
-        DemandType.ArbitraryFeedForward, feedForward / config.maxVolt);
-        
-    if (RobotBase.isSimulation()) {
-      motor.getSimCollection().setQuadratureRawPosition((int) nativePosition);
-    }
+        DemandType.ArbitraryFeedForward, 
+        (feedForward + staticFeedForward(position - getCurrentPosition()) - config.pidFfParams[slot].kV() * 10.0 * position) / config.maxVolt);
   }
 
   @Override
   protected void setMotorMotionMagic(double position, double feedForward) {
     double nativePosition = position * getTicksPerUnit();
     motor.set(com.ctre.phoenix.motorcontrol.ControlMode.MotionMagic, nativePosition,
-        DemandType.ArbitraryFeedForward, feedForward / config.maxVolt);
-        
-    if (RobotBase.isSimulation()) {
-      motor.getSimCollection().setQuadratureRawPosition((int) nativePosition);
-    }
+        DemandType.ArbitraryFeedForward, 
+        (feedForward + staticFeedForward(position - getCurrentPosition())) / config.maxVolt);
+  }
+
+  private double staticFeedForward(double direction) {
+    return Math.signum(direction) * config.pidFfParams[slot].kS() + config.pidFfParams[slot].kG();
   }
 
   @Override

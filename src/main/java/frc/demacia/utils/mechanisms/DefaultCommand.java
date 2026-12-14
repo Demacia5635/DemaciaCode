@@ -37,7 +37,7 @@ public class DefaultCommand<S extends MechanismState> extends Command {
         case POSITION_VOLTAGE -> () -> mechanism.setPositionVoltage(index, mechanism.getValue(index));
         case MAGIC_MOTION -> () -> mechanism.setMotion(index, mechanism.getValue(index));
         case ANGLE -> () -> mechanism.setAngle(index, mechanism.getValue(index));
-        default -> () -> {};
+        default -> () -> mechanism.stop(index);
       };
   }
     // Use addRequirements() here to declare subsystem dependencies.

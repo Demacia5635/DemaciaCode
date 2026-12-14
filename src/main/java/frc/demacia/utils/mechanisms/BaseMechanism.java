@@ -3,7 +3,6 @@ package frc.demacia.utils.mechanisms;
 import java.util.HashMap;
 import java.util.function.BooleanSupplier;
 import java.util.function.DoubleSupplier;
-
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
@@ -213,8 +212,9 @@ public class BaseMechanism extends SubsystemBase{
      * @param max The maximum allowed position
      */
     public void addLimit(String motorName, double min,  double max) {
-        if (min >= max) {
-            Log.alert("min is greater or equal to max in " + getName());
+        if (min > max) {
+            Log.log("min is greater than max in " + getName());
+            return;
         }
 
         MotorNode node = getNode(motorName);
@@ -244,7 +244,9 @@ public class BaseMechanism extends SubsystemBase{
     public void addLimitMax(String motorName, double max) {
         MotorNode node = getNode(motorName);
         if (node != null) {
-            node.maxLimit = max;
+            if (max >= node.minLimit) {
+                node.maxLimit = max;
+            }
         } else {
             Log.log("Invalid motor: " + motorName);
         }
@@ -267,7 +269,9 @@ public class BaseMechanism extends SubsystemBase{
     public void addLimitMin(String motorName, double min) {
         MotorNode node = getNode(motorName);
         if (node != null) {
-            node.minLimit = min;
+            if (min <= node.maxLimit) {
+                node.minLimit = min;
+            }
         } else {
             Log.log("Invalid motor: " + motorName);
         }
@@ -351,7 +355,7 @@ public class BaseMechanism extends SubsystemBase{
     public void setPowerAll(double power) {
         if (motors == null) return;
         for (MotorNode node : motors.values()){
-            node.motor.setDuty(power);
+            setPower(node.motor.getName(), power);
         }
     }
 
@@ -363,6 +367,15 @@ public class BaseMechanism extends SubsystemBase{
     public void setPower(String motorName, double power){
         MotorNode node = getNode(motorName);
         if (node != null) {
+            if (getIsCalibration(motorName)) {
+                if (node.motor.getCurrentPosition() >= node.maxLimit) {
+                    node.motor.setDuty(Math.min(power, 0));
+                    return;
+                } else if (node.motor.getCurrentPosition() <= node.minLimit) {
+                    node.motor.setDuty(Math.max(power, 0));
+                    return;
+                }
+            }
             node.motor.setDuty(power);
         }
     }
@@ -384,6 +397,15 @@ public class BaseMechanism extends SubsystemBase{
     public void setVoltage(String motorName, double voltage){
         MotorNode node = getNode(motorName);
         if (node != null) {
+            if (getIsCalibration(motorName)) {
+                if (node.motor.getCurrentPosition() >= node.maxLimit) {
+                    node.motor.setVoltage(Math.min(voltage, 0));
+                    return;
+                } else if (node.motor.getCurrentPosition() <= node.minLimit) {
+                    node.motor.setVoltage(Math.max(voltage, 0));
+                    return;
+                }
+            }
             node.motor.setVoltage(voltage);
         }
     }
@@ -405,6 +427,15 @@ public class BaseMechanism extends SubsystemBase{
     public void setVelocity(String motorName, double velocity){
         MotorNode node = getNode(motorName);
         if (node != null) {
+            if (getIsCalibration(motorName)) {
+                if (node.motor.getCurrentPosition() >= node.maxLimit) {
+                    node.motor.setVelocity(Math.min(velocity, 0));
+                    return;
+                } else if (node.motor.getCurrentPosition() <= node.minLimit) {
+                    node.motor.setVelocity(Math.max(velocity, 0));
+                    return;
+                }
+            }
             node.motor.setVelocity(velocity);
         }
     }
@@ -427,8 +458,7 @@ public class BaseMechanism extends SubsystemBase{
     public void setPositionVoltage(String motorName, double position){
         MotorNode node = getNode(motorName);
         if (node != null && !node.hasCalibrated) {
-            Log.alert(motorName + " is not Calibrated")
-                .withDescription("you tried using setPositionVoltage on " + motorName + " but its not calibrated");
+            node.motor.stop();
         } else if (node != null) {
             node.motor.setPositionVoltage(clampInLimits(node, position));
         }
@@ -453,8 +483,7 @@ public class BaseMechanism extends SubsystemBase{
     public void setMotion(String motorName, double position){
         MotorNode node = getNode(motorName);
         if (node != null && !node.hasCalibrated) {
-            Log.alert(motorName + " is not Calibrated")
-                .withDescription("you tried using setMotion on " + motorName + " but its not calibrated");
+            node.motor.stop();
         } else if (node != null) {
             node.motor.setMotion(clampInLimits(node, position));
         }
@@ -479,11 +508,15 @@ public class BaseMechanism extends SubsystemBase{
     public void setAngle(String motorName, double angle){
         MotorNode node = getNode(motorName);
         if (node != null && !node.hasCalibrated) {
-            Log.alert(motorName + " is not Calibrated")
-                .withDescription("you tried using setAngle on " + motorName + " but its not calibrated");
+            node.motor.stop();
         } else if (node != null) {
             double targetAngle = clampAngleInLimits(node, angle);
-            node.motor.setMotion(targetAngle);
+            if (Double.isInfinite(node.minLimit) && Double.isInfinite(node.maxLimit)) {
+                node.motor.setAngle(targetAngle);
+            } else {
+                node.motor.setMotion(targetAngle);
+            }
+
         }
     }
 
@@ -519,7 +552,7 @@ public class BaseMechanism extends SubsystemBase{
         double range = max - min;
 
         if (Double.isInfinite(min) || Double.isInfinite(max)) {
-            return angle;
+            return Math.min(max, Math.max(min, angle));
         }
     
         return MathUtil.clamp(
@@ -529,26 +562,6 @@ public class BaseMechanism extends SubsystemBase{
                 max + (2*Math.PI - range) / 2.0),
             min,
             max);
-    }
-
-    /**
-     * Checks if all motors in the mechanism have reached their target values within specified tolerances.
-     * * @param allowedErrors An array of tolerances, matching the order of registered motors
-     * @return true if all motors are within their allowed error, false otherwise
-     */
-    public boolean isReady(double[] allowedErrors){
-        if (allowedErrors.length != motorsAmount){
-            Log.log("errors amount is not the motors amounts");
-            return true;
-        }
-        for (int i = 0; i < motorsAmount; i++){
-            MotorNode node = getNode(motorNames[i]);
-            MotorInterface motor = node.motor;
-            if (!motor.isReady(allowedErrors[i])){
-                return false;
-            }
-        }
-        return true;
     }
     
     /**
@@ -566,7 +579,7 @@ public class BaseMechanism extends SubsystemBase{
         
         MotorInterface motor = node.motor;
 
-        return motor.isReady(allowedError);
+        return motor.isReady(allowedError) || !node.hasCalibrated;
     }
 
     /**
@@ -669,7 +682,7 @@ public class BaseMechanism extends SubsystemBase{
         if (sensor != null){
             sensor.checkElectronics();
         } else {
-            Log.alert("Invalid sensor: " + sensorName + "in " + getName());
+            // Log.alert("Invalid sensor: " + sensorName + "in " + getName());
         }
     }
 
@@ -689,7 +702,7 @@ public class BaseMechanism extends SubsystemBase{
     public MotorInterface getMotor(String motorName) {
         MotorNode node = getNode(motorName);
         if (node == null){
-            Log.alert("Invalid motor: " + motorName + "in " + getName());
+            // Log.alert("Invalid motor: " + motorName + "in " + getName());
             return null;
         }
         return node.motor;
@@ -724,7 +737,7 @@ public class BaseMechanism extends SubsystemBase{
     public SensorInterface getSensor(String sensorName) {
         SensorInterface sensor = sensors.get(sensorName);
         if (sensor == null){
-            Log.alert("Invalid sensor: " + sensorName + " in " + getName());
+            // Log.alert("Invalid sensor: " + sensorName + " in " + getName());
             return null;
         }
         return sensor;
@@ -787,7 +800,7 @@ public class BaseMechanism extends SubsystemBase{
      * @return true if valid, false otherwise
      */
     protected boolean isValidSensor(int sensorIndex) {
-        if (sensorIndex < 0 || sensorIndex >= motorsAmount) {
+        if (sensorIndex < 0 || sensorIndex >= sensorsAmount) {
             return false;
         }
         return isValidSensor(sensorNames[sensorIndex]);

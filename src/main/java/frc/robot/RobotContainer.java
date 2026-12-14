@@ -62,8 +62,8 @@ public class RobotContainer implements Sendable {
     driveCommand = new DriveCommand(Chassis.getInstance(), controller);
 
     RobotPose.initialize(
-        RobotCChassisConstants.STATE_STD,
-        VisionConstants.visionConfig);
+      RobotCChassisConstants.STATE_STD, 
+      RobotCChassisConstants.VisionConstants.visionConfig);
 
     setDefaultCommands();
     setController();

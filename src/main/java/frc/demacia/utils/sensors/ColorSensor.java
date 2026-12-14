@@ -202,7 +202,7 @@ public class ColorSensor extends ColorSensorV3 implements ColorSensorInterface {
     @Override
     public void initSendable(SendableBuilder builder) {
         builder.setSmartDashboardType("Color Sensor");
-        builder.addDoubleProperty("value", this::getProximity, null);
+        builder.addDoubleProperty("Value", this::getProximity, null);
         builder.addDoubleProperty("Proximity", this::getProximity, null);
         builder.addStringProperty("Matched Color", this::getMatchedColorName, null);
         builder.addBooleanProperty("is Connected", this::isConnected, null);

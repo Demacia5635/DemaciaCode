@@ -194,9 +194,8 @@ public class Chassis extends SubsystemBase {
         setModuleStates(states);
 
         if (RobotBase.isSimulation()) {
-            gyro.getSimState().setRawYaw(Math.toDegrees(gyro.getCurrentYaw() + robotRelSpeeds.omegaRadiansPerSecond * RobotCommon.CYCLE_DT));
+            gyro.getSimState().addYaw(Math.toDegrees(robotRelSpeeds.omegaRadiansPerSecond * RobotCommon.CYCLE_DT));
         }
-        
     }
 
     public void setSteerPositions(double[] positions) {
