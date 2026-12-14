@@ -51,7 +51,7 @@ public class SubsystemGripper extends SubsystemBase {
    
 
     // Ultrasonic Sensor Init
-    // ultraSonicSensor = new UltraSonicSensor(ULTRASONIC_SENSOR_CONFIG);
+    ultraSonicSensor = new UltraSonicSensor(ULTRASONIC_SENSOR_CONFIG);
 
     // Kraken Motors Init
     differntial1 = new TalonFXMotor(DIFFERENTIAL1_CONFIG);
@@ -72,31 +72,15 @@ public class SubsystemGripper extends SubsystemBase {
   @Override
   public void initSendable(SendableBuilder builder) {
     super.initSendable(builder);
-    // builder.addDoubleProperty("UltraSonicDistance", this::getBottleDistanceMeters, null);
-    // builder.addDoubleProperty("Current", this::getClawMotorCurrent, null);
+    builder.addDoubleProperty("UltraSonicDistance", this::getBottleDistanceMeters, null);
+    builder.addDoubleProperty("Current", this::getClawMotorCurrent, null);
     builder.addStringProperty("Current State", () -> state.name(), null);
     builder.addStringProperty("Calibrate Side", () -> calibrateSide.name(), null);
     builder.addBooleanProperty("Pitch Limit Switch", this::isPitchAtHomeLimit, null);
     builder.addBooleanProperty("Roll Limit Switch", this::isRollAtHomeLimit, null);
     builder.addDoubleProperty("Pitch Position", this::getPitch, null);
-    builder.addDoubleProperty("Roll Position", this::getRoll, null);
-    builder.addBooleanProperty("isBottleSecured", this::getIsBottleSecured, this::setIsBottleSecured);
-
-    
-    
-    builder.addDoubleProperty("veldif", 
-      () -> Math.round(Math.abs(
-        Math.abs(differntial1.getCurrentVelocity()) - Math.abs(differential2.getCurrentVelocity())
-        ) * 10.0), 
-      null);
-  }
-
-  public boolean getIsBottleSecured() {
-    return isBottleSecured;
-  }
-
-  public void setIsBottleSecured(boolean isBottleSecured) {
-    this.isBottleSecured = isBottleSecured;
+    builder.addDoubleProperty("Roll Position", this::getRoll, null); 
+    builder.addDoubleProperty("ultrasonic", this::getBottleDistanceMeters, null);
   }
 
   // =========================================================================
@@ -167,28 +151,38 @@ public class SubsystemGripper extends SubsystemBase {
     snowblowerClawMotor.stop();
   }
 
-  // public double getClawMotorCurrent() {
-  //   return snowblowerClawMotor.getCurrentCurrent();
-  // }
+  public double getClawMotorCurrent() {
+    return snowblowerClawMotor.getCurrentCurrent();
+  }
 
 
-  //  public boolean SecuringClaw() {
-  // //  double distance = getBottleDistanceMeters();
-  //   if (DISTANCE_TO_BOTTLE < distance && DISTANCE_TO_BOTTLE_CLAMP > distance && !isBottleSecured) {
-  //         return true;
-  //  } else if(DISTANCE_TO_BOTTLE > distance && DISTANCE_TO_BOTTLE_CLAMP > distance && !isBottleSecured) {
-  //         return false;
-  //       }
-  //       return false;
-  //     }
+   public boolean SecuringClaw() {
+   double distance = getBottleDistanceMeters();
+    if (DISTANCE_TO_BOTTLE < distance && DISTANCE_TO_BOTTLE_CLAMP > distance && !isBottleSecured) {
+          return true;
+   } else if(DISTANCE_TO_BOTTLE > distance && DISTANCE_TO_BOTTLE_CLAMP > distance && !isBottleSecured) {
+          return false;
+        }
+        return false;
+      }
+
+         public boolean IsBottleinclaw() {
+   double distance = getBottleDistanceMeters();
+    if (DISTANCE_TO_BOTTLE < distance) {
+          return false;
+   } else if(DISTANCE_TO_BOTTLE > distance) {
+          return true;
+        }
+        return false;
+      }
 
   // =========================================================================
   // Sensors & Limit Switches
   // =========================================================================
 
-  // public double getBottleDistanceMeters() {
-  //   return ultraSonicSensor.get();
-  // }
+  public double getBottleDistanceMeters() {
+    return ultraSonicSensor.get();
+  }
 
   public boolean isPitchAtHomeLimit() {
     return pitchLimit.get();

@@ -14,82 +14,91 @@ import frc.robot.Gripper.subsystems.subsystems.SubsystemGripper;
 
 /* You should consider using the more terse Command factories API instead https://docs.wpilib.org/en/stable/docs/software/commandbased/organizing-command-based.html#defining-commands */
 public class ControllerGripperCommand extends Command {
-  private final SubsystemGripper gripper;
-  private final CommandController controller;
-  private double voltageDiff1And2 = 0.0;
-  private double ksRoll = 0.26;
-  private final double kg = (0.415 + 0.3) / 2;
-  private final double ksPitch = (0.415 - 0.3) / 2;
-  private double ksBottleRoll = 0.26;
-  private final double kgBottle = (0.75 + 0.58) / 2;
-  private final double ksBottlePitch = (0.75 - 0.58) / 2;
-  private final double allowedError = Math.toRadians(10);
-  private double additionksRoll =  0.035;
-
-  // private double voltageDiff2 = 0.0;
-  /** Creates a new ControllerGripperCommand. */
-  public ControllerGripperCommand(SubsystemGripper gripper, CommandController controller) {
-    this.gripper = gripper;
-    this.controller = controller;
-    addRequirements(gripper);
-    SmartDashboard.putData("controller command", this);
-    // Use addRequirements() here to declare subsystem dependencies.
-  }
-
-  // Called when the command is initially scheduled.
-  @Override
-  public void initialize() {
-
-  }
-
-  @Override
-  public void initSendable(SendableBuilder builder) {
-    super.initSendable(builder);
-    builder.addDoubleProperty("set Voltage Diff 1 & 2", () -> voltageDiff1And2, (x) -> voltageDiff1And2 = x);
-    builder.addDoubleProperty("additionksRoll", () -> additionksRoll, (x) -> additionksRoll = x);
-  }
-
-  // Called every time the scheduler runs while the command is scheduled.
-  @Override
-  public void execute() {
-    double p = -controller.getRightY();
-    double r = controller.getLeftX();
-    double voltPitch = p * p * p * 0.5;
-    double voltRoll = r * r * r * 0.001;
-    double finalVoltageRoll = voltRoll + 
-      ((gripper.getIsBottleSecured()) ? 
-        Math.signum(voltRoll) * ksBottleRoll : 
-        Math.signum(voltRoll) * ksRoll)
-       + additionksRoll;
-    double finalVoltagePitch = voltPitch + 
-      ((gripper.getIsBottleSecured()) ? 
-        Math.signum(voltPitch) * ksBottlePitch + kgBottle * Math.cos(gripper.getPitch()) :
-        Math.signum(voltPitch) * ksPitch + kg * Math.cos(gripper.getPitch())
-      );
-
-    if (gripper.getRoll() < ConstantsGripper.MIN_ROLL + allowedError
-        || gripper.getRoll() > ConstantsGripper.MAX_ROLL - allowedError
-        || gripper.getPitch() < ConstantsGripper.MIN_PITCH + allowedError
-        || gripper.getPitch() > ConstantsGripper.MAX_PITCH - allowedError) {
-      if (gripper.getRoll() < ConstantsGripper.MIN_ROLL + allowedError) {
-
-        gripper.moveWristVoltage(finalVoltagePitch, Math.min(0, finalVoltageRoll));
-      } else if (gripper.getRoll() > ConstantsGripper.MAX_ROLL - allowedError) {
-
-        gripper.moveWristVoltage(finalVoltagePitch, Math.max(0, finalVoltageRoll));
+  private  double clawPower = 0;
+      private final SubsystemGripper gripper;
+      private final CommandController controller;
+      private double voltageDiff1And2 = 0.0;
+      private double ksRoll = 0.26;
+      private final double kg = (0.415 + 0.3) / 2;
+      private final double ksPitch = (0.415 - 0.3) / 2;
+      private double ksBottleRoll = 0.26;
+      private final double kgBottle = (0.75 + 0.58) / 2;
+      private final double ksBottlePitch = (0.75 - 0.58) / 2;
+      private final double allowedError = Math.toRadians(10);
+      private double additionksRoll =  0.035;
+    
+      // private double voltageDiff2 = 0.0;
+      /** Creates a new ControllerGripperCommand. */
+      public ControllerGripperCommand(SubsystemGripper gripper, CommandController controller) {
+        this.gripper = gripper;
+        this.controller = controller;
+        addRequirements(gripper);
+        SmartDashboard.putData("controller command", this);
+        // Use addRequirements() here to declare subsystem dependencies.
       }
-      if (gripper.getPitch() < ConstantsGripper.MIN_PITCH + allowedError) {
-
-        gripper.moveWristVoltage(Math.min(0, finalVoltageRoll), finalVoltageRoll );
-      } else if (gripper.getPitch() > ConstantsGripper.MAX_PITCH - allowedError) {
-
-        gripper.moveWristVoltage(Math.max(0, finalVoltageRoll), finalVoltageRoll);
+    
+      // Called when the command is initially scheduled.
+      @Override
+      public void initialize() {
+    
       }
-    } else {
-      gripper.moveWristVoltage(finalVoltagePitch, finalVoltageRoll);
+    
+      @Override
+      public void initSendable(SendableBuilder builder) {
+        super.initSendable(builder);
+        builder.addDoubleProperty("set Voltage Diff 1 & 2", () -> voltageDiff1And2, (x) -> voltageDiff1And2 = x);
+        builder.addDoubleProperty("additionksRoll", () -> additionksRoll, (x) -> additionksRoll = x);
+      }
+    
+      // Called every time the scheduler runs while the command is scheduled.
+      @Override
+      public void execute() {
+        double p = -controller.getRightY();
+        double r = controller.getLeftX();
+        double voltPitch = p * p * p * 0.5;
+        double voltRoll = r * r * r * 0.001;
+        double finalVoltageRoll = voltRoll + 
+          ((gripper.SecuringClaw()) ? 
+            Math.signum(voltRoll) * ksBottleRoll : 
+            Math.signum(voltRoll) * ksRoll)
+           + additionksRoll;
+        double finalVoltagePitch = voltPitch + 
+          ((gripper.SecuringClaw()) ? 
+            Math.signum(voltPitch) * ksBottlePitch + kgBottle * Math.cos(gripper.getPitch()) :
+            Math.signum(voltPitch) * ksPitch + kg * Math.cos(gripper.getPitch())
+          );
+    
+        if (gripper.getRoll() < ConstantsGripper.MIN_ROLL + allowedError
+            || gripper.getRoll() > ConstantsGripper.MAX_ROLL - allowedError
+            || gripper.getPitch() < ConstantsGripper.MIN_PITCH + allowedError
+            || gripper.getPitch() > ConstantsGripper.MAX_PITCH - allowedError) {
+          if (gripper.getRoll() < ConstantsGripper.MIN_ROLL + allowedError) {
+    
+            gripper.moveWristVoltage(finalVoltagePitch, Math.min(0, finalVoltageRoll));
+          } else if (gripper.getRoll() > ConstantsGripper.MAX_ROLL - allowedError) {
+    
+            gripper.moveWristVoltage(finalVoltagePitch, Math.max(0, finalVoltageRoll));
+          }
+          if (gripper.getPitch() < ConstantsGripper.MIN_PITCH + allowedError) {
+    
+            gripper.moveWristVoltage(Math.min(0, finalVoltageRoll), finalVoltageRoll );
+          } else if (gripper.getPitch() > ConstantsGripper.MAX_PITCH - allowedError) {
+    
+            gripper.moveWristVoltage(Math.max(0, finalVoltageRoll), finalVoltageRoll);
+          }
+        } else {
+          gripper.moveWristVoltage(finalVoltagePitch, finalVoltageRoll);
+    
+        }
+        if(gripper.IsBottleinclaw()){
+          gripper.setClawPower(0.8);
+        }
 
-    }
+        gripper.setClawPower(((controller.getLeftTrigger() - controller.getRightTrigger())*0.5))
 
+        
+        ;
+    
     
     // gripper.moveWristVoltage(finalVoltagePitch, finalVoltageRoll);
   // gripper.setVoltageDiff1(-voltageDiff1And2);
@@ -97,6 +106,13 @@ public class ControllerGripperCommand extends Command {
 
   }
 
+  public void 
+  openClaw(){
+    this.clawPower = 0.8;
+  }
+  public void closeClaw(){
+    this.clawPower = -0.8;
+  }
    
   
 

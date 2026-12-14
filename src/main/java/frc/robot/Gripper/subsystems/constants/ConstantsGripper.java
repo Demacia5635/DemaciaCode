@@ -4,6 +4,7 @@ import frc.demacia.utils.motors.BaseMotorConfig.Canbus;
 import frc.demacia.utils.motors.TalonFXConfig;
 import frc.demacia.utils.motors.TalonSRXConfig;
 import frc.demacia.utils.sensors.LimitSwitchConfig;
+import frc.demacia.utils.sensors.UltraSonicSensorConfig;
 
 public class ConstantsGripper {
 
@@ -68,17 +69,18 @@ public class ConstantsGripper {
         .withCurrent(MAX_CURRENT);
  
     // ------------------------------------------------- Snowblower Claw (TalonSRX) -----------------------------------------------------
-    public static final int SNOWBLOWER_CLAW_ID = 32;
+    public static final int SNOWBLOWER_CLAW_ID = 61;
     public static final String SNOWBLOWER_CLAW_NAME = "Snowblower_Claw";
-    public static final double DISTANCE_TO_BOTTLE = 0.07;
+    public static final double DISTANCE_TO_BOTTLE = 0.05;
+
     public static final double DISTANCE_TO_BOTTLE_CLAMP = 0.1;
     public static final TalonSRXConfig SNOWBLOWER_CLAW_CONFIG = new TalonSRXConfig(
         SNOWBLOWER_CLAW_NAME, SNOWBLOWER_CLAW_ID
     );
 
     // ------------------------------------------------------- Ultrasonic Sensor --------------------------------------------------------
-    // public static final UltraSonicSensorConfig ULTRASONIC_SENSOR_CONFIG = new UltraSonicSensorConfig(
-    //    "Ultra Sonic_Sensor", 9, 8);
+    public static final UltraSonicSensorConfig ULTRASONIC_SENSOR_CONFIG = new UltraSonicSensorConfig(
+       "Ultra Sonic_Sensor", 1, 0);
 
     // ------------------------------------------------------- States & Poses -----------------------------------------------------------
     public static enum GripperState {

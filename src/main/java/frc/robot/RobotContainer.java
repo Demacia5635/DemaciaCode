@@ -6,6 +6,7 @@ import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import frc.demacia.utils.controller.CommandController;
 import frc.demacia.utils.controller.CommandController.ControllerType;
 import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.InstantCommand;
 import frc.demacia.utils.chassis.DriveCommand;
 import frc.robot.Gripper.subsystems.commands.ControllerGripperCommand;
 import frc.robot.Gripper.subsystems.subsystems.SubsystemGripper;
@@ -37,6 +38,9 @@ public class RobotContainer implements Sendable {
     gripperSubsystem = new SubsystemGripper();
     gripperCommand = new ControllerGripperCommand(gripperSubsystem, controller);
     gripperSubsystem.setDefaultCommand(gripperCommand);
+
+    controller.leftBumper().onTrue(new InstantCommand(()->gripperCommand.closeClaw()));
+    controller.rightBumper().onTrue(new InstantCommand(()->gripperCommand.openClaw()));
     // RobotPose.initialize(
     //   RobotCChassisConstants.STATE_STD, 
     //   RobotCChassisConstants.VisionConstants.visionConfig);
@@ -60,7 +64,6 @@ public class RobotContainer implements Sendable {
 
   @Override
   public void initSendable(SendableBuilder builder) {
-
   }
 
   /**
