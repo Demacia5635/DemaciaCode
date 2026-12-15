@@ -15,7 +15,7 @@ import frc.robot.Gripper.subsystems.subsystems.SubsystemGripper;
 
 /* You should consider using the more terse Command factories API instead https://docs.wpilib.org/en/stable/docs/software/commandbased/organizing-command-based.html#defining-commands */
 public class ControllerGripperCommand extends Command {
-  private  double clawPower = 0;
+      private  double clawPower = 0;
       private final SubsystemGripper gripper;
       private final CommandController controller;
       private double voltageDiff1And2 = 0.0;
@@ -59,12 +59,12 @@ public class ControllerGripperCommand extends Command {
         double r = controller.getLeftX();
         double voltPitch = p * p * p * 0.5;
         double voltRoll = r * r * r * 0.001;
-        double finalVoltageRoll = voltRoll + 
+        double finalVoltageRoll = voltRoll +
           ((gripper.getIsBottleSecured()) ? 
             Math.signum(voltRoll) * ksBottleRoll : 
             Math.signum(voltRoll) * ksRoll)
            + additionksRoll;
-        double finalVoltagePitch = voltPitch + 
+        double finalVoltagePitch = voltPitch +
           ((gripper.getIsBottleSecured()) ? 
             Math.signum(voltPitch) * ksBottlePitch + kgBottle * Math.cos(gripper.getPitch()) :
             Math.signum(voltPitch) * ksPitch + kg * Math.cos(gripper.getPitch()))
@@ -93,7 +93,17 @@ public class ControllerGripperCommand extends Command {
     
         }
 
-        gripper.setClawPower(((controller.getLeftTrigger() - controller.getRightTrigger())*0.5));
+        if(controller.getRightTrigger()>0){
+          openClaw();
+          gripper.setClawPower(clawPower);
+        } else if(controller.getLeftTrigger()>0){
+          closeClaw();
+          gripper.setClawPower(clawPower);
+        } else{
+          gripper.setClawPower(0);
+        }
+
+        // gripper.setClawPower(((controller.getLeftTrigger() - controller.getRightTrigger())*0.5));
                 
 
         

@@ -28,7 +28,7 @@ public class SubsystemGripper extends SubsystemBase {
 
   // --- Snowblower Claw (TalonSRX) ---
   public TalonSRXMotor snowblowerClawMotor;
-  private boolean isBottleSecured = true;
+  private boolean isBottleSecured = false;
 
   // --- Ultrasonic Sensor ---
   public UltraSonicSensor ultraSonicSensor;
