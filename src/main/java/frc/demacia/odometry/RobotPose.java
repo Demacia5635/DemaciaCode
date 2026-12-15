@@ -18,9 +18,11 @@ import edu.wpi.first.math.numbers.N1;
 import edu.wpi.first.math.numbers.N3;
 import edu.wpi.first.wpilibj.BuiltInAccelerometer;
 import edu.wpi.first.wpilibj.Timer;
+import frc.demacia.RobotPose.Vision.Vision;
 import frc.demacia.RobotPose.Vision.VisionSource;
 import frc.demacia.RobotPose.Vision.VisionTypes.Quest;
 import frc.demacia.utils.chassis.Chassis;
+import frc.demacia.utils.log.Log;
 import frc.robot.chassis.RobotCChassisConstants.VisionConstants;
 
 public class RobotPose {
@@ -31,12 +33,13 @@ public class RobotPose {
 
     private static RobotPose instance;
 
-    private VisionSource visionSource;
     // private Vision vision;
     private SwerveDrivePoseEstimator poseEstimator;
     private Quest quest;
 
     private Matrix<N3, N1> questSTD;
+
+    private Vision vision;
 
     private boolean hasUpdatedQuestIntialPose;
     private boolean hasQuestDisconnected;
@@ -45,11 +48,10 @@ public class RobotPose {
     private Matrix<N3, N1> questSTDWhileShooting;
     
     private BuiltInAccelerometer accelerometer;
-
-    private RobotPose(SwerveDriveKinematics kinematics, Rotation2d gyroAngle,
-            SwerveModulePosition[] modulePositions, Matrix<N3, N1> stateSTD, Matrix<N3, N1> questSTD) {
+    //double timeStamp, Rotation2d gyroAngle, SwerveModulePosition[] swerveModules
+    private RobotPose( ,SwerveModulePosition[] modulePositions) {
         // this.vision = new Vision((VisionConstants.Tags.TAGS_ARRAY));
-        this.visionSource = new VisionSource();
+        this.vision = vision;
 
         this.quest = new Quest(VisionConstants.QUEST_CONFIG);
         this.questSTD = questSTD;
@@ -157,7 +159,7 @@ public class RobotPose {
         vision.updateValues();
         if (!quest.isConnected())
             // RobotContainer.getMainLeds().isQuestDisconnected = true;
-            LogManager.log("quest is not connected"); //TODO: cange to led signal
+            Log.log("quest is not connected"); 
 
         if (Math.abs(accelerometer.getX()) < 0.3 && Math.abs(accelerometer.getZ()) < 0.3)
             addOdometryCalculation(odometryObservation);

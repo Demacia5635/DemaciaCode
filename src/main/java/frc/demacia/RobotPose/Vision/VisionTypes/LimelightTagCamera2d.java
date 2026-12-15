@@ -141,6 +141,7 @@ public class LimelightTagCamera2d extends BaseVisionSource {
         }
         
         updatePose();
+        super.pose = updatePose();
         // e.g. a tag at the camera's height makes the range dh / tan(0)
         hasNewPose = Double.isFinite(pose.getX()) && Double.isFinite(pose.getY());
     }
