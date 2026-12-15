@@ -50,6 +50,7 @@ public class ConstantsGripper {
     public static final String DIFFERENTIAL1_NAME = "Differential1";
     public static final int DIFFERENTIAL1_ID = 19;
     public static final String DIFFERENTIAL2_NAME = "Differential2";
+    
     public static final TalonFXConfig DIFFERENTIAL1_CONFIG = new TalonFXConfig(
            DIFFERENTIAL1_NAME, DIFFERENTIAL1_ID, MOTORS_CANBUS
         )
@@ -72,7 +73,8 @@ public class ConstantsGripper {
     public static final int SNOWBLOWER_CLAW_ID = 61;
     public static final String SNOWBLOWER_CLAW_NAME = "Snowblower_Claw";
     public static final double DISTANCE_TO_BOTTLE = 0.05;
-
+    public static final double GRIPPER_POWER=0.9;
+    
     public static final double DISTANCE_TO_BOTTLE_CLAMP = 0.1;
     public static final TalonSRXConfig SNOWBLOWER_CLAW_CONFIG = new TalonSRXConfig(
         SNOWBLOWER_CLAW_NAME, SNOWBLOWER_CLAW_ID

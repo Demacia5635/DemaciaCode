@@ -41,9 +41,6 @@ public class RobotContainer implements Sendable {
 
     controller.leftBumper().onTrue(new InstantCommand(()->gripperCommand.closeClaw()));
     controller.rightBumper().onTrue(new InstantCommand(()->gripperCommand.openClaw()));
-    // RobotPose.initialize(
-    //   RobotCChassisConstants.STATE_STD, 
-    //   RobotCChassisConstants.VisionConstants.visionConfig);
 
     configureBindings();
     setDefaultCommands();
@@ -55,7 +52,7 @@ public class RobotContainer implements Sendable {
   }
 
   private void setDefaultCommands() {
-    // Chassis.getInstance().setDefaultCommand(driveCommand);
+    
   }
 
   private void setController() {

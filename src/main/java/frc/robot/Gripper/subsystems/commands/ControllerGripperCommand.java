@@ -5,6 +5,7 @@
 package frc.robot.Gripper.subsystems.commands;
 
 import edu.wpi.first.util.sendable.SendableBuilder;
+import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import frc.demacia.utils.controller.CommandController;
@@ -53,20 +54,21 @@ public class ControllerGripperCommand extends Command {
       // Called every time the scheduler runs while the command is scheduled.
       @Override
       public void execute() {
+        
         double p = -controller.getRightY();
         double r = controller.getLeftX();
         double voltPitch = p * p * p * 0.5;
         double voltRoll = r * r * r * 0.001;
         double finalVoltageRoll = voltRoll + 
-          ((gripper.SecuringClaw()) ? 
+          ((gripper.getIsBottleSecured()) ? 
             Math.signum(voltRoll) * ksBottleRoll : 
             Math.signum(voltRoll) * ksRoll)
            + additionksRoll;
         double finalVoltagePitch = voltPitch + 
-          ((gripper.SecuringClaw()) ? 
+          ((gripper.getIsBottleSecured()) ? 
             Math.signum(voltPitch) * ksBottlePitch + kgBottle * Math.cos(gripper.getPitch()) :
-            Math.signum(voltPitch) * ksPitch + kg * Math.cos(gripper.getPitch())
-          );
+            Math.signum(voltPitch) * ksPitch + kg * Math.cos(gripper.getPitch()))
+          ;
     
         if (gripper.getRoll() < ConstantsGripper.MIN_ROLL + allowedError
             || gripper.getRoll() > ConstantsGripper.MAX_ROLL - allowedError
@@ -90,28 +92,25 @@ public class ControllerGripperCommand extends Command {
           gripper.moveWristVoltage(finalVoltagePitch, finalVoltageRoll);
     
         }
-        if(gripper.IsBottleinclaw()){
-          gripper.setClawPower(0.8);
-        }
 
-        gripper.setClawPower(((controller.getLeftTrigger() - controller.getRightTrigger())*0.5))
+        gripper.setClawPower(((controller.getLeftTrigger() - controller.getRightTrigger())*0.5));
+                
 
         
-        ;
     
     
     // gripper.moveWristVoltage(finalVoltagePitch, finalVoltageRoll);
-  // gripper.setVoltageDiff1(-voltageDiff1And2);
+  // gripper.setVoltageDiff1(-vol tageDiff1And2);
   // gripper.setVoltageDiff2(voltageDiff1And2);
 
   }
 
   public void 
   openClaw(){
-    this.clawPower = 0.8;
+    this.clawPower = -ConstantsGripper.GRIPPER_POWER;
   }
   public void closeClaw(){
-    this.clawPower = -0.8;
+    this.clawPower = ConstantsGripper.GRIPPER_POWER;
   }
    
   
