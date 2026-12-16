@@ -96,11 +96,17 @@ public class ControllerGripperCommand extends Command {
         if(controller.getRightTrigger()>0){
           openClaw();
           gripper.setClawPower(clawPower);
+          gripper.releaseStuckClaw();
+          gripper.setIsBottleSecured(false);
         } else if(controller.getLeftTrigger()>0){
           closeClaw();
           gripper.setClawPower(clawPower);
         } else{
           gripper.setClawPower(0);
+        }
+
+        if (gripper.isClawStuck()) {
+          gripper.setIsBottleSecured(true);
         }
 
         // gripper.setClawPower(((controller.getLeftTrigger() - controller.getRightTrigger())*0.5));

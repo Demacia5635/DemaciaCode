@@ -51,22 +51,18 @@ public class ConstantsGripper {
     public static final int DIFFERENTIAL1_ID = 19;
     public static final String DIFFERENTIAL2_NAME = "Differential2";
     
-    public static final TalonFXConfig DIFFERENTIAL1_CONFIG = new TalonFXConfig(
-           DIFFERENTIAL1_NAME, DIFFERENTIAL1_ID, MOTORS_CANBUS
-        )
+    public static final TalonFXConfig DIFFERENTIAL1_CONFIG = new TalonFXConfig(DIFFERENTIAL1_NAME, DIFFERENTIAL1_ID, MOTORS_CANBUS)
         .withBrake(IS_BRAKE)
         .withInvert(!IS_INVERTED)
         .withRadiansMotor(GEAR_RATIO)
         .withCurrent(MAX_CURRENT)
-        .withDetectStall(MAX_CURRENT, 100, 10);
+        .withDetectStall(30, 1, 0.1);
 
-    public static final TalonFXConfig DIFFERENTIAL2_CONFIG = new TalonFXConfig(
-          DIFFERENTIAL2_NAME, DIFFERENTIAL2_ID, MOTORS_CANBUS
-        )
+    public static final TalonFXConfig DIFFERENTIAL2_CONFIG = new TalonFXConfig(DIFFERENTIAL2_NAME, DIFFERENTIAL2_ID, MOTORS_CANBUS)
         .withBrake(IS_BRAKE)
         .withInvert(IS_INVERTED) // Opposite inversion for the second motor
         .withRadiansMotor(GEAR_RATIO)
-        .withDetectStall(MAX_CURRENT, 100, 10)
+        .withDetectStall(30, 0.1, 0.1)
         .withCurrent(MAX_CURRENT);
  
     // ------------------------------------------------- Snowblower Claw (TalonSRX) -----------------------------------------------------
@@ -76,9 +72,9 @@ public class ConstantsGripper {
     public static final double GRIPPER_POWER=0.9;
     
     public static final double DISTANCE_TO_BOTTLE_CLAMP = 0.1;
-    public static final TalonSRXConfig SNOWBLOWER_CLAW_CONFIG = new TalonSRXConfig(
-        SNOWBLOWER_CLAW_NAME, SNOWBLOWER_CLAW_ID
-    );
+    public static final TalonSRXConfig SNOWBLOWER_CLAW_CONFIG = new TalonSRXConfig(SNOWBLOWER_CLAW_NAME, SNOWBLOWER_CLAW_ID)
+        .withCurrent(7)
+        .withDetectStall(5, 0.1, 0.05);
 
     // ------------------------------------------------------- Ultrasonic Sensor --------------------------------------------------------
     public static final UltraSonicSensorConfig ULTRASONIC_SENSOR_CONFIG = new UltraSonicSensorConfig(

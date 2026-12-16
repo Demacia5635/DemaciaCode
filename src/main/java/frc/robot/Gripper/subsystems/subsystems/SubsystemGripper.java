@@ -99,6 +99,14 @@ public class SubsystemGripper extends SubsystemBase {
     this.isBottleSecured = isBottleSecured;
   }
 
+  public boolean isClawStuck() {
+    return snowblowerClawMotor.isStuck();
+  }
+
+  public void releaseStuckClaw() {
+    snowblowerClawMotor.releaseStuck();
+  }
+
   // =========================================================================
   // State & Calibration Choosers (Elastic)
   // =========================================================================
