@@ -93,7 +93,7 @@ public class ShooterConstants {
         public static final boolean FEEDER_BRAKE = true;
         public static final boolean FEEDER_INVERT = false;
         public static final double FEEDER_MAX_CURRENT = 25;
-        public static final double FEEDER_HIGH_CURRENT_THRESHOLD = 20.0; // TODO
+        public static final double FEEDER_HIGH_CURRENT_THRESHOLD = 30.0; // TODO
         public static final double FEEDER_LOW_VELOCITY_THRESHOLD = 5.0; // TODO
         public static final double FEEDER_STALL_CONFIRM_SECONDS = 0.2; // TODO
         public static final double FEEDER_STUCK_DURATION_SECONDS = 0.2; // TODO

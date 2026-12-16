@@ -58,11 +58,11 @@ public class Chassis extends SubsystemBase {
             modules[i] = new SwerveModule(chassisConfig.swerveModuleConfig[i]);
             modulePositions[i] = chassisConfig.swerveModuleConfig[i].position;
             if (modulePositions[i].getNorm() == 0) {
-                Log.alert(getName() + " module location on the robot is 0");
+                Log.log(getName() + " module location on the robot is 0");
             }
 
             if (chassisConfig.swerveModuleConfig[i].steerOffset == 0) {
-                Log.alert(getName() + " steer offset is 0");
+                Log.log(getName() + " steer offset is 0");
             }
         }
         lastAngles = new Rotation2d[4];

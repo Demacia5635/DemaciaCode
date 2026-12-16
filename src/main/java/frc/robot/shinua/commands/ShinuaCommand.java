@@ -49,7 +49,7 @@ public class ShinuaCommand extends DefaultCommand<ShinuaStates> {
                     shinua.setMecanumPower(shinua.getValue(MECANUM_NAME));
                 }
                 break;
-            case POOPING, NOT_SHOOTING, NO_MECANUM:
+            case POOPING, NOT_SHOOTING, NO_MECANUM, ONLY_MECACOM:
                 shinua.setShinuaRollersPower(shinua.getValue(SHINUA_ROLLERS_NAME));
                 shinua.setMecanumPower(shinua.getValue(MECANUM_NAME));
                 break;

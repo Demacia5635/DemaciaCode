@@ -65,7 +65,7 @@ public class IntakeConstants {
         public static final double INTAKE_DEPLOY_MAX_LIMIT = Math.toRadians(140); // TODO
         public static final double INTAKE_DEPLOY_ALLOWED_POS = Math.toRadians(115); // TODO
         public static final double INTAKE_DEPLOY_CALIBRATION_POWER = 0.2;
-        public static final double INTAKE_DEPLOY_CALIBRATION_RESET_POS = Math.toRadians(130);
+        public static final double INTAKE_DEPLOY_CALIBRATION_RESET_POS = 0; //Math.toRadians(130);
 
         public static final double INTAKE_DEPLOY_CLOSED = Math.toRadians(130);
         public static final double INTAKE_DEPLOY_MIDDLE = Math.toRadians(100);

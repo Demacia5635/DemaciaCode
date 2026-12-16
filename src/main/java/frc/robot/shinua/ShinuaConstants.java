@@ -15,7 +15,7 @@ public class ShinuaConstants {
         public static final boolean SHINUA_ROLLERS_INVERT = true;
         public static final double SHINUA_ROLLERS_RAMP_TIME = 0.6;
         public static final double MECANUM_MAX_CURRENT = 30;
-        public static final double SHINUA_ROLLERS_HIGH_CURRENT_THRESHOLD = 25.0; // TODO
+        public static final double SHINUA_ROLLERS_HIGH_CURRENT_THRESHOLD = 30.0; // TODO
         public static final double SHINUA_ROLLERS_LOW_VELOCITY_THRESHOLD = 5.0; // TODO
         public static final double SHINUA_ROLLERS_STALL_CONFIRM_SECONDS = 0.2; // TODO
         public static final double SHINUA_ROLLERS_STUCK_DURATION_SECONDS = 0.2; // TODO
@@ -35,7 +35,7 @@ public class ShinuaConstants {
         public static final boolean MECANUM_BRAKE = true;
         public static final boolean MECANUM_INVERT = true;
         public static final double MECANUM_MAX_CURRENT = 30;
-        public static final double MECANUM_HIGH_CURRENT_THRESHOLD = 25.0; // TODO
+        public static final double MECANUM_HIGH_CURRENT_THRESHOLD = 30.0; // TODO
         public static final double MECANUM_LOW_VELOCITY_THRESHOLD = 5.0; // TODO
         public static final double MECANUM_STALL_CONFIRM_SECONDS = 0.2; // TODO
         public static final double MECANUM_STUCK_DURATION_SECONDS = 0.2; // TODO
@@ -49,10 +49,11 @@ public class ShinuaConstants {
     }
 
     public static enum ShinuaStates implements MechanismState {
-        SHOOTING(-0.1, 1), // TODO
+        SHOOTING(-0.15, 1), // TODO
         POOPING(-0.2, 0.3), // TODO
         NOT_SHOOTING(-0.2, 0.3), 
-        NO_MECANUM(-0.1, 0); // TODO
+        NO_MECANUM(-0.15, 0),
+        ONLY_MECACOM(0, -0.3);
 
         private final double[] values;
         private ShinuaStates(double... vals) { this.values = vals; }

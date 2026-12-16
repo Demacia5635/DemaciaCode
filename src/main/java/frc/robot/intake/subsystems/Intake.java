@@ -1,5 +1,6 @@
 package frc.robot.intake.subsystems;
 
+import frc.demacia.utils.log.Log;
 import frc.demacia.utils.mechanisms.StateBaseMechanism;
 import frc.demacia.utils.motors.MotorInterface;
 import frc.demacia.utils.sensors.SensorInterface;
@@ -8,6 +9,7 @@ import frc.demacia.utils.sensors.LimitSwitch;
 import frc.robot.RobotContainer;
 import static frc.robot.intake.IntakeConstants.*;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
+import edu.wpi.first.wpilibj2.command.InstantCommand;
 import frc.robot.intake.IntakeConstants.IntakeStates;
 import frc.robot.intake.commands.IntakeDeployCalibrationCommand;
 import static frc.robot.intake.IntakeConstants.IntakeRollersConstants.*;
