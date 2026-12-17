@@ -23,7 +23,7 @@ public class ControllerGripperCommand extends Command {
       private final double kg = (0.415 + 0.3) / 2;
       private final double ksPitch = (0.415 - 0.3) / 2;
       private double ksBottleRoll = 0.26;
-      private double additionksKg = 0.1;
+      private double additionksKg = 0.05;
       private final double kgBottle = (0.75 + 0.58) / 2 + additionksKg;
       private final double ksBottlePitch = (0.75 - 0.58) / 2;
       private final double allowedError = Math.toRadians(10);
@@ -81,7 +81,7 @@ public class ControllerGripperCommand extends Command {
     
             gripper.moveWristVoltage(finalVoltagePitch, Math.min(0, finalVoltageRoll));
           } else if (gripper.getRoll() > ConstantsGripper.MAX_ROLL - allowedError) {
-    
+            Log.log("0.1");
             gripper.moveWristVoltage(finalVoltagePitch, Math.max(0, finalVoltageRoll));
           }
           if (gripper.getPitch() < ConstantsGripper.MIN_PITCH + allowedError) {
@@ -96,14 +96,13 @@ public class ControllerGripperCommand extends Command {
     
         }
 
-        if (openTimer.isRunning() && !openTimer.hasElapsed(0.05)) {
+        if (openTimer.isRunning() && !openTimer.hasElapsed(0.3)) {
           openClaw();
           gripper.setClawPower(clawPower);
-        } else if(controller.getRightTrigger() > 0.1 && gripper.getIsBottleSecured()){
+        } else if(controller.getRightTrigger() > 0.1 && !openTimer.isRunning()){
           openTimer.stop();
           openTimer.restart();
           gripper.releaseStuckClaw();
-          gripper.setIsBottleSecured(false);
         } else if(controller.getLeftTrigger() > 0.1){
           closeClaw();
           gripper.setClawPower(clawPower);
@@ -115,10 +114,11 @@ public class ControllerGripperCommand extends Command {
           gripper.setIsBottleSecured(true);
         }
 
-        if (openTimer.hasElapsed(0.05)) {
+        if (openTimer.hasElapsed(0.3)) {
           openTimer.stop();
           openTimer.reset();
           gripper.setClawPower(0);
+          gripper.setIsBottleSecured(false);
         }
 
         // gripper.setClawPower(((controller.getLeftTrigger() - controller.getRightTrigger())*0.5));
