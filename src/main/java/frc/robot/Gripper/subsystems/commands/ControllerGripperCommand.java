@@ -23,16 +23,20 @@ public class ControllerGripperCommand extends Command {
       private final double kg = (0.415 + 0.3) / 2;
       private final double ksPitch = (0.415 - 0.3) / 2;
       private double ksBottleRoll = 0.26;
-      private final double kgBottle = (0.75 + 0.58) / 2;
+      private double additionksKg = 0.1;
+      private final double kgBottle = (0.75 + 0.58) / 2 + additionksKg;
       private final double ksBottlePitch = (0.75 - 0.58) / 2;
       private final double allowedError = Math.toRadians(10);
-      private double additionksRoll =  0;
+
+      private Timer openTimer;
     
       // private double voltageDiff2 = 0.0;
       /** Creates a new ControllerGripperCommand. */
       public ControllerGripperCommand(SubsystemGripper gripper, CommandController controller) {
         this.gripper = gripper;
         this.controller = controller;
+
+        openTimer = new Timer();
         addRequirements(gripper);
         SmartDashboard.putData("controller command", this);
         // Use addRequirements() here to declare subsystem dependencies.
@@ -48,7 +52,7 @@ public class ControllerGripperCommand extends Command {
       public void initSendable(SendableBuilder builder) {
         super.initSendable(builder);
         builder.addDoubleProperty("set Voltage Diff 1 & 2", () -> voltageDiff1And2, (x) -> voltageDiff1And2 = x);
-        builder.addDoubleProperty("additionksRoll", () -> additionksRoll, (x) -> additionksRoll = x);
+        builder.addDoubleProperty("additionksRoll", () -> additionksKg, (x) -> additionksKg = x);
       }
     
       // Called every time the scheduler runs while the command is scheduled.
@@ -62,8 +66,7 @@ public class ControllerGripperCommand extends Command {
         double finalVoltageRoll = voltRoll +
           ((gripper.getIsBottleSecured()) ? 
             Math.signum(voltRoll) * ksBottleRoll : 
-            Math.signum(voltRoll) * ksRoll)
-           + additionksRoll;
+            Math.signum(voltRoll) * ksRoll);
         double finalVoltagePitch = voltPitch +
           ((gripper.getIsBottleSecured()) ? 
             Math.signum(voltPitch) * ksBottlePitch + kgBottle * Math.cos(gripper.getPitch()) :
@@ -93,19 +96,29 @@ public class ControllerGripperCommand extends Command {
     
         }
 
-        if(controller.getRightTrigger()>0){
+        if (openTimer.isRunning() && !openTimer.hasElapsed(0.05)) {
           openClaw();
           gripper.setClawPower(clawPower);
+        } else if(controller.getRightTrigger() > 0.1 && gripper.getIsBottleSecured()){
+          openTimer.stop();
+          openTimer.restart();
           gripper.releaseStuckClaw();
           gripper.setIsBottleSecured(false);
-        } else if(controller.getLeftTrigger()>0){
+        } else if(controller.getLeftTrigger() > 0.1){
           closeClaw();
           gripper.setClawPower(clawPower);
         } else{
           gripper.setClawPower(0);
         }
+
         if (gripper.isClawStuck()) {
           gripper.setIsBottleSecured(true);
+        }
+
+        if (openTimer.hasElapsed(0.05)) {
+          openTimer.stop();
+          openTimer.reset();
+          gripper.setClawPower(0);
         }
 
         // gripper.setClawPower(((controller.getLeftTrigger() - controller.getRightTrigger())*0.5));
