@@ -104,7 +104,6 @@ public class ControllerGripperCommand extends Command {
         } else{
           gripper.setClawPower(0);
         }
-
         if (gripper.isClawStuck()) {
           gripper.setIsBottleSecured(true);
         }

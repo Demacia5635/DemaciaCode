@@ -22,7 +22,7 @@ import frc.robot.Gripper.subsystems.subsystems.SubsystemGripper;
  */
 public class RobotContainer implements Sendable {
 
-  public static CommandController controller = new CommandController(0, ControllerType.kXbox);
+  public static CommandController controller = new CommandController(0, ControllerType.kPS5);
   public static DriveCommand driveCommand;
   private final SubsystemGripper gripperSubsystem;
   private final ControllerGripperCommand gripperCommand;

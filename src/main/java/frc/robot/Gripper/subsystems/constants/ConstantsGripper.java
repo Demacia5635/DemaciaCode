@@ -73,8 +73,8 @@ public class ConstantsGripper {
     
     public static final double DISTANCE_TO_BOTTLE_CLAMP = 0.1;
     public static final TalonSRXConfig SNOWBLOWER_CLAW_CONFIG = new TalonSRXConfig(SNOWBLOWER_CLAW_NAME, SNOWBLOWER_CLAW_ID)
-        .withCurrent(7)
-        .withDetectStall(5, 0.1, 0.05);
+        .withCurrent(8)
+        .withDetectStall(6, 0.1, 0.05);
 
     // ------------------------------------------------------- Ultrasonic Sensor --------------------------------------------------------
     public static final UltraSonicSensorConfig ULTRASONIC_SENSOR_CONFIG = new UltraSonicSensorConfig(
