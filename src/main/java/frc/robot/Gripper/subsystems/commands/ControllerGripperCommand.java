@@ -26,7 +26,7 @@ public class ControllerGripperCommand extends Command {
       private final double kgBottle = (0.75 + 0.58) / 2;
       private final double ksBottlePitch = (0.75 - 0.58) / 2;
       private final double allowedError = Math.toRadians(10);
-      private double additionksRoll =  0.035;
+      private double additionksRoll =  0;
     
       // private double voltageDiff2 = 0.0;
       /** Creates a new ControllerGripperCommand. */

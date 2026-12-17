@@ -11,7 +11,7 @@ public class ConstantsGripper {
     // --------------------------------------------------------- Calibration ------------------------------------------------------------
     public static double ZeroPositionCalibrate = 0;
     public static final double MIN_PITCH  = Math.toRadians(-90); // -90 degrees
-    public static final double MAX_PITCH = Math.toRadians(90); // 90 degrees
+    public static final double MAX_PITCH = Math.toRadians(  90); // 90 degrees
     public static final double MIN_ROLL = Math.toRadians(-170); // -90 degrees
     public static final double MAX_ROLL = Math.toRadians(170); // 90 degrees
 
