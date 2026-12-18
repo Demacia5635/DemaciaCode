@@ -226,8 +226,8 @@ public class SubsystemGripper extends SubsystemBase {
   }
 
   public void moveWristVoltage(double voltsPitch, double voltsRoll) {
-    differntial1.setVoltage(voltsPitch + voltsRoll);
-    differential2.setVoltage(voltsPitch - voltsRoll);
+    differntial1.setVoltage(voltsPitch + 2 * voltsRoll);
+    differential2.setVoltage(voltsPitch - 2 * voltsRoll);
   }
 
   public void stopWristMotors() {
