@@ -84,13 +84,19 @@ public class ControllerGripperCommand extends Command {
             Log.log("0.2");
             gripper.moveWristVoltage(finalVoltagePitch, Math.max(0, finalVoltageRoll));
           }
-          if (gripper.getPitch() < ConstantsGripper.MIN_PITCH + allowedError) {
-            Log.log("0.3");
-            gripper.moveWristVoltage(Math.min(0, finalVoltageRoll), finalVoltageRoll );
-          } else if (gripper.getPitch() > ConstantsGripper.MAX_PITCH - allowedError) {
-            Log.log("0.4");
-            gripper.moveWristVoltage(Math.max(0, finalVoltageRoll), finalVoltageRoll);
-          }
+         if (gripper.getPitch() < ConstantsGripper.MIN_PITCH + allowedError) {
+    Log.log("0.3");
+    gripper.moveWristVoltage(
+        Math.max(0, finalVoltagePitch),
+        finalVoltageRoll
+);
+    } else if (gripper.getPitch() > ConstantsGripper.MAX_PITCH - allowedError) {
+    Log.log("0.4");
+    gripper.moveWristVoltage(
+        Math.min(0, finalVoltagePitch),
+        finalVoltageRoll
+    );
+}
         } else {
           Log.log(finalVoltagePitch + "finalVoltagePitch");
           Log.log(finalVoltageRoll + "finalVoltageRoll");
