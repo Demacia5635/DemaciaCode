@@ -226,13 +226,10 @@ public class SubsystemGripper extends SubsystemBase {
   }
 
   public void moveWristVoltage(double voltsPitch, double voltsRoll) {
-    // if(voltsRoll < 0){
-    //  differntial1.setVoltage(voltsPitch+  voltsRoll);
-    // }
-    // else{
-    differntial1.setVoltage(voltsPitch +  voltsRoll * 2);
-    // }
-    differential2.setVoltage(voltsPitch -  voltsRoll);
+    // Symmetric differential mix: equal and opposite roll on each motor,
+    // so a pure roll command adds no pitch component.
+    differntial1.setVoltage(voltsPitch + voltsRoll);
+    differential2.setVoltage(voltsPitch - voltsRoll);
   }
 
   public void stopWristMotors() {
