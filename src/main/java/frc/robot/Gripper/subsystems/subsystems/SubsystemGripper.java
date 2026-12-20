@@ -230,7 +230,7 @@ public class SubsystemGripper extends SubsystemBase {
     //  differntial1.setVoltage(voltsPitch+  voltsRoll);
     // }
     // else{
-    differntial1.setVoltage(voltsPitch +  voltsRoll * 2);
+    differntial1.setVoltage(voltsPitch + voltsRoll);
     // }
     differential2.setVoltage(voltsPitch -  voltsRoll);
   }

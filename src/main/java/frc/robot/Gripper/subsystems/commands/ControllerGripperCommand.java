@@ -58,11 +58,10 @@ public class ControllerGripperCommand extends Command {
       // Called every time the scheduler runs while the command is scheduled.
       @Override
       public void execute() {
-        
         double p = -controller.getRightY();
         double r = controller.getLeftX();
         double voltPitch = p * p * p * 0.5;
-        double voltRoll = r * r * r * 0.001;
+        double voltRoll = r * r * r * 0.12;
         double finalVoltageRoll = voltRoll +
           ((gripper.getIsBottleSecured()) ? 
             Math.signum(voltRoll) * ksBottleRoll : 
@@ -85,11 +84,11 @@ public class ControllerGripperCommand extends Command {
             gripper.moveWristVoltage(finalVoltagePitch, Math.max(0, finalVoltageRoll));
           }
          if (gripper.getPitch() < ConstantsGripper.MIN_PITCH + allowedError) {
-    Log.log("0.3");
-    gripper.moveWristVoltage(
-        Math.max(0, finalVoltagePitch),
-        finalVoltageRoll
-);
+          Log.log("0.3");
+          gripper.moveWristVoltage(
+            Math.max(0, finalVoltagePitch),
+            finalVoltageRoll
+          );
     } else if (gripper.getPitch() > ConstantsGripper.MAX_PITCH - allowedError) {
     Log.log("0.4");
     gripper.moveWristVoltage(
@@ -100,20 +99,22 @@ public class ControllerGripperCommand extends Command {
         } else {
           Log.log(finalVoltagePitch + "finalVoltagePitch");
           Log.log(finalVoltageRoll + "finalVoltageRoll");
+          if (finalVoltageRoll < -0.2) {
+            finalVoltagePitch -= 0.1;
+          }
+
           gripper.moveWristVoltage(finalVoltagePitch, finalVoltageRoll);
     
         }
 
         if (openTimer.isRunning() && !openTimer.hasElapsed(0.3)) {
-          openClaw();
-          gripper.setClawPower(clawPower);
+          gripper.setClawPower(ConstantsGripper.GRIPPER_POWER);
         } else if(controller.getRightTrigger() > 0.1 && !openTimer.isRunning()){
           openTimer.stop();
           openTimer.restart();
           gripper.releaseStuckClaw();
         } else if(controller.getLeftTrigger() > 0.1){
-          closeClaw();
-          gripper.setClawPower(clawPower);
+          gripper.setClawPower(-ConstantsGripper.GRIPPER_POWER);
         } else{
           gripper.setClawPower(0);
         }
@@ -139,14 +140,6 @@ public class ControllerGripperCommand extends Command {
   // gripper.setVoltageDiff1(-vol tageDiff1And2);
   // gripper.setVoltageDiff2(voltageDiff1And2);
 
-  }
-
-  public void 
-  openClaw(){
-    this.clawPower = -ConstantsGripper.GRIPPER_POWER;
-  }
-  public void closeClaw(){
-    this.clawPower = ConstantsGripper.GRIPPER_POWER;
   }
    
   

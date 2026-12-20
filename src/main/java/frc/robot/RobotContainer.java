@@ -39,9 +39,6 @@ public class RobotContainer implements Sendable {
     gripperCommand = new ControllerGripperCommand(gripperSubsystem, controller);
     gripperSubsystem.setDefaultCommand(gripperCommand);
 
-    controller.leftBumper().onTrue(new InstantCommand(()->gripperCommand.closeClaw()));
-    controller.rightBumper().onTrue(new InstantCommand(()->gripperCommand.openClaw()));
-
     configureBindings();
     setDefaultCommands();
     setController();

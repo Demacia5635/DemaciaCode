@@ -156,7 +156,7 @@ public abstract class BaseMotor implements MotorInterface {
     SmartDashboard.putData("motors/" + getName() + "/Value Control Mode Chooser", valueControlModeChooser);
     
     if (config.highCurrentThreshold > 0) {
-      SmartDashboard.putData("motors/" + getName() + "/releaseStuck", new InstantCommand(() -> releaseStuck()));
+      SmartDashboard.putData("motors/" + getName() + "/releaseStuck", new InstantCommand(() -> releaseStuck()).ignoringDisable(true));
     }
 
     configPidFf(0);
