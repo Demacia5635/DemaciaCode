@@ -27,6 +27,9 @@ public class ControllerGripperCommand extends Command {
       private final double kgBottle = (0.75 + 0.58) / 2 + additionksKg;
       private final double ksBottlePitch = (0.75 - 0.58) / 2;
       private final double allowedError = Math.toRadians(10);
+      // Stick gains: extra volts at full stick, on top of the kS/kG feedforward.
+      private static final double PITCH_STICK_GAIN = 0.5;
+      private static final double ROLL_STICK_GAIN = 0.001;
 
       private Timer openTimer;
     
@@ -61,8 +64,8 @@ public class ControllerGripperCommand extends Command {
         
         double p = -controller.getRightY();
         double r = controller.getLeftX();
-        double voltPitch = p * p * p * 0.5;
-        double voltRoll = r * r * r * 0.001;
+        double voltPitch = p * p * p * PITCH_STICK_GAIN;
+        double voltRoll = r * r * r * ROLL_STICK_GAIN;
         double finalVoltageRoll = voltRoll +
           ((gripper.getIsBottleSecured()) ? 
             Math.signum(voltRoll) * ksBottleRoll : 
