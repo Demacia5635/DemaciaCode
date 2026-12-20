@@ -37,6 +37,13 @@ public class ConstantsGripper {
     private static final boolean IS_INVERTED = true;
     private static final double GEAR_RATIO = 3; 
     private static final double MAX_CURRENT = 35;
+    // Stall detection, identical for both differential motors. A finite stuck
+    // duration so a tripped motor re-enables itself instead of staying off
+    // until reboot (nothing calls releaseStuck() on the wrist motors).
+    private static final double STALL_CURRENT = 30;
+    private static final double STALL_VELOCITY = 0.1;
+    private static final double STALL_CONFIRM_SECONDS = 0.1;
+    private static final double STUCK_DURATION_SECONDS = 1.0;
     // --------------------------------------------------- Kraken Roll (TalonFX) --------------------------------------------------------
     public static final double DIFFERENTIAL_KP = 0;
     public static final double DIFFERENTIAL_KI = 0;
@@ -56,13 +63,13 @@ public class ConstantsGripper {
         .withInvert(!IS_INVERTED)
         .withRadiansMotor(GEAR_RATIO)
         .withCurrent(MAX_CURRENT)
-        .withDetectStall(30, 1, 0.1);
+        .withDetectStall(STALL_CURRENT, STALL_VELOCITY, STALL_CONFIRM_SECONDS, STUCK_DURATION_SECONDS);
 
     public static final TalonFXConfig DIFFERENTIAL2_CONFIG = new TalonFXConfig(DIFFERENTIAL2_NAME, DIFFERENTIAL2_ID, MOTORS_CANBUS)
         .withBrake(IS_BRAKE)
         .withInvert(IS_INVERTED) // Opposite inversion for the second motor
         .withRadiansMotor(GEAR_RATIO)
-        .withDetectStall(30, 0.1, 0.1)
+        .withDetectStall(STALL_CURRENT, STALL_VELOCITY, STALL_CONFIRM_SECONDS, STUCK_DURATION_SECONDS)
         .withCurrent(MAX_CURRENT);
  
     // ------------------------------------------------- Snowblower Claw (TalonSRX) -----------------------------------------------------
