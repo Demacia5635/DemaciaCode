@@ -76,36 +76,30 @@ public class ControllerGripperCommand extends Command {
             Math.signum(voltPitch) * ksPitch + kg * Math.cos(gripper.getPitch()))
           ;
     
-        if (gripper.getRoll() < ConstantsGripper.MIN_ROLL + allowedError
-            || gripper.getRoll() > ConstantsGripper.MAX_ROLL - allowedError
-            || gripper.getPitch() < ConstantsGripper.MIN_PITCH + allowedError
-            || gripper.getPitch() > ConstantsGripper.MAX_PITCH - allowedError) {
-          if (gripper.getRoll() < ConstantsGripper.MIN_ROLL + allowedError) {
-            Log.log("0.1");
-            gripper.moveWristVoltage(finalVoltagePitch, Math.min(0, finalVoltageRoll));
-          } else if (gripper.getRoll() > ConstantsGripper.MAX_ROLL - allowedError) {
-            Log.log("0.2");
-            gripper.moveWristVoltage(finalVoltagePitch, Math.max(0, finalVoltageRoll));
-          }
-         if (gripper.getPitch() < ConstantsGripper.MIN_PITCH + allowedError) {
-    Log.log("0.3");
-    gripper.moveWristVoltage(
-        Math.max(0, finalVoltagePitch),
-        finalVoltageRoll
-);
-    } else if (gripper.getPitch() > ConstantsGripper.MAX_PITCH - allowedError) {
-    Log.log("0.4");
-    gripper.moveWristVoltage(
-        Math.min(0, finalVoltagePitch),
-        finalVoltageRoll
-    );
-}
-        } else {
-          Log.log(finalVoltagePitch + "finalVoltagePitch");
-          Log.log(finalVoltageRoll + "finalVoltageRoll");
-          gripper.moveWristVoltage(finalVoltagePitch, finalVoltageRoll);
-    
+        // Edge safety: clamp each axis independently, then drive once, so a
+        // pitch clamp can't overwrite a roll clamp (or vice versa).
+        double roll = gripper.getRoll();
+        double pitch = gripper.getPitch();
+
+        if (roll < ConstantsGripper.MIN_ROLL + allowedError) {
+          Log.log("0.1");
+          finalVoltageRoll = Math.min(0, finalVoltageRoll);
+        } else if (roll > ConstantsGripper.MAX_ROLL - allowedError) {
+          Log.log("0.2");
+          finalVoltageRoll = Math.max(0, finalVoltageRoll);
         }
+
+        if (pitch < ConstantsGripper.MIN_PITCH + allowedError) {
+          Log.log("0.3");
+          finalVoltagePitch = Math.max(0, finalVoltagePitch);
+        } else if (pitch > ConstantsGripper.MAX_PITCH - allowedError) {
+          Log.log("0.4");
+          finalVoltagePitch = Math.min(0, finalVoltagePitch);
+        }
+
+        Log.log(finalVoltagePitch + "finalVoltagePitch");
+        Log.log(finalVoltageRoll + "finalVoltageRoll");
+        gripper.moveWristVoltage(finalVoltagePitch, finalVoltageRoll);
 
         if (openTimer.isRunning() && !openTimer.hasElapsed(0.3)) {
           openClaw();
