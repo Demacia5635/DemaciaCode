@@ -119,8 +119,13 @@ public class SubsystemGripper extends SubsystemBase {
   public GripperState getState() {
     return state;
   }
+  /**
+   * Inverse of the mix used by moveWristVoltage / setWristPosition
+   * (d1 = pitch + roll, d2 = pitch - roll), so roll = (d1 - d2) / 2 and a
+   * positive roll command increases getRoll().
+   */
   public double getRoll(){
-    return (differential2.getCurrentPosition() - differntial1.getCurrentPosition()) / 4;
+    return (differntial1.getCurrentPosition() - differential2.getCurrentPosition()) / 2;
   }
   public double getPitch(){
     return (differential2.getCurrentPosition() + differntial1.getCurrentPosition()) / 2;

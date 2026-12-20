@@ -83,10 +83,10 @@ public class ControllerGripperCommand extends Command {
 
         if (roll < ConstantsGripper.MIN_ROLL + allowedError) {
           Log.log("0.1");
-          finalVoltageRoll = Math.min(0, finalVoltageRoll);
+          finalVoltageRoll = Math.max(0, finalVoltageRoll);
         } else if (roll > ConstantsGripper.MAX_ROLL - allowedError) {
           Log.log("0.2");
-          finalVoltageRoll = Math.max(0, finalVoltageRoll);
+          finalVoltageRoll = Math.min(0, finalVoltageRoll);
         }
 
         if (pitch < ConstantsGripper.MIN_PITCH + allowedError) {
