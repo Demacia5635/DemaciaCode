@@ -4,6 +4,7 @@
 
 package frc.robot.Gripper.subsystems.commands;
 
+import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.util.sendable.SendableBuilder;
 import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
@@ -30,6 +31,12 @@ public class ControllerGripperCommand extends Command {
       // Stick gains: extra volts at full stick, on top of the kS/kG feedforward.
       private static final double PITCH_STICK_GAIN = 0.5;
       private static final double ROLL_STICK_GAIN = 0.001;
+      // Pitch hold: while the pitch stick is idle, a P loop keeps pitch where it
+      // was released, so motor mismatch during roll can't drag pitch.
+      private double kpPitchHold = 2.0; // volts per radian, tune on the dashboard
+      private static final double MAX_PITCH_HOLD_VOLTS = 1.5;
+      private boolean isHoldingPitch = false;
+      private double heldPitch = 0;
 
       private Timer openTimer;
     
@@ -48,7 +55,7 @@ public class ControllerGripperCommand extends Command {
       // Called when the command is initially scheduled.
       @Override
       public void initialize() {
-    
+        isHoldingPitch = false;
       }
     
       @Override
@@ -56,6 +63,9 @@ public class ControllerGripperCommand extends Command {
         super.initSendable(builder);
         builder.addDoubleProperty("set Voltage Diff 1 & 2", () -> voltageDiff1And2, (x) -> voltageDiff1And2 = x);
         builder.addDoubleProperty("additionksRoll", () -> additionksKg, (x) -> additionksKg = x);
+        builder.addDoubleProperty("kpPitchHold", () -> kpPitchHold, (x) -> kpPitchHold = x);
+        builder.addBooleanProperty("isHoldingPitch", () -> isHoldingPitch, null);
+        builder.addDoubleProperty("heldPitch", () -> heldPitch, null);
       }
     
       // Called every time the scheduler runs while the command is scheduled.
@@ -75,11 +85,24 @@ public class ControllerGripperCommand extends Command {
             Math.signum(voltPitch) * ksBottlePitch + kgBottle * Math.cos(gripper.getPitch()) :
             Math.signum(voltPitch) * ksPitch + kg * Math.cos(gripper.getPitch()))
           ;
-    
-        // Edge safety: clamp each axis independently, then drive once, so a
-        // pitch clamp can't overwrite a roll clamp (or vice versa).
+
         double roll = gripper.getRoll();
         double pitch = gripper.getPitch();
+
+        // Pitch hold: p is 0 inside the stick deadband.
+        if (p == 0) {
+          if (!isHoldingPitch) {
+            heldPitch = pitch;
+            isHoldingPitch = true;
+          }
+          double holdVolts = kpPitchHold * (heldPitch - pitch);
+          finalVoltagePitch += MathUtil.clamp(holdVolts, -MAX_PITCH_HOLD_VOLTS, MAX_PITCH_HOLD_VOLTS);
+        } else {
+          isHoldingPitch = false;
+        }
+
+        // Edge safety: clamp each axis independently, then drive once, so a
+        // pitch clamp can't overwrite a roll clamp (or vice versa).
 
         if (roll < ConstantsGripper.MIN_ROLL + allowedError) {
           Log.log("0.1");
