@@ -117,6 +117,7 @@ public class RobotContainer implements Sendable {
     controller.getTouchPad().onTrue(new InstantCommand(() -> 
       RobotPose.getInstance().setYaw(Rotation2d.kPi))
       .ignoringDisable(true));
+    controller.leftBumper().onTrue(new InstantCommand(() -> driveCommand.invertPrecisionMode()));
   }
 
   @Override
