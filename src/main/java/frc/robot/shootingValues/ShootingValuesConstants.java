@@ -8,9 +8,9 @@ public class ShootingValuesConstants {
     public static final LookUpTable LOOK_UP_TABLE = new LookUpTable(2);
     static {
         LOOK_UP_TABLE.add(1.337, 9, 0.3);
-        LOOK_UP_TABLE.add(2.08, 9.3, 0.48);
-        LOOK_UP_TABLE.add(2.74,10, 0.58);
-        LOOK_UP_TABLE.add(3.5,10.3, 0.73);
+        LOOK_UP_TABLE.add(2.08, 9.8, 0.5);
+        LOOK_UP_TABLE.add(2.74,10.3, 0.6);
+        LOOK_UP_TABLE.add(3.5, 10.4 , 0.73);
         LOOK_UP_TABLE.add(4.2, 11, 0.79);
         LOOK_UP_TABLE.add(4.9, 11.5, 8);
     }

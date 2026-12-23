@@ -55,8 +55,8 @@ public class RobotCChassisConstants {
 
   public static final SwerveModuleConfig[] modules = swerveModules(
       new double[] {
-        0.01380582709097077, //FRONT LEFT
-        0.6964272777000811, //FRONT RIGHT
+        0.010737865515199488, //FRONT LEFT
+        0.6856894121848816, //FRONT RIGHT
         0.1303883669702795, //BACK LEFT
         -1.1366797638232602  //BACK RIGHT
       });
