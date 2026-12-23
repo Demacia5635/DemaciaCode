@@ -16,6 +16,7 @@ import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.demacia.RobotPose.RobotPose;
 import frc.demacia.kinematics.DemaciaKinematics;
+import frc.demacia.utils.RobotCommon;
 import frc.demacia.utils.log.Log;
 import frc.demacia.utils.sensors.Cancoder;
 import frc.demacia.utils.sensors.Pigeon;
@@ -35,6 +36,7 @@ public class Chassis extends SubsystemBase {
 
     private final ChassisConfig chassisConfig;
 
+    public Translation2d[] modulePositions;
     public SwerveModule[] modules;
     public Pigeon gyro;
     
@@ -53,7 +55,8 @@ public class Chassis extends SubsystemBase {
 
         this.chassisConfig = chassisConfig;
         modules = new SwerveModule[4];
-        Translation2d[] modulePositions = new Translation2d[4];
+        modulePositions = new Translation2d[4];
+
         for (int i = 0; i < 4; i++) {
             modules[i] = new SwerveModule(chassisConfig.swerveModuleConfig[i]);
             modulePositions[i] = chassisConfig.swerveModuleConfig[i].position;
@@ -167,19 +170,23 @@ public class Chassis extends SubsystemBase {
         }
     }
 
+    public void setSpeedsFieldRel(ChassisSpeeds fieldRelSpeeds){
+        setSpeedsRobotRel(ChassisSpeeds.fromFieldRelativeSpeeds(fieldRelSpeeds, Chassis.getInstance().getGyroAngle()));
+    }
+    
     public void setSpeedsRobotRel(ChassisSpeeds robotRelSpeeds) {
         boolean isStopped = Math.abs(robotRelSpeeds.vxMetersPerSecond) < 0.01 &&
             Math.abs(robotRelSpeeds.vyMetersPerSecond) < 0.01 &&
-            Math.abs(robotRelSpeeds.omegaRadiansPerSecond) < 0.01;
+            Math.abs(robotRelSpeeds.omegaRadiansPerSecond) < 0.01; //TODO: change this to an omega and for the hypot of it
 
-        SwerveModuleState[] states = new SwerveModuleState[4];
+        SwerveModuleState[] states = new SwerveModuleState[4]; //TODO: take the 4 modules from another place
+        states = demaciaKinematics.toSwerveModuleStates(robotRelSpeeds);
+            
         if (isStopped) {
             for (int i = 0; i < states.length; i++) {
                 states[i] = new SwerveModuleState(0, lastAngles[i]);
             }
-        } else {
-            states = demaciaKinematics.toSwerveModuleStates(robotRelSpeeds);
-
+        }else {
             for (int i = 0; i < lastAngles.length; i++) {
                 lastAngles[i] = states[i].angle;
             }
@@ -187,12 +194,8 @@ public class Chassis extends SubsystemBase {
         setModuleStates(states);
 
         if (RobotBase.isSimulation()) {
-            gyro.getSimState().addYaw(Math.toDegrees(robotRelSpeeds.omegaRadiansPerSecond * 0.02));
+            gyro.getSimState().addYaw(Math.toDegrees(robotRelSpeeds.omegaRadiansPerSecond * RobotCommon.CYCLE_DT));
         }
-    }
-
-    public void setSpeedsFieldRel(ChassisSpeeds fieldRelSpeeds) {
-        setSpeedsRobotRel(ChassisSpeeds.fromFieldRelativeSpeeds(fieldRelSpeeds, getGyroAngle()));
     }
 
     public void setSteerPositions(double[] positions) {
