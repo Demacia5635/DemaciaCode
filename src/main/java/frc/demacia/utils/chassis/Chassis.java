@@ -15,7 +15,7 @@ import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.demacia.RobotPose.RobotPose;
-import frc.demacia.kinematics.DemaciaKinematics;
+import edu.wpi.first.math.kinematics.SwerveDriveKinematics;
 import frc.demacia.utils.log.Log;
 import frc.demacia.utils.sensors.Cancoder;
 import frc.demacia.utils.sensors.Pigeon;
@@ -38,7 +38,7 @@ public class Chassis extends SubsystemBase {
     public SwerveModule[] modules;
     public Pigeon gyro;
     
-    private DemaciaKinematics demaciaKinematics;
+    private SwerveDriveKinematics kinematics;
 
     private ChassisSpeeds lastSpeedsFieldRel = new ChassisSpeeds();
     private double lastAccelTime = Timer.getFPGATimestamp();
@@ -71,7 +71,7 @@ public class Chassis extends SubsystemBase {
         }
         gyro = new Pigeon(chassisConfig.pigeonConfig);
 
-        demaciaKinematics = new DemaciaKinematics(modulePositions);
+        kinematics = new SwerveDriveKinematics(modulePositions);
 
         addLog();
     }
@@ -178,7 +178,7 @@ public class Chassis extends SubsystemBase {
                 states[i] = new SwerveModuleState(0, lastAngles[i]);
             }
         } else {
-            states = demaciaKinematics.toSwerveModuleStates(robotRelSpeeds);
+            states = kinematics.toSwerveModuleStates(robotRelSpeeds);
 
             for (int i = 0; i < lastAngles.length; i++) {
                 lastAngles[i] = states[i].angle;
@@ -187,7 +187,7 @@ public class Chassis extends SubsystemBase {
         setModuleStates(states);
 
         if (RobotBase.isSimulation()) {
-            gyro.getSimState().addYaw(Math.toDegrees(robotRelSpeeds.omegaRadiansPerSecond * 0.02));
+            gyro.getSimState().addYaw(Math.toDegrees(getChassisSpeedsRobotRel().omegaRadiansPerSecond * 0.02));
         }
     }
 
@@ -262,14 +262,12 @@ public class Chassis extends SubsystemBase {
     }
 
     public ChassisSpeeds getChassisSpeedsRobotRel() {
-        return demaciaKinematics.toChassisSpeeds(
-                getModuleStates(),
-                getGyroAngularVelocity());
+        return kinematics.toChassisSpeeds(getModuleStates());
     }
 
     public ChassisSpeeds getChassisSpeedsFieldRel() {
         return ChassisSpeeds.fromRobotRelativeSpeeds(
-                demaciaKinematics.toChassisSpeeds(getModuleStates(), getGyroAngularVelocity()),
+                getChassisSpeedsRobotRel(),
                 getGyroAngle());
     }
 
