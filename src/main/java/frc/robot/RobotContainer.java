@@ -1,5 +1,12 @@
 package frc.robot;
 
+import java.util.List;
+
+import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
+import frc.demacia.path.DemaciaTrajectory;
+import frc.demacia.path.commands.FollowTrajectoryCommand;
 import edu.wpi.first.util.sendable.Sendable;
 import edu.wpi.first.util.sendable.SendableBuilder;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
@@ -29,6 +36,14 @@ public class RobotContainer implements Sendable {
   /**
    * The container for the robot. Contains subsystems, OI devices, and commands.
    */
+  private final SendableChooser<Command> autonomous = new SendableChooser<>();
+  public static final List<Pose2d> SAMPLE_PATH = List.of(
+      Pose2d.kZero,
+      new Pose2d(2, -2, Rotation2d.fromDegrees(90)),
+      new Pose2d(2, 0, Rotation2d.fromDegrees(180)),
+      new Pose2d(1.5, -1, Rotation2d.fromDegrees(270)),
+      Pose2d.kZero);
+
   public RobotContainer() {
     SmartDashboard.putData("RC", this);
     Chassis.initialize(RobotCChassisConstants.CHASSIS_CONFIG);
@@ -38,6 +53,11 @@ public class RobotContainer implements Sendable {
       RobotCChassisConstants.STATE_STD, 
       RobotCChassisConstants.VisionConstants.visionConfig);
 
+    Chassis chassis = Chassis.getInstance();
+    autonomous.setDefaultOption("Do nothing", chassis.run(chassis::stop));
+    autonomous.addOption("Straight 1 m", followPath(List.of(Pose2d.kZero, new Pose2d(1, 0, Rotation2d.kZero))));
+    autonomous.addOption("Sample loop", followPath(SAMPLE_PATH));
+    SmartDashboard.putData("Autonomous", autonomous);
     configureBindings();
     setDefaultCommands();
     setController();
@@ -66,6 +86,12 @@ public class RobotContainer implements Sendable {
    * @return the command to run in autonomous
    */
   public Command getAutonomousCommand() {
-    return null;
+    return autonomous.getSelected();
+  }
+
+  private Command followPath(List<Pose2d> points) {
+    Chassis chassis = Chassis.getInstance();
+    return new FollowTrajectoryCommand(new DemaciaTrajectory(points))
+        .andThen(chassis.run(chassis::stop));
   }
 }
