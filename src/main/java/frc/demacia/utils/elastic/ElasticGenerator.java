@@ -10,6 +10,8 @@ import java.util.List;
 import edu.wpi.first.math.Pair;
 import edu.wpi.first.net.WebServer;
 import edu.wpi.first.networktables.NetworkTableInstance;
+import edu.wpi.first.util.sendable.Sendable;
+import edu.wpi.first.util.sendable.SendableBuilder;
 import edu.wpi.first.wpilibj.Filesystem;
 import edu.wpi.first.wpilibj.RobotBase;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
@@ -26,7 +28,7 @@ import frc.demacia.utils.motors.MotorInterface;
 import frc.demacia.utils.sensors.SensorInterface;
 import frc.demacia.utils.sensors.Cancoder;
 
-public class ElasticGenerator {
+public class ElasticGenerator implements Sendable{
     private static ElasticGenerator instance;
 
     private static final String pathOnRobot = "/home/lvuser/elastic_layouts";
@@ -43,7 +45,15 @@ public class ElasticGenerator {
 
     private Cancoder[] chassisCancoders = new Cancoder[4];
 
+    private boolean generateTunerTabs = true;
+    private boolean generateChassisTab = true;
+    private boolean generateVisionTab = true;
+    private boolean generateSysidTabs = false;
+    private boolean generateMechanismTabs = true;
+    private boolean generateRobotTab = true;
+
     private ElasticGenerator() {
+        SmartDashboard.putData("elastic", this);
         SmartDashboard.putData("elastic/Generate Layout", new InstantCommand(this::generateAndPublishLayout).ignoringDisable(true));
         
         File dir;
@@ -105,16 +115,24 @@ public class ElasticGenerator {
         json.append("  \"version\": 1.0,\n");
         json.append("  \"grid_size\": 128,\n");
         json.append("  \"tabs\": [\n");
-
-        json.append(buildTunerTabs());
-        if (Chassis.getInstance() != null) {
+        if (generateTunerTabs) {
+            json.append(buildTunerTabs());
+        }
+        if (generateChassisTab && Chassis.getInstance() != null) {
             json.append(buildChassisTab());
         }
-        json.append(buildVisionTab());
-        json.append(buildSysidTabs());
-        json.append(buildMechanismTabs());
-        json.append(buildRobotTab());
-
+        if (generateVisionTab) {
+            json.append(buildVisionTab()); 
+        }
+        if (generateSysidTabs) {
+            json.append(buildSysidTabs()); 
+        }
+        if (generateMechanismTabs && !mechanisms.isEmpty()) {
+            json.append(buildMechanismTabs()); 
+        }
+        if (generateRobotTab && !mechanisms.isEmpty()) {
+            json.append(buildRobotTab()); 
+        }
         json.append("\n  ]\n");
         json.append("}\n");
 
@@ -233,7 +251,9 @@ public class ElasticGenerator {
 
     private String buildChassisTab() {
         StringBuilder sb = new StringBuilder();
-        sb.append(",\n");
+        if (generateTunerTabs) {
+            sb.append(",\n");
+        }
         sb.append("    {\n");
         sb.append("      \"name\": \"Chassis\",\n");
         sb.append("      \"grid_layout\": {\n        \"layouts\": [],\n        \"containers\": [\n");
@@ -287,8 +307,10 @@ public class ElasticGenerator {
 
     private String buildVisionTab() {
         StringBuilder sb = new StringBuilder();
-    
-        sb.append(",\n");
+        
+        if (generateTunerTabs || (generateChassisTab && Chassis.getInstance() != null)) {
+            sb.append(",\n");
+        }
         sb.append("    {\n");
         sb.append("      \"name\": \"Vision\",\n");
         sb.append("      \"grid_layout\": {\n");
@@ -384,7 +406,9 @@ public class ElasticGenerator {
 
         int motorIndex = 0;
 
-        sb.append(",\n");
+        if (generateTunerTabs || (generateChassisTab && Chassis.getInstance() != null) || generateVisionTab) {
+            sb.append(",\n");
+        }
 
         while (motorIndex < motors.size() || firstTab) {
             if (!firstTab) sb.append(",\n");
@@ -537,7 +561,9 @@ public class ElasticGenerator {
         final int WIDGET_WIDTH = 2;
 
         for (int i = 0; i < mechanisms.size(); i++) {
-            sb.append(",\n");
+            if (i !=0 || generateTunerTabs || (generateChassisTab && Chassis.getInstance() != null) || generateVisionTab || generateSysidTabs) {
+                sb.append(",\n");
+            }
             BaseMechanism mech = mechanisms.get(i);
             
             int tabIndex = 1;
@@ -679,7 +705,9 @@ public class ElasticGenerator {
         final int WIDGET_WIDTH = 2;
         int col = 0;
 
-        sb.append(",\n");
+        if (generateTunerTabs || (generateChassisTab && Chassis.getInstance() != null) || generateSysidTabs || (generateMechanismTabs && !mechanisms.isEmpty())) {
+            sb.append(",\n");
+        }
         sb.append("    {\n");
         sb.append("      \"name\": \"Robot\",\n");
         sb.append("      \"grid_layout\": {\n        \"layouts\": [],\n        \"containers\": [\n");
@@ -730,5 +758,15 @@ public class ElasticGenerator {
         w.append("\n            }\n");
         w.append("          }");
         return w.toString();
+    }
+
+    @Override
+    public void initSendable(SendableBuilder builder) {
+       builder.addBooleanProperty("generate bools/generate Tuner Tabs", () -> generateTunerTabs, (bool) -> generateTunerTabs = bool);
+       builder.addBooleanProperty("generate bools/generate Chassis Tabs", () -> generateChassisTab, (bool) -> generateChassisTab = bool);
+       builder.addBooleanProperty("generate bools/generate Vision Tabs", () -> generateVisionTab, (bool) -> generateVisionTab = bool);
+       builder.addBooleanProperty("generate bools/generate Sysid Tabs", () -> generateSysidTabs, (bool) -> generateSysidTabs = bool);
+       builder.addBooleanProperty("generate bools/generate Mechanism Tabs", () -> generateMechanismTabs, (bool) -> generateMechanismTabs = bool);
+       builder.addBooleanProperty("generate bools/generate Robot Tabs", () -> generateRobotTab, (bool) -> generateRobotTab = bool);
     }
 }
