@@ -154,7 +154,7 @@ public class DemaciaKinematics {
      */
     public SwerveModuleState[] toSwerveModuleStates(ChassisSpeeds wantedSpeeds) {
 
-        accelerationLimit(wantedSpeeds);
+        // accelerationLimit(wantedSpeeds);
 
         double omega = wantedSpeeds.omegaRadiansPerSecond;
 
