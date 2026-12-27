@@ -7,6 +7,7 @@ import frc.demacia.utils.controller.CommandController;
 import frc.demacia.utils.controller.CommandController.ControllerType;
 import edu.wpi.first.wpilibj2.command.Command;
 import frc.demacia.RobotPose.RobotPose;
+import frc.demacia.vision.ObjectDetection;
 import frc.demacia.utils.chassis.Chassis;
 import frc.demacia.utils.chassis.DriveCommand;
 import frc.robot.chassis.RobotCChassisConstants;
@@ -25,6 +26,7 @@ public class RobotContainer implements Sendable {
   public static CommandController controller = new CommandController(0, ControllerType.kPS5);
 
   public static DriveCommand driveCommand;
+  public final ObjectDetection objectDetection;
 
   /**
    * The container for the robot. Contains subsystems, OI devices, and commands.
@@ -38,6 +40,7 @@ public class RobotContainer implements Sendable {
       RobotCChassisConstants.STATE_STD, 
       RobotCChassisConstants.VisionConstants.visionConfig);
 
+    objectDetection = new ObjectDetection();
     configureBindings();
     setDefaultCommands();
     setController();
