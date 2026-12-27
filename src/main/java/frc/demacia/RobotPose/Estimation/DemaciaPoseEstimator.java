@@ -20,6 +20,7 @@ import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.wpilibj.Timer;
 import frc.demacia.utils.Data;
 import frc.demacia.utils.chassis.Chassis;
+import frc.demacia.utils.log.Log;
 
 /**
  * Fuses odometry and vision into one field pose. Uses the same approach as 6328 Mechanical
@@ -64,7 +65,6 @@ public class DemaciaPoseEstimator {
     private Pose2d latestPose = new Pose2d();
     /** FPGA timestamp to odometry twist and vision measurements at that time, sorted by time. */
     private final NavigableMap<Double, PoseUpdate> updates = new TreeMap<>();
-    private final NavigableMap<Double, List<VisionUpdate>> pendingVision = new TreeMap<>();
 
     // Match both signals in Phoenix time before converting the result to FPGA time.
     private final TimeInterpolatableBuffer<Rotation2d> gyroHistory =
@@ -114,7 +114,6 @@ public class DemaciaPoseEstimator {
         }
 
         pendingModules.headMap(Utils.getCurrentTimeSeconds() - HISTORY_LENGTH_SECONDS).clear();
-        pendingVision.headMap(Timer.getFPGATimestamp() - HISTORY_LENGTH_SECONDS).clear();
         var gyroSamples = gyroHistory.getInternalBuffer();
         if (gyroSamples.isEmpty()) {
             return;
@@ -124,17 +123,17 @@ public class DemaciaPoseEstimator {
         pendingModules.headMap(gyroSamples.firstKey()).clear();
         while (!pendingModules.isEmpty() && pendingModules.firstKey() <= gyroSamples.lastKey()) {
             var sample = pendingModules.pollFirstEntry();
+            Log.log(sample.getKey() + " sample.getKey()");
+            Log.log("gyro interpolation: lower=" + gyroSamples.floorKey(sample.getKey())
+                + ", upper=" + gyroSamples.ceilingKey(sample.getKey()));
+            Log.log("gyro " + Chassis.getInstance().getGyroAngle());
+            Log.log("gyro time " + Chassis.getInstance().getGyroDegreeData().getTimestampSeconds());
+            Log.log(gyroHistory.getSample(sample.getKey()).orElseThrow() + "gyroHistory");
             Rotation2d gyroAngle = gyroHistory.getSample(sample.getKey()).orElseThrow();
             Twist2d twist = odometry.updateOdometry(gyroAngle, sample.getValue());
             updates.put(Utils.currentTimeToFPGATime(sample.getKey()), new PoseUpdate(twist, new ArrayList<>()));
         }
 
-        while (!pendingVision.isEmpty() && !updates.isEmpty() && pendingVision.firstKey() <= updates.lastKey()) {
-            var measurement = pendingVision.pollFirstEntry();
-            for (VisionUpdate visionUpdate : measurement.getValue()) {
-                insertVisionMeasurement(measurement.getKey(), visionUpdate);
-            }
-        }
         update();
     }
 
@@ -159,24 +158,15 @@ public class DemaciaPoseEstimator {
      */
     public void addVisionMeasurement(Pose2d visionRobotPose, double timestampSeconds, Matrix<N3, N1> stdDevs) {
         // A NaN once fused is replayed every loop and then folded into the base pose, so it would never go away.
-        if (!Double.isFinite(timestampSeconds) || !isValidMeasurement(visionRobotPose, stdDevs)) {
+        if (!isValidMeasurement(visionRobotPose, stdDevs)) {
             return;
         }
 
         VisionUpdate visionUpdate = new VisionUpdate(visionRobotPose, stdDevs);
-        if (updates.isEmpty() || timestampSeconds > updates.lastKey()) {
-            if (timestampSeconds <= Timer.getFPGATimestamp() + HISTORY_LENGTH_SECONDS) {
-                pendingVision.computeIfAbsent(timestampSeconds, key -> new ArrayList<>()).add(visionUpdate);
-            }
-            return;
-        }
-        insertVisionMeasurement(timestampSeconds, visionUpdate);
-        update();
-    }
 
-    private void insertVisionMeasurement(double timestampSeconds, VisionUpdate visionUpdate) {
         if (updates.containsKey(timestampSeconds)) {
             updates.get(timestampSeconds).visionUpdates.add(visionUpdate);
+            update();
             return;
         }
 
@@ -184,6 +174,8 @@ public class DemaciaPoseEstimator {
         var nextEntry = updates.ceilingEntry(timestampSeconds);
 
         if (prevEntry == null || nextEntry == null) {
+            // No bracketing "next" entry (or no "prev" entry, e.g. timestamp predates
+            // everything currently tracked) - silently drop, per explicit decision.
             return;
         }
 
@@ -204,6 +196,8 @@ public class DemaciaPoseEstimator {
 
         updates.put(timestampSeconds, new PoseUpdate(twist0, newEntryVisionUpdates));
         updates.put(nextKey, new PoseUpdate(twist1, nextUpdate.visionUpdates));
+
+        update();
     }
 
     /** Pose must be finite; std devs must be non-negative and not NaN (infinite means "not measured"). */
@@ -286,7 +280,6 @@ public class DemaciaPoseEstimator {
         }
         odometry.resetPose(pose, angle);
         updates.clear();
-        pendingVision.clear();
         pendingModules.clear();
         gyroHistory.clear();
         lastModuleTimeStamp = Double.NEGATIVE_INFINITY;
@@ -303,11 +296,7 @@ public class DemaciaPoseEstimator {
      *                      as the module locations.
      * @param moduleTimeStamp Mean drive encoder measurement time in Phoenix seconds.
      */
-    public record OdometryData(Data<Angle> gyroAngle, SwerveModulePosition[] swerveModules, double moduleTimeStamp) {
-        public OdometryData(Data<Angle> gyroAngle, SwerveModulePosition[] swerveModules) {
-            this(gyroAngle, swerveModules, Chassis.getInstance().getModuleTimeStamp());
-        }
-    }
+    public record OdometryData(Data<Angle> gyroAngle, SwerveModulePosition[] swerveModules, double moduleTimeStamp) {}
 
     /** One vision measurement waiting in the history. */
     private static final class VisionUpdate {

@@ -212,7 +212,7 @@ public final class RobotPose {
     public static synchronized void initialize(Matrix<N3, N1> stateStd, VisionConfig visionConfig) {
         Chassis chassis = Chassis.getInstance();
         instance = new RobotPose(
-            () -> new OdometryData(chassis.getGyroDegreeData(), chassis.getModulePositions()),
+            () -> new OdometryData(chassis.getGyroDegreeData(), chassis.getModulePositions(), chassis.getModuleTimeStamp()),
             chassis.getModuleLocations(),
             stateStd, 
             visionConfig.getSources());
