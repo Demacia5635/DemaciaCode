@@ -72,6 +72,7 @@ public class Chassis extends SubsystemBase {
                 Log.log(getName() + " steer offset is 0");
             }
         }
+        lastAngles = new Rotation2d[] {Rotation2d.kZero, Rotation2d.kZero, Rotation2d.kZero, Rotation2d.kZero};
         
         gyro = new Pigeon(chassisConfig.pigeonConfig);
         

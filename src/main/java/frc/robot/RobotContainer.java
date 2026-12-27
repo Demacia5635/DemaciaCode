@@ -51,7 +51,7 @@ public class RobotContainer implements Sendable {
   public RobotContainer() {
     SmartDashboard.putData("RC", this);
     Chassis.initialize(RobotCChassisConstants.CHASSIS_CONFIG);
-    // driveCommand = new DriveCommand(Chassis.getInstance(), controller);
+    driveCommand = new DriveCommand(Chassis.getInstance(), controller);
     // intake = Intake.getInstance();
     // shinua = Shinua.getInstance();
     // turret = Turret.getInstance();
@@ -71,6 +71,7 @@ public class RobotContainer implements Sendable {
   }
 
   private void setDefaultCommands() {
+    Chassis.getInstance().setDefaultCommand(driveCommand);
     // intake.setDefaultCommand(new IntakeCommand());
     // shinua.setDefaultCommand(new ShinuaCommand());
     // turret.setDefaultCommand(new TurretCommand());
