@@ -79,8 +79,8 @@ public class DemaciaKinematics {
     }
 
     public SwerveModuleState[] toSwerveModuleStates(ChassisSpeeds wantedSpeeds) {
-        accelerationLimit(ChassisSpeeds.fromFieldRelativeSpeeds(wantedSpeeds, Chassis.getInstance().getGyroAngle()));
-        
+        accelerationLimit(wantedSpeeds);
+
         ChassisSpeeds step = ChassisSpeeds.discretize(wantedSpeeds, RobotCommon.CYCLE_DT);
         
         double omega = step.omegaRadiansPerSecond;
