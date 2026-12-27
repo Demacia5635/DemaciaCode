@@ -705,6 +705,11 @@ public abstract class BaseMotor implements MotorInterface {
     return closedLoopSPSignal;
   }
 
+  @Override
+  public double getPositionTimestampSeconds() {
+    return positionSignal.getTimestampSeconds();
+  }
+
   public Data<?> getPositionSignal() {
     return positionSignal;
   }

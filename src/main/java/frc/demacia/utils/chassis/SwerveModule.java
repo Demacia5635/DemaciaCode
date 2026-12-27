@@ -6,6 +6,7 @@ import edu.wpi.first.math.kinematics.SwerveModulePosition;
 import edu.wpi.first.math.kinematics.SwerveModuleState;
 import edu.wpi.first.wpilibj.Timer;
 import frc.demacia.utils.log.Log;
+import frc.demacia.utils.motors.CloseLoopParam;
 import frc.demacia.utils.motors.MotorInterface;
 import frc.demacia.utils.sensors.Cancoder;
 
@@ -196,6 +197,10 @@ public class SwerveModule {
         return driveMotor.getCurrentVelocity() + config.steerVelToDriveVel * steerMotor.getCurrentVelocity();
     }
 
+    double getDriveTimestampSeconds() {
+        return driveMotor.getPositionTimestampSeconds();
+    }
+
     public double getDrivePosition() {
         if (config.driveConfig.id == 1) {
             // Log.log(driveMotor.getCurrentPosition());
@@ -221,6 +226,10 @@ public class SwerveModule {
     public SwerveModuleState getState() {
         return new SwerveModuleState(getDriveVel(), getSteerRotation());
     }
+
+    public CloseLoopParam getSteerPidFf() {
+    return config.steerConfig.pidFfParams[steerMotor.getSlot()];
+}
 
     public void checkMotorAndCancoderOposite() {
         if (Math.abs(steerMotor.getCurrentVelocity()) > 0.1 &&

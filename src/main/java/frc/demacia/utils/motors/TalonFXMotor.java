@@ -10,6 +10,8 @@ import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.ctre.phoenix6.signals.StaticFeedforwardSignValue;
+
+import edu.wpi.first.hal.HAL;
 import edu.wpi.first.wpilibj.RobotBase;
 import edu.wpi.first.wpilibj.Alert.AlertType;
 import frc.demacia.utils.Data;
@@ -39,7 +41,6 @@ public class TalonFXMotor extends BaseMotor {
    * 
    * @param config The configuration object for this motor
    */
-  @SuppressWarnings({ "rawtypes", "unchecked" })
   public TalonFXMotor(TalonFXConfig config) {
     super(config);
 
@@ -52,13 +53,12 @@ public class TalonFXMotor extends BaseMotor {
     if (RobotBase.isSimulation()) {
       motor.getSimState().setSupplyVoltage(12);
 
-      new Data(() -> {
+      HAL.registerSimPeriodicAfterCallback(() -> {
         double simVoltage = motor.getSimState().getMotorVoltage() * (config.inverted ? -1 : 1);
         double velocity = calculateSimVelocity(simVoltage);
 
         motor.getSimState().setRotorVelocity(toSimValue(velocity));
         motor.getSimState().addRotorPosition(toSimValue(velocity * RobotCommon.CYCLE_DT));
-        return 0;
       });
     }
   }

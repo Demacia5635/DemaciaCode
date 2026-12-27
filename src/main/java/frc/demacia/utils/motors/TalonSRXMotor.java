@@ -7,6 +7,7 @@ import com.ctre.phoenix.motorcontrol.can.TalonSRX;
 import com.ctre.phoenix.unmanaged.Unmanaged;
 
 import edu.wpi.first.wpilibj.Timer;
+import edu.wpi.first.hal.HAL;
 import edu.wpi.first.wpilibj.Alert.AlertType;
 import edu.wpi.first.wpilibj.RobotBase;
 import frc.demacia.utils.Data;
@@ -31,12 +32,11 @@ public class TalonSRXMotor extends BaseMotor {
    * 
    * @param config The configuration object
    */
-  @SuppressWarnings({ "rawtypes", "unchecked" })
   public TalonSRXMotor(TalonSRXConfig config) {
     super(config);
 
     if (RobotBase.isSimulation()) {
-      new Data(() -> {
+      HAL.registerSimPeriodicAfterCallback(() -> {
         Unmanaged.feedEnable(100);
 
         double simVoltage = motor.getSimCollection().getMotorOutputLeadVoltage();
@@ -44,7 +44,6 @@ public class TalonSRXMotor extends BaseMotor {
 
         motor.getSimCollection().setQuadratureVelocity((int) (velocity * getTicksPerUnit() / 10.0));
         motor.getSimCollection().addQuadraturePosition((int) (velocity * getTicksPerUnit() * RobotCommon.CYCLE_DT));
-        return 0;
       });
     }
   }

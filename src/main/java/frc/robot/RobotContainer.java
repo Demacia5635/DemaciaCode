@@ -1,6 +1,7 @@
 package frc.robot;
 
 import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.wpilibj.RobotBase;
 import edu.wpi.first.util.sendable.Sendable;
 import edu.wpi.first.util.sendable.SendableBuilder;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
@@ -50,11 +51,11 @@ public class RobotContainer implements Sendable {
   public RobotContainer() {
     SmartDashboard.putData("RC", this);
     Chassis.initialize(RobotCChassisConstants.CHASSIS_CONFIG);
-    driveCommand = new DriveCommand(Chassis.getInstance(), controller);
-    intake = Intake.getInstance();
-    shinua = Shinua.getInstance();
-    turret = Turret.getInstance();
-    shooter = Shooter.getInstance();
+    // driveCommand = new DriveCommand(Chassis.getInstance(), controller);
+    // intake = Intake.getInstance();
+    // shinua = Shinua.getInstance();
+    // turret = Turret.getInstance();
+    // shooter = Shooter.getInstance();
 
     RobotPose.initialize(
       RobotCChassisConstants.STATE_STD, 
@@ -62,7 +63,7 @@ public class RobotContainer implements Sendable {
 
     configureBindings();
     setDefaultCommands();
-    setController();
+    // setController();
   }
 
   private void configureBindings() {
@@ -70,11 +71,10 @@ public class RobotContainer implements Sendable {
   }
 
   private void setDefaultCommands() {
-    Chassis.getInstance().setDefaultCommand(driveCommand);
-    intake.setDefaultCommand(new IntakeCommand());
-    shinua.setDefaultCommand(new ShinuaCommand());
-    turret.setDefaultCommand(new TurretCommand());
-    shooter.setDefaultCommand(new ShooterCommand());
+    // intake.setDefaultCommand(new IntakeCommand());
+    // shinua.setDefaultCommand(new ShinuaCommand());
+    // turret.setDefaultCommand(new TurretCommand());
+    // shooter.setDefaultCommand(new ShooterCommand());
   }
 
   private void setController() {
@@ -131,6 +131,7 @@ public class RobotContainer implements Sendable {
    * @return the command to run in autonomous
    */
   public Command getAutonomousCommand() {
+    // if (RobotBase.isSimulation()) return new OdometryTest(Chassis.getInstance());
     // return (new RunCommand(() -> Chassis.getInstance().setSpeedsFieldRel(
     //   new ChassisSpeeds(1, 0, 0.1)), 
     //   Chassis.getInstance()).withTimeout(2))

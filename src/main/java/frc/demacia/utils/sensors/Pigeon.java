@@ -193,6 +193,10 @@ public class Pigeon extends Pigeon2 implements SensorInterface{
         return yawSignal.getDouble();
     }
 
+    public Data<Angle> getCurrentYawDegreeData() {
+        return yawSignal;
+    }
+
     /**
      * Gets the current pitch angle (forward/back tilt).
      * 

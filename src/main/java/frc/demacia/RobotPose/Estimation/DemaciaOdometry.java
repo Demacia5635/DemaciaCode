@@ -86,7 +86,7 @@ public class DemaciaOdometry {
      * The returned twist is exactly the one applied to {@code pose}, so the pose estimator can
      * replay it with {@code Pose2d.exp()} from any starting pose and get the same motion.
      *
-     * @param gyroAngle       The current raw gyro heading.
+     * @param gyroAngle       The raw gyro heading at the module measurement time.
      * @param modulePositions The current swerve module positions.
      * @return The robot-relative motion of this update (dx, dy in meters, dtheta in radians).
      */
@@ -104,13 +104,15 @@ public class DemaciaOdometry {
                 robotDisplacementRobotRelative.getY(), dtheta);
 
         pose = pose.exp(twist);
+        setLastModulePositions(modulePositions);
+        odometryField.setRobotPose(pose);
+        return twist;
+    }
 
+    void setLastModulePositions(SwerveModulePosition[] modulePositions) {
         for (int i = 0; i < lastModulePositions.length; i++) {
             lastModulePositions[i] = modulePositions[i].copy();
         }
-
-        odometryField.setRobotPose(pose);
-        return twist;
     }
 
     /**

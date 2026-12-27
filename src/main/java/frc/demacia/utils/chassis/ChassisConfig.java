@@ -1,5 +1,6 @@
 package frc.demacia.utils.chassis;
 
+import frc.demacia.utils.RobotCommon;
 import frc.demacia.utils.sensors.PigeonConfig;
 
 /**
@@ -20,13 +21,12 @@ public class ChassisConfig {
 
     public final PigeonConfig pigeonConfig;
 
-    public double cycleDt = 0.02;
     public double maxLinearAccel = 10;
     public double maxOmegaVelocity = Math.toRadians(540);
     public double maxRadialAccel = 6;
     public double maxRadius = 0.4;
     public double minOmegaDiff = Math.toRadians(20);
-    public double maxDeltaVelocity = maxLinearAccel * cycleDt;
+    public double maxDeltaVelocity = maxLinearAccel * RobotCommon.CYCLE_DT;
     public double maxVelocityToIgnoreRadius = maxRadius * maxOmegaVelocity;
     public double minVelocity = 1.5;
     public double maxDriveVelocity = 5;
@@ -36,16 +36,6 @@ public class ChassisConfig {
         this.name = name;
         this.swerveModuleConfig = swerveModuleConfigs;
         this.pigeonConfig = pigeonConfig;
-    }
-
-    /**
-     * Sets the robot control loop period.
-     * * @param cycleDt Period in seconds (typically 0.02 for 50Hz)
-     * @return this config for chaining
-     */
-    public ChassisConfig withCycleDt(double cycleDt){
-        this.cycleDt = cycleDt;
-        return this;
     }
 
     /**

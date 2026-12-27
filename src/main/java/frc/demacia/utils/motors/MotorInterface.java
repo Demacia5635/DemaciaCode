@@ -157,6 +157,9 @@ public interface MotorInterface extends Sendable {
   /** @return The current position (in mechanism units) */
   double getCurrentPosition();
 
+  /** Position sample time in seconds, or NaN for untimestamped encoders. */
+  double getPositionTimestampSeconds();
+
   /** @return The current angle (in mechanism units) */
   double getCurrentAngle();
 

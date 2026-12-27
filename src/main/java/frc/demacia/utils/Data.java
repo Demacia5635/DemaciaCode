@@ -325,6 +325,13 @@ public class Data<T> {
                 : 0;
     }
 
+    /** Phoenix signal time in seconds, or NaN when no valid timestamp is available. */
+    public double getTimestampSeconds() {
+        if (signal == null || !signal.getStatus().isOK()) return Double.NaN;
+        var timestamp = signal.getTimestamp();
+        return timestamp.isValid() ? timestamp.getTime() : Double.NaN;
+    }
+
     public boolean isDouble() {
         return isDouble;
     }

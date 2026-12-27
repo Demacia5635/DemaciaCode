@@ -11,6 +11,7 @@ import com.revrobotics.spark.SparkLowLevel.MotorType;
 import com.revrobotics.spark.SparkMax;
 import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
 import edu.wpi.first.wpilibj.Timer;
+import edu.wpi.first.hal.HAL;
 import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.wpilibj.Alert.AlertType;
 import edu.wpi.first.wpilibj.RobotBase;
@@ -46,7 +47,6 @@ public class SparkMaxMotor extends BaseMotor {
    * 
    * @param config The configuration object for this motor
    */
-  @SuppressWarnings({ "rawtypes", "unchecked" })
   public SparkMaxMotor(SparkMaxConfig config) {
     super(config);
 
@@ -56,7 +56,7 @@ public class SparkMaxMotor extends BaseMotor {
       sparkSim = new SparkMaxSim(motor, DCMotor.getNEO(1));
       encoderSim = new SparkRelativeEncoderSim(motor);
       
-      new Data(() -> {
+      HAL.registerSimPeriodicAfterCallback(() -> {
         double pos = getCurrentPosition();
         sparkSim.iterate(getCurrentVelocity(), 12.0, RobotCommon.CYCLE_DT);
 
@@ -67,8 +67,6 @@ public class SparkMaxMotor extends BaseMotor {
 
         double newPos = pos + velocity * RobotCommon.CYCLE_DT;
         encoderSim.setPosition(newPos);
-        
-        return 0;
       });
     }
   }
