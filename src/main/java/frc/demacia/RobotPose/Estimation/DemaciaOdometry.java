@@ -19,8 +19,8 @@ import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
  *
  * <p>Differences from WPILib's {@code SwerveDriveOdometry}:
  * <ul>
- * <li>Each module's path over one loop is treated as a circular arc (its wheel angle changed
- * during the loop), and the straight-line chord of that arc is used as its displacement.</li>
+ * <li>Each wheel's direction includes steering and chassis rotation. Consecutive
+ * intervals help estimate how its signed travel was distributed over the turn.</li>
  * <li>The robot displacement is a weighted average of the module displacements, and the
  * weights can be changed at runtime with {@link #changeModuleWeight} (e.g. to trust a
  * slipping module less).</li>
@@ -38,8 +38,11 @@ public class DemaciaOdometry {
     private Rotation2d gyroOffset = Rotation2d.kZero;
     /** Module readings from the previous update, to get this loop's change. */
     private SwerveModulePosition[] lastModulePositions;
-    /** Robot-relative chord of each module this loop (meters). Reused every update. */
-    private Translation2d[] moduleDisplacements;
+    private final double[] previousDistance;
+    private final double[] previousSweep;
+    private final double[] olderDistance;
+    private final double[] olderSweep;
+    private int historySize;
     /** Each module's weight in the displacement average; always sums to 1. Starts equal. */
     private double[] modulesWeights;
     /** Module locations relative to the robot centre (meters). */
@@ -57,12 +60,14 @@ public class DemaciaOdometry {
         this.moduleLocations = moduleLocations;
         this.lastModulePositions = new SwerveModulePosition[initialModulePositions.length];
         this.modulesWeights = new double[initialModulePositions.length];
-        this.moduleDisplacements = new Translation2d[initialModulePositions.length];
+        previousDistance = new double[initialModulePositions.length];
+        previousSweep = new double[initialModulePositions.length];
+        olderDistance = new double[initialModulePositions.length];
+        olderSweep = new double[initialModulePositions.length];
 
         for (int i = 0; i < initialModulePositions.length; i++) {
             lastModulePositions[i] = initialModulePositions[i].copy();
             modulesWeights[i] = 1.0 / initialModulePositions.length;
-            moduleDisplacements[i] = Translation2d.kZero;
         }
         this.pose = Pose2d.kZero;
 
@@ -72,87 +77,77 @@ public class DemaciaOdometry {
     }
 
     /**
-     * Updates the odometry with new gyro and module readings.
+     * Integrate each wheel in the robot frame fixed at the start of the sample.
+     * Remove the module's rotation about the center, then convert the resulting
+     * displacement into the body twist used by the estimator for replay.
      *
-     * <ol>
-     * <li>Each module's displacement since the last update (robot-relative chord, see
-     * {@link #calculateModuleDisplacement}).</li>
-     * <li>dtheta from the gyro (with the reset offset), wrapped to [-pi, pi].</li>
-     * <li>The robot-center displacement: weighted average of the modules, with the part
-     * caused by rotation removed (see {@link #calculateRobotDisplacement}).</li>
-     * <li>{@code pose = pose.exp(twist)}.</li>
-     * </ol>
-     *
-     * The returned twist is exactly the one applied to {@code pose}, so the pose estimator can
-     * replay it with {@code Pose2d.exp()} from any starting pose and get the same motion.
-     *
-     * @param gyroAngle       The raw gyro heading at the module measurement time.
-     * @param modulePositions The current swerve module positions.
-     * @return The robot-relative motion of this update (dx, dy in meters, dtheta in radians).
+     * @param gyroAngle raw gyro heading at the module measurement time
+     * @param modulePositions signed cumulative travel and robot-relative steering
+     * @return motion of the robot center, in meters and radians
      */
     public Twist2d updateOdometry(Rotation2d gyroAngle, SwerveModulePosition[] modulePositions) {
+        Rotation2d turn = gyroAngle.plus(gyroOffset).minus(pose.getRotation());
+        double dx = 0;
+        double dy = 0;
         for (int i = 0; i < modulePositions.length; i++) {
-            moduleDisplacements[i] = calculateModuleDisplacement(lastModulePositions[i], modulePositions[i]);
+            SwerveModulePosition start = lastModulePositions[i];
+            SwerveModulePosition end = modulePositions[i];
+            double distance = end.distanceMeters - start.distanceMeters;
+            // Unwrap steering and yaw separately before combining the two rotations.
+            double sweep = end.angle.minus(start.angle).getRadians() + turn.getRadians();
+            double half = 0.5 * sweep;
+            double mid = start.angle.getRadians() + half;
+            double cos = Math.cos(mid);
+            double sin = Math.sin(mid);
+            double along = distance * (half == 0.0 ? 1.0 : Math.sin(half) / half);
+            double across = lateralCorrection(i, distance, sweep);
+
+            Translation2d r = moduleLocations[i];
+            Translation2d spin = r.rotateBy(turn).minus(r);
+            dx += (along * cos - across * sin - spin.getX()) * modulesWeights[i];
+            dy += (along * sin + across * cos - spin.getY()) * modulesWeights[i];
+
+            olderDistance[i] = previousDistance[i];
+            olderSweep[i] = previousSweep[i];
+            previousDistance[i] = distance;
+            previousSweep[i] = sweep;
+            lastModulePositions[i] = end.copy();
         }
+        historySize = Math.min(2, historySize + 1);
 
-        Rotation2d previousRotation = pose.getRotation();
-        double dtheta = MathUtil.angleModulus(gyroAngle.plus(gyroOffset).minus(previousRotation).getRadians());
-
-        Translation2d robotDisplacementRobotRelative = calculateRobotDisplacement(moduleDisplacements, dtheta);
-
-        Twist2d twist = new Twist2d(robotDisplacementRobotRelative.getX(),
-                robotDisplacementRobotRelative.getY(), dtheta);
-
+        Twist2d twist = Pose2d.kZero.log(new Pose2d(dx, dy, turn));
         pose = pose.exp(twist);
-        setLastModulePositions(modulePositions);
         odometryField.setRobotPose(pose);
         return twist;
     }
 
+    /**
+     * Leading transverse term of the integral of wheel direction over signed travel.
+     * For smooth motion and evenly spaced samples the midpoint expansion gives
+     * (s'' * angle' - s' * angle'') / 12, with time measured in sample intervals.
+     * Use first or second order backward differences of the interval increments.
+     * Bound it by the largest lateral projection for a monotone sweep without reversal.
+     */
+    private double lateralCorrection(int i, double distance, double sweep) {
+        if (historySize == 0 || distance == 0 || sweep == 0) {
+            return 0;
+        }
+        double cross = distance * previousSweep[i] - sweep * previousDistance[i];
+        double correction = cross / 12.0;
+        if (historySize == 2) {
+            double olderCross = distance * olderSweep[i] - sweep * olderDistance[i];
+            correction = (4 * cross - olderCross) / 24.0;
+        }
+
+        double limit = Math.abs(distance) * Math.sin(0.5 * Math.min(Math.abs(sweep), Math.PI));
+        return MathUtil.clamp(correction, -limit, limit);
+    }
+
     void setLastModulePositions(SwerveModulePosition[] modulePositions) {
+        historySize = 0;
         for (int i = 0; i < lastModulePositions.length; i++) {
             lastModulePositions[i] = modulePositions[i].copy();
         }
-    }
-
-    /**
-     * One module's straight-line displacement since the last update, robot-relative.
-     *
-     * <p>The wheel drove {@code arcLength} while its angle turned by {@code deltaAngle}, so it
-     * went along an arc of radius {@code arcLength / deltaAngle}. The chord of that arc has
-     * length {@code 2 * r * sin(deltaAngle / 2)} and points halfway between the old and new
-     * wheel angles. When the angle barely changed it's a straight line at the current angle.
-     */
-    private Translation2d calculateModuleDisplacement(SwerveModulePosition lastPosition,
-            SwerveModulePosition currentPosition) {
-        double arcLength = currentPosition.distanceMeters - lastPosition.distanceMeters;
-        double deltaAngle = MathUtil.angleModulus(currentPosition.angle.getRadians() - lastPosition.angle.getRadians());
-
-        if (Math.abs(Math.toDegrees(deltaAngle)) < 1E-6){
-            return new Translation2d(arcLength, currentPosition.angle); // case for almost straight line
-        }
-
-        double centralAngle = deltaAngle;
-        double radius = arcLength / centralAngle;
-        double chordLength = 2 * radius * Math.sin(centralAngle * 0.5);
-        Rotation2d chordAngle = lastPosition.angle.plus(new Rotation2d(centralAngle * 0.5));
-
-        return new Translation2d(chordLength, chordAngle);
-    }
-
-    /**
-     * Module i moves (dx - dtheta * y_i, dy + dtheta * x_i), so the weighted mean is
-     * (dx, dy) + dtheta * (-y_w, x_w) where (x_w, y_w) is the weighted module centroid.
-     * The rotation term is removed so non-uniform weights don't turn rotation into translation.
-     */
-    private Translation2d calculateRobotDisplacement(Translation2d[] moduleDisplacements, double dtheta) {
-        double x = 0;
-        double y = 0;
-        for (int i = 0; i < moduleDisplacements.length; i++) {
-            x += (moduleDisplacements[i].getX() + dtheta * moduleLocations[i].getY()) * modulesWeights[i];
-            y += (moduleDisplacements[i].getY() - dtheta * moduleLocations[i].getX()) * modulesWeights[i];
-        }
-        return new Translation2d(x, y);
     }
 
     /**
@@ -164,6 +159,8 @@ public class DemaciaOdometry {
     public void resetPose(Pose2d newPose, Rotation2d angle) {
         this.pose = newPose;
         this.gyroOffset = newPose.getRotation().minus(angle);
+        historySize = 0;
+        odometryField.setRobotPose(pose);
     }
 
     /** @return The pure-odometry pose (no vision corrections). */

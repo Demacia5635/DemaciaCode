@@ -23,5 +23,5 @@ public class ShootingValuesConstants {
     public static final double PREDICTING_TIME = 0.04;
     public static final double MOTOR_VEL_TO_BALL_VEL = 0.48;
 
-    public static final double SPIN_CORRECTION_GAIN = 0; //0.0001; //TODO
+    public static final double SPIN_CORRECTION_GAIN = 0; //0.0001; 
 }

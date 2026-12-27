@@ -10,15 +10,15 @@ public class ShinuaConstants {
     public static final class ShinuaRollersConstants {
         public static final String SHINUA_ROLLERS_NAME = "shinua rollers";
         public static final int SHINUA_ROLLERS_ID = 40;
-        public static final Canbus SHINUA_ROLLERS_CANBUS = Canbus.Rio; // TODO
+        public static final Canbus SHINUA_ROLLERS_CANBUS = Canbus.Rio;
         public static final boolean SHINUA_ROLLERS_BRAKE = false;
         public static final boolean SHINUA_ROLLERS_INVERT = true;
         public static final double SHINUA_ROLLERS_RAMP_TIME = 0.6;
         public static final double MECANUM_MAX_CURRENT = 30;
-        public static final double SHINUA_ROLLERS_HIGH_CURRENT_THRESHOLD = 30.0; // TODO
-        public static final double SHINUA_ROLLERS_LOW_VELOCITY_THRESHOLD = 5.0; // TODO
-        public static final double SHINUA_ROLLERS_STALL_CONFIRM_SECONDS = 0.2; // TODO
-        public static final double SHINUA_ROLLERS_STUCK_DURATION_SECONDS = 0.2; // TODO
+        public static final double SHINUA_ROLLERS_HIGH_CURRENT_THRESHOLD = 30.0;
+        public static final double SHINUA_ROLLERS_LOW_VELOCITY_THRESHOLD = 5.0;
+        public static final double SHINUA_ROLLERS_STALL_CONFIRM_SECONDS = 0.2;
+        public static final double SHINUA_ROLLERS_STUCK_DURATION_SECONDS = 0.2;
 
         public static final TalonFXConfig SHINUA_ROLLERS_CONFIG = new TalonFXConfig(SHINUA_ROLLERS_NAME, SHINUA_ROLLERS_ID, SHINUA_ROLLERS_CANBUS)
             .withBrake(SHINUA_ROLLERS_BRAKE)
@@ -31,14 +31,14 @@ public class ShinuaConstants {
     public static final class MecanumConstants {
         public static final String MECANUM_NAME = "mecanum";
         public static final int MECANUM_ID = 41;
-        public static final Canbus MECANUM_CANBUS = Canbus.CANIvore; // TODO
+        public static final Canbus MECANUM_CANBUS = Canbus.CANIvore;
         public static final boolean MECANUM_BRAKE = true;
         public static final boolean MECANUM_INVERT = true;
         public static final double MECANUM_MAX_CURRENT = 30;
-        public static final double MECANUM_HIGH_CURRENT_THRESHOLD = 30.0; // TODO
-        public static final double MECANUM_LOW_VELOCITY_THRESHOLD = 5.0; // TODO
-        public static final double MECANUM_STALL_CONFIRM_SECONDS = 0.2; // TODO
-        public static final double MECANUM_STUCK_DURATION_SECONDS = 0.2; // TODO
+        public static final double MECANUM_HIGH_CURRENT_THRESHOLD = 30.0;
+        public static final double MECANUM_LOW_VELOCITY_THRESHOLD = 5.0;
+        public static final double MECANUM_STALL_CONFIRM_SECONDS = 0.2;
+        public static final double MECANUM_STUCK_DURATION_SECONDS = 0.2;
 
         public static final TalonFXConfig MECANUM_CONFIG = new TalonFXConfig(MECANUM_NAME, MECANUM_ID, MECANUM_CANBUS)
             .withBrake(MECANUM_BRAKE)
@@ -49,8 +49,8 @@ public class ShinuaConstants {
     }
 
     public static enum ShinuaStates implements MechanismState {
-        SHOOTING(-0.15, 1), // TODO
-        POOPING(-0.2, 0.3), // TODO
+        SHOOTING(-0.15, 1),
+        POOPING(-0.2, 0.3),
         NOT_SHOOTING(-0.2, 0.3), 
         NO_MECANUM(-0.15, 0),
         ONLY_MECACOM(0, -0.3);

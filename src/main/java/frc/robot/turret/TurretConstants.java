@@ -29,10 +29,10 @@ public class TurretConstants {
         public static final double TURRET_MOTOR_MAX_ACCELERATION = 9;
         public static final double TURRET_MOTOR_MAX_JERK = 0;
         public static final double MECANUM_MAX_CURRENT = 10;
-        public static final double SHINUA_ROLLERS_HIGH_CURRENT_THRESHOLD = 8; // TODO
-        public static final double SHINUA_ROLLERS_LOW_VELOCITY_THRESHOLD = 0.1; // TODO
-        public static final double SHINUA_ROLLERS_STALL_CONFIRM_SECONDS = 0.1; // TODO
-        public static final double SHINUA_ROLLERS_STUCK_DURATION_SECONDS = 0.5; // TODO
+        public static final double SHINUA_ROLLERS_HIGH_CURRENT_THRESHOLD = 8;
+        public static final double SHINUA_ROLLERS_LOW_VELOCITY_THRESHOLD = 0.1;
+        public static final double SHINUA_ROLLERS_STALL_CONFIRM_SECONDS = 0.1;
+        public static final double SHINUA_ROLLERS_STUCK_DURATION_SECONDS = 0.5;
 
         public static final TalonFXConfig TURRET_MOTOR_CONFIG = new TalonFXConfig(TURRET_MOTOR_NAME, TURRET_MOTOR_ID, TURRET_MOTOR_CANBUS)
             .withBrake(TURRET_MOTOR_BRAKE)

@@ -28,9 +28,9 @@ public class ShooterConstants {
         public static final double FLYWHEEL_KV2 = 0.00488;
         public static final double FLYWHEEL_KCOS = 0.0;
         public static final double FLYWHEEL_MAX_CURRENT = 40;
-        public static final double FLYWHEEL_HIGH_CURRENT_THRESHOLD = 35; // TODO
-        public static final double FLYWHEEL_LOW_VELOCITY_THRESHOLD = 0.1; // TODO
-        public static final double FLYWHEEL_STALL_CONFIRM_SECONDS = 0.3; // TODO
+        public static final double FLYWHEEL_HIGH_CURRENT_THRESHOLD = 35;
+        public static final double FLYWHEEL_LOW_VELOCITY_THRESHOLD = 0.1;
+        public static final double FLYWHEEL_STALL_CONFIRM_SECONDS = 0.3;
 
 
         public static final TalonFXConfig FLYWHEEL_CONFIG = new TalonFXConfig(FLYWHEEL_NAME, FLYWHEEL_ID, FLYWHEEL_CANBUS)
@@ -52,22 +52,22 @@ public class ShooterConstants {
         public static final boolean HOOD_BRAKE = true;
         public static final boolean HOOD_INVERT = false;
         public static final double HOOD_GEAR_RATIO = 72;
-        public static final double HOOD_KP = 30; // TODO
-        public static final double HOOD_KI = 0.0; // TODO
-        public static final double HOOD_KD = 0.0; // TODO
-        public static final double HOOD_KS = 0.35; // TODO
-        public static final double HOOD_KV = 0.899; // TODO
-        public static final double HOOD_KA = 0.03754; // TODO
-        public static final double HOOD_KG = 0.0; // TODO
-        public static final double HOOD_KV2 = 0.0; // TODO
-        public static final double HOOD_KCOS = 0.0; // TODO
-        public static final double HOOD_MAX_VELOCITY = 2.5; // TODO
-        public static final double HOOD_MAX_ACCELERATION = 16; // TODO
-        public static final double HOOD_MAX_JERK = 0.0; // TODO
+        public static final double HOOD_KP = 30;
+        public static final double HOOD_KI = 0.0;
+        public static final double HOOD_KD = 0.0;
+        public static final double HOOD_KS = 0.35;
+        public static final double HOOD_KV = 0.899;
+        public static final double HOOD_KA = 0.03754;
+        public static final double HOOD_KG = 0.0;
+        public static final double HOOD_KV2 = 0.0;
+        public static final double HOOD_KCOS = 0.0;
+        public static final double HOOD_MAX_VELOCITY = 2.5;
+        public static final double HOOD_MAX_ACCELERATION = 16;
+        public static final double HOOD_MAX_JERK = 0.0;
         public static final double HOOD_MAX_CURRENT = 12;
-        public static final double HOOD_HIGH_CURRENT_THRESHOLD = 15; // TODO
-        public static final double HOOD_LOW_VELOCITY_THRESHOLD = 0.2; // TODO
-        public static final double HOOD_STALL_CONFIRM_SECONDS = 0.2; // TODO
+        public static final double HOOD_HIGH_CURRENT_THRESHOLD = 15;
+        public static final double HOOD_LOW_VELOCITY_THRESHOLD = 0.2;
+        public static final double HOOD_STALL_CONFIRM_SECONDS = 0.2;
 
         public static final TalonFXConfig HOOD_CONFIG = new TalonFXConfig(HOOD_NAME, HOOD_ID, HOOD_CANBUS)
             .withBrake(HOOD_BRAKE)
@@ -79,7 +79,7 @@ public class ShooterConstants {
             .withDetectStall(HOOD_HIGH_CURRENT_THRESHOLD, HOOD_LOW_VELOCITY_THRESHOLD, HOOD_STALL_CONFIRM_SECONDS);
 
         public static final double HOOD_MIN_LIMIT = Math.toRadians(0);
-        public static final double HOOD_MAX_LIMIT = Math.toRadians(60); // TODO
+        public static final double HOOD_MAX_LIMIT = Math.toRadians(60);
         public static final double HOOD_ALLOWED_ERROR = Math.toRadians(5);
         public static final double HOOD_CALIBRATION_POWER = -0.1;
         public static final double HOOD_CMD_CALIBRATION_RESET_POS = Math.toRadians(0);
@@ -89,14 +89,14 @@ public class ShooterConstants {
     public static final class FeederConstants {
         public static final String FEEDER_NAME = "feeder";
         public static final int FEEDER_ID = 33;
-        public static final Canbus FEEDER_CANBUS = Canbus.Rio; // TODO
+        public static final Canbus FEEDER_CANBUS = Canbus.Rio;
         public static final boolean FEEDER_BRAKE = true;
         public static final boolean FEEDER_INVERT = false;
         public static final double FEEDER_MAX_CURRENT = 25;
-        public static final double FEEDER_HIGH_CURRENT_THRESHOLD = 30.0; // TODO
-        public static final double FEEDER_LOW_VELOCITY_THRESHOLD = 5.0; // TODO
-        public static final double FEEDER_STALL_CONFIRM_SECONDS = 0.2; // TODO
-        public static final double FEEDER_STUCK_DURATION_SECONDS = 0.2; // TODO
+        public static final double FEEDER_HIGH_CURRENT_THRESHOLD = 30.0;
+        public static final double FEEDER_LOW_VELOCITY_THRESHOLD = 5.0;
+        public static final double FEEDER_STALL_CONFIRM_SECONDS = 0.2;
+        public static final double FEEDER_STUCK_DURATION_SECONDS = 0.2;
         public static final double FEEDER_POWER = 1;
         public static final double FEEDER_POOPING_POWER = -1;
 

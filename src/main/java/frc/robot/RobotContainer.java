@@ -63,7 +63,7 @@ public class RobotContainer implements Sendable {
 
     configureBindings();
     setDefaultCommands();
-    // setController();
+    setController();
   }
 
   private void configureBindings() {
@@ -79,39 +79,39 @@ public class RobotContainer implements Sendable {
   }
 
   private void setController() {
-    controller.upButton().onTrue(new InstantCommand(() -> {
-      intake.setState(IntakeConstants.IntakeStates.INTAKING);
-      shinua.setState(ShinuaConstants.ShinuaStates.SHOOTING);
-      turret.setState(TurretConstants.TurretStates.SHOOTING);
-      shooter.setState(ShooterConstants.ShooterStates.SHOOTING);})
-      .ignoringDisable(true));
-    controller.downButton().onTrue(new InstantCommand(() -> {
-      intake.setState(IntakeConstants.IntakeStates.INTAKING);
-      shinua.setState(ShinuaConstants.ShinuaStates.NO_MECANUM);
-      turret.setState(turret.IDLE_STATE);
-      shooter.setState(shooter.IDLE_STATE);})
-      .ignoringDisable(true));
-    controller.rightButton().onTrue(new InstantCommand(() -> {
-      intake.setState(IntakeConstants.IntakeStates.CLOSED);
-      shinua.setState(ShinuaConstants.ShinuaStates.NOT_SHOOTING);
-      turret.setState(TurretConstants.TurretStates.SHOOTING);
-      shooter.setState(ShooterConstants.ShooterStates.TRANCH);})
-      .ignoringDisable(true));
-    controller.leftButton().onTrue(new InstantCommand(() -> {
-      intake.setState(intake.IDLE_STATE);
-      shinua.setState(shinua.IDLE_STATE);
-      turret.setState(turret.IDLE_STATE);
-      shooter.setState(shooter.IDLE_STATE);})
-      .ignoringDisable(true));
-    controller.povDown().onTrue(new InstantCommand(() -> {
-      intake.setState(IntakeConstants.IntakeStates.POOPING);
-      shinua.setState(ShinuaConstants.ShinuaStates.POOPING);
-      turret.setState(turret.IDLE_STATE);
-      shooter.setState(shooter.IDLE_STATE);})
-      .ignoringDisable(true));
-    controller.povLeft().onTrue(new InstantCommand(() -> {
-      shinua.setState(ShinuaConstants.ShinuaStates.ONLY_MECACOM);
-    }).ignoringDisable(true));
+    // controller.upButton().onTrue(new InstantCommand(() -> {
+    //   intake.setState(IntakeConstants.IntakeStates.INTAKING);
+    //   shinua.setState(ShinuaConstants.ShinuaStates.SHOOTING);
+    //   turret.setState(TurretConstants.TurretStates.SHOOTING);
+    //   shooter.setState(ShooterConstants.ShooterStates.SHOOTING);})
+    //   .ignoringDisable(true));
+    // controller.downButton().onTrue(new InstantCommand(() -> {
+    //   intake.setState(IntakeConstants.IntakeStates.INTAKING);
+    //   shinua.setState(ShinuaConstants.ShinuaStates.NO_MECANUM);
+    //   turret.setState(turret.IDLE_STATE);
+    //   shooter.setState(shooter.IDLE_STATE);})
+    //   .ignoringDisable(true));
+    // controller.rightButton().onTrue(new InstantCommand(() -> {
+    //   intake.setState(IntakeConstants.IntakeStates.CLOSED);
+    //   shinua.setState(ShinuaConstants.ShinuaStates.NOT_SHOOTING);
+    //   turret.setState(TurretConstants.TurretStates.SHOOTING);
+    //   shooter.setState(ShooterConstants.ShooterStates.TRANCH);})
+    //   .ignoringDisable(true));
+    // controller.leftButton().onTrue(new InstantCommand(() -> {
+    //   intake.setState(intake.IDLE_STATE);
+    //   shinua.setState(shinua.IDLE_STATE);
+    //   turret.setState(turret.IDLE_STATE);
+    //   shooter.setState(shooter.IDLE_STATE);})
+    //   .ignoringDisable(true));
+    // controller.povDown().onTrue(new InstantCommand(() -> {
+    //   intake.setState(IntakeConstants.IntakeStates.POOPING);
+    //   shinua.setState(ShinuaConstants.ShinuaStates.POOPING);
+    //   turret.setState(turret.IDLE_STATE);
+    //   shooter.setState(shooter.IDLE_STATE);})
+    //   .ignoringDisable(true));
+    // controller.povLeft().onTrue(new InstantCommand(() -> {
+    //   shinua.setState(ShinuaConstants.ShinuaStates.ONLY_MECACOM);
+    // }).ignoringDisable(true));
     controller.getPS().onTrue(new InstantCommand(() -> 
       RobotPose.getInstance().setYaw(Rotation2d.kZero))
       .ignoringDisable(true));
