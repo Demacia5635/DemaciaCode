@@ -1,5 +1,7 @@
 package frc.demacia.vision;
 
+import static frc.demacia.vision.ObjectDetectionConstants.*;
+
 import java.util.Optional;
 
 import edu.wpi.first.math.geometry.Pose2d;
@@ -17,18 +19,6 @@ import frc.demacia.RobotPose.Vision.LimelightHelpers;
 
 public class ObjectDetection extends SubsystemBase {
 
-    private static final String CAMERA_NAME = "limelight";
-
-    // Robot coordinates in meters: forward and left are positive.
-    private static final Translation2d CAMERA_OFFSET = new Translation2d(-0.36, -0.23);
-    private static final Rotation2d CAMERA_YAW = Rotation2d.fromDegrees(0);
-    private static final double PITCH = Math.toRadians(20);
-
-    private static final double FX = 320 / Math.tan(Math.toRadians(62.5 / 2));
-    private static final double FY = 240 / Math.tan(Math.toRadians(48.9 / 2));
-
-    private static final double MAX_AGE_SECONDS = 0.25;
-
     private final DoubleArraySubscriber frames = NetworkTableInstance.getDefault()
         .getTable(CAMERA_NAME)
         .getDoubleArrayTopic("llpython")
@@ -36,11 +26,12 @@ public class ObjectDetection extends SubsystemBase {
 
     private final Field2d field = new Field2d();
 
-    private Optional<Translation2d> cameraBall = Optional.empty();
-    private Optional<Translation2d> robotBall = Optional.empty();
-    private Optional<Translation2d> fieldBall = Optional.empty();
+    private Optional<Translation2d> cameraTarget = Optional.empty();
+    private Optional<Translation2d> robotTarget = Optional.empty();
+    private Optional<Translation2d> fieldTarget = Optional.empty();
 
     public ObjectDetection() {
+        SmartDashboard.putString("ObjectDetection/GamePiece", GAME_PIECE_NAME);
         SmartDashboard.putData("ObjectDetection/Field", field);
     }
 
@@ -49,19 +40,19 @@ public class ObjectDetection extends SubsystemBase {
     }
 
     public boolean hasTarget() {
-        return fieldBall.isPresent();
+        return fieldTarget.isPresent();
     }
 
-    public Optional<Translation2d> getBallRelativeToCamera() {
-        return cameraBall;
+    public Optional<Translation2d> getTargetRelativeToCamera() {
+        return cameraTarget;
     }
 
-    public Optional<Translation2d> getBallRelativeToRobot() {
-        return robotBall;
+    public Optional<Translation2d> getTargetRelativeToRobot() {
+        return robotTarget;
     }
 
-    public Optional<Translation2d> getBallFieldPosition() {
-        return fieldBall;
+    public Optional<Translation2d> getTargetFieldPosition() {
+        return fieldTarget;
     }
 
     static Optional<Translation2d> decode(double[] data) {
@@ -70,12 +61,12 @@ public class ObjectDetection extends SubsystemBase {
                 || data[0] != 1
                 || !Double.isFinite(data[1])
                 || data[1] <= 0
-                || !(data[2] >= 0 && data[2] < 640 && data[3] >= 0 && data[3] < 480)) {
+                || !(data[2] >= 0 && data[2] < IMAGE_WIDTH && data[3] >= 0 && data[3] < IMAGE_HEIGHT)) {
             return Optional.empty();
         }
 
-        double left = (320 - data[2]) / FX;
-        double down = (data[3] - 240) / FY;
+        double left = (CENTER_X - data[2]) / FX;
+        double down = (data[3] - CENTER_Y) / FY;
         double forward = Math.cos(PITCH) - down * Math.sin(PITCH);
 
         return Optional.of(new Translation2d(
@@ -84,12 +75,12 @@ public class ObjectDetection extends SubsystemBase {
         ));
     }
 
-    static Translation2d toRobot(Translation2d ball) {
-        return CAMERA_OFFSET.plus(ball.rotateBy(CAMERA_YAW));
+    static Translation2d toRobot(Translation2d target) {
+        return CAMERA_OFFSET.plus(target.rotateBy(CAMERA_YAW));
     }
 
-    static Translation2d toField(Translation2d ball, Pose2d pose) {
-        return pose.getTranslation().plus(ball.rotateBy(pose.getRotation()));
+    static Translation2d toField(Translation2d target, Pose2d pose) {
+        return pose.getTranslation().plus(target.rotateBy(pose.getRotation()));
     }
 
     @Override
@@ -101,21 +92,21 @@ public class ObjectDetection extends SubsystemBase {
         double captureTime = frame.timestamp * 1e-6 - latencyMs * 1e-3;
         double age = Timer.getFPGATimestamp() - captureTime;
 
-        cameraBall = frame.timestamp > 0 && age >= 0 && age <= MAX_AGE_SECONDS
+        cameraTarget = frame.timestamp > 0 && age >= 0 && age <= MAX_AGE_SECONDS
             ? decode(frame.value)
             : Optional.empty();
 
-        robotBall = cameraBall.map(ObjectDetection::toRobot);
-        fieldBall = robotBall.map(ball -> toField(
-            ball,
+        robotTarget = cameraTarget.map(ObjectDetection::toRobot);
+        fieldTarget = robotTarget.map(target -> toField(
+            target,
             RobotPose.getInstance().getEstimatedPoseAt(captureTime)
         ));
 
         field.setRobotPose(getRobotPose());
-        var marker = field.getObject("Ball");
+        var marker = field.getObject(GAME_PIECE_NAME);
 
-        if (fieldBall.isPresent()) {
-            marker.setPose(new Pose2d(fieldBall.get(), new Rotation2d()));
+        if (fieldTarget.isPresent()) {
+            marker.setPose(new Pose2d(fieldTarget.get(), new Rotation2d()));
         } else {
             marker.setPoses();
         }
