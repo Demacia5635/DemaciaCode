@@ -1,6 +1,6 @@
-package frc.demacia.vision;
+package frc.demacia.vision.subsystems;
 
-import static frc.demacia.vision.ObjectDetectionConstants.*;
+import static frc.demacia.vision.constants.ObjectDetectionConstants.*;
 
 import java.util.Optional;
 
@@ -56,23 +56,19 @@ public class ObjectDetection extends SubsystemBase {
     }
 
     static Optional<Translation2d> decode(double[] data) {
-        // llpython sends detection, horizontal distance in cm, cx, cy, width, height, area, spare.
-        if (data.length < 4
-                || data[0] != 1
-                || !Double.isFinite(data[1])
-                || data[1] <= 0
-                || !(data[2] >= 0 && data[2] < IMAGE_WIDTH && data[3] >= 0 && data[3] < IMAGE_HEIGHT)) {
+        // llpython v2: valid, cm, cx, cy, diameterPx, forwardMeters, leftMeters, version.
+        if (data.length != 8 || data[0] != 1 || data[7] != 2) {
             return Optional.empty();
         }
 
-        double left = (CENTER_X - data[2]) / FX;
-        double down = (data[3] - CENTER_Y) / FY;
-        double forward = Math.cos(PITCH) - down * Math.sin(PITCH);
+        double forward = data[5];
+        double left = data[6];
 
-        return Optional.of(new Translation2d(
-            data[1] / 100.0,
-            new Rotation2d(forward, left)
-        ));
+        if (!Double.isFinite(forward) || !Double.isFinite(left) || forward <= 0) {
+            return Optional.empty();
+        }
+
+        return Optional.of(new Translation2d(forward, left));
     }
 
     static Translation2d toRobot(Translation2d target) {
@@ -81,6 +77,16 @@ public class ObjectDetection extends SubsystemBase {
 
     static Translation2d toField(Translation2d target, Pose2d pose) {
         return pose.getTranslation().plus(target.rotateBy(pose.getRotation()));
+    }
+
+    private static void publishRelative(String origin, Optional<Translation2d> target) {
+        String key = "ObjectDetection/" + origin + "/";
+        Translation2d point = target.orElse(Translation2d.kZero);
+
+        // Clear stale coordinates and mark missing range with -1.
+        SmartDashboard.putNumber(key + "DistanceCm", target.isPresent() ? point.getNorm() * 100 : -1);
+        SmartDashboard.putNumber(key + "ForwardCm", point.getX() * 100);
+        SmartDashboard.putNumber(key + "LeftCm", point.getY() * 100);
     }
 
     @Override
@@ -97,6 +103,10 @@ public class ObjectDetection extends SubsystemBase {
             : Optional.empty();
 
         robotTarget = cameraTarget.map(ObjectDetection::toRobot);
+
+        publishRelative("Camera", cameraTarget);
+        publishRelative("Robot", robotTarget);
+
         fieldTarget = robotTarget.map(target -> toField(
             target,
             RobotPose.getInstance().getEstimatedPoseAt(captureTime)
