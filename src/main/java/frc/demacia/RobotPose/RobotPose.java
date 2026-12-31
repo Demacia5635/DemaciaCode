@@ -119,11 +119,6 @@ public final class RobotPose {
         return poseEstimator.getEstimatedPose();
     }
 
-    /** Wheel and gyro pose before any vision corrections. */
-    public Pose2d getOdometryPose() {
-        return poseEstimator.getOdometryPose();
-    }
-
     /**
      * The estimated pose at a past FPGA timestamp (e.g. a vision frame's capture time). Only
      * the last {@link DemaciaPoseEstimator#HISTORY_LENGTH_SECONDS} are kept; older timestamps
@@ -191,7 +186,7 @@ public final class RobotPose {
      *         been reset without setting the gyro; use {@link #getEstimatedPose()} for that.
      */
     public Rotation2d getGyroAngle() {
-        return new Rotation2d(Math.toRadians(odometryDataSupplier.get().gyroAngle().getDouble()));
+        return odometryDataSupplier.get().gyroAngle();
     }
 
 
@@ -210,10 +205,9 @@ public final class RobotPose {
      *                               the config is built.
      */
     public static synchronized void initialize(Matrix<N3, N1> stateStd, VisionConfig visionConfig) {
-        Chassis chassis = Chassis.getInstance();
         instance = new RobotPose(
-            () -> new OdometryData(chassis.getGyroDegreeData(), chassis.getModulePositions(), chassis.getModuleTimeStamp()),
-            chassis.getModuleLocations(),
+            ()->new OdometryData(Chassis.getInstance().getGyroAngle(), Chassis.getInstance().getModulePositions()), 
+            Chassis.getInstance().getModuleLocations(), 
             stateStd, 
             visionConfig.getSources());
     }
