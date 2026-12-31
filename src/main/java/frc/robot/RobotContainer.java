@@ -10,7 +10,7 @@ import frc.demacia.RobotPose.RobotPose;
 import frc.demacia.vision.subsystems.ObjectDetection;
 import frc.demacia.utils.chassis.Chassis;
 import frc.demacia.utils.chassis.DriveCommand;
-import frc.robot.chassis.RobotCChassisConstants;
+import frc.robot.chassis.Mk4iChassisConstants;
 
 /**
  * This class is where the bulk of the robot should be declared. Since
@@ -33,12 +33,12 @@ public class RobotContainer implements Sendable {
    */
   public RobotContainer() {
     SmartDashboard.putData("RC", this);
-    Chassis.initialize(RobotCChassisConstants.CHASSIS_CONFIG);
+    Chassis.initialize(Mk4iChassisConstants.CHASSIS_CONFIG);
     driveCommand = new DriveCommand(Chassis.getInstance(), controller);
 
     RobotPose.initialize(
-      RobotCChassisConstants.STATE_STD, 
-      RobotCChassisConstants.VisionConstants.visionConfig);
+      Mk4iChassisConstants.STATE_STD, 
+      Mk4iChassisConstants.VisionConstants.visionConfig);
 
     objectDetection = new ObjectDetection();
     configureBindings();

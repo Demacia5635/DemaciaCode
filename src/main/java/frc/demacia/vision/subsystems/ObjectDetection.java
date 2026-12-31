@@ -26,69 +26,78 @@ public class ObjectDetection extends SubsystemBase {
 
     private final Field2d field = new Field2d();
 
-    private Optional<Translation2d> cameraTarget = Optional.empty();
-    private Optional<Translation2d> robotTarget = Optional.empty();
-    private Optional<Translation2d> fieldTarget = Optional.empty();
+    private Optional<Translation2d> cameraRelativeTarget = Optional.empty();
+    private Optional<Translation2d> robotRelativeTarget = Optional.empty();
+    private Optional<Translation2d> fieldRelativeTarget = Optional.empty();
 
     public ObjectDetection() {
+        SmartDashboard.setDefaultBoolean("ObjectDetection/UseCentimeters", DEFAULT_USE_CENTIMETERS);
         SmartDashboard.putString("ObjectDetection/GamePiece", GAME_PIECE_NAME);
         SmartDashboard.putData("ObjectDetection/Field", field);
     }
 
-    public Pose2d getRobotPose() {
+    private Pose2d getEstimatedRobotPose() {
         return RobotPose.getInstance().getEstimatedPose();
     }
 
     public boolean hasTarget() {
-        return fieldTarget.isPresent();
+        return fieldRelativeTarget.isPresent();
     }
 
-    public Optional<Translation2d> getTargetRelativeToCamera() {
-        return cameraTarget;
+    public Optional<Translation2d> getCameraRelativeTargetPosition() {
+        return cameraRelativeTarget;
     }
 
-    public Optional<Translation2d> getTargetRelativeToRobot() {
-        return robotTarget;
+    public Optional<Translation2d> getRobotRelativeTargetPosition() {
+        return robotRelativeTarget;
     }
 
-    public Optional<Translation2d> getTargetFieldPosition() {
-        return fieldTarget;
+    public Optional<Translation2d> getFieldRelativeTargetPosition() {
+        return fieldRelativeTarget;
     }
 
-    static Optional<Translation2d> decode(double[] data) {
-        // llpython v2: valid, cm, cx, cy, diameterPx, forwardMeters, leftMeters, version.
-        if (data.length != 8 || data[0] != 1 || data[7] != 2) {
-            return Optional.empty();
-        }
 
-        double forward = data[5];
-        double left = data[6];
-
-        if (!Double.isFinite(forward) || !Double.isFinite(left) || forward <= 0) {
-            return Optional.empty();
-        }
-
-        return Optional.of(new Translation2d(forward, left));
+    private static Translation2d convertCameraToRobotPosition(Translation2d cameraRelativePosition) {
+        return CAMERA_OFFSET.plus(cameraRelativePosition.rotateBy(CAMERA_YAW));
     }
 
-    static Translation2d toRobot(Translation2d target) {
-        return CAMERA_OFFSET.plus(target.rotateBy(CAMERA_YAW));
+    private static Translation2d convertRobotToFieldPosition(Translation2d robotRelativePosition, Pose2d robotPose) {
+        return robotPose.getTranslation().plus(robotRelativePosition.rotateBy(robotPose.getRotation()));
     }
 
-    static Translation2d toField(Translation2d target, Pose2d pose) {
-        return pose.getTranslation().plus(target.rotateBy(pose.getRotation()));
-    }
-
-    private static void publishRelative(String origin, Optional<Translation2d> target) {
+    private static void publishRelativeTargetMeasurements(String origin, Optional<Translation2d> target, double scale) {
         String key = "ObjectDetection/" + origin + "/";
         Translation2d point = target.orElse(Translation2d.kZero);
 
-        // Clear stale coordinates and mark missing range with -1.
-        SmartDashboard.putNumber(key + "DistanceCm", target.isPresent() ? point.getNorm() * 100 : -1);
-        SmartDashboard.putNumber(key + "ForwardCm", point.getX() * 100);
-        SmartDashboard.putNumber(key + "LeftCm", point.getY() * 100);
+        SmartDashboard.putNumber(key + "Distance", target.isPresent() ? point.getNorm() * scale : -1);
+        SmartDashboard.putNumber(key + "Forward", point.getX() * scale);
+        SmartDashboard.putNumber(key + "Left", point.getY() * scale);
     }
-
+    private static final String TRACKING = "Tracking";
+    private static String validateDetectionFrame(double[] data, long timestamp, double age) {
+        if (timestamp == 0) {
+            return "No data on /" + CAMERA_NAME + "/llpython";
+        }
+        if (!Double.isFinite(age) || age < 0) {
+            return "Invalid timestamp or latency";
+        }
+        if (age > MAX_AGE_SECONDS) {
+            return "Stale frame";
+        }
+        if (data.length < 8) {
+            return "Short array: " + data.length;
+        }
+        if (data[0] == 0) {
+            return "No target";
+        }
+        if (data[7] != 2) {
+            return "Expected llpython v2, received " + data[7];
+        }
+        if (data[0] != 1 || !Double.isFinite(data[5]) || !Double.isFinite(data[6]) || data[5] <= 0) {
+            return "Invalid target coordinates or flag";
+        }
+        return TRACKING;
+    }
     @Override
     public void periodic() {
         var frame = frames.getAtomic();
@@ -98,25 +107,35 @@ public class ObjectDetection extends SubsystemBase {
         double captureTime = frame.timestamp * 1e-6 - latencyMs * 1e-3;
         double age = Timer.getFPGATimestamp() - captureTime;
 
-        cameraTarget = frame.timestamp > 0 && age >= 0 && age <= MAX_AGE_SECONDS
-            ? decode(frame.value)
+        // llpython v2 slots 5 and 6 are forward and left in meters.
+        String status = validateDetectionFrame(frame.value, frame.timestamp, age);
+        SmartDashboard.putString("ObjectDetection/Status", status);
+        SmartDashboard.putNumber("ObjectDetection/FrameAgeMs", frame.timestamp == 0 ? -1 : age * 1000);
+        SmartDashboard.putNumberArray("ObjectDetection/RawFrame", frame.value);
+
+        cameraRelativeTarget = TRACKING.equals(status)
+            ? Optional.of(new Translation2d(frame.value[5], frame.value[6]))
             : Optional.empty();
 
-        robotTarget = cameraTarget.map(ObjectDetection::toRobot);
+        robotRelativeTarget = cameraRelativeTarget.map(ObjectDetection::convertCameraToRobotPosition);
 
-        publishRelative("Camera", cameraTarget);
-        publishRelative("Robot", robotTarget);
+        boolean useCentimeters = SmartDashboard.getBoolean("ObjectDetection/UseCentimeters", DEFAULT_USE_CENTIMETERS);
+        double displayScale = useCentimeters ? 100.0 : 1.0;
 
-        fieldTarget = robotTarget.map(target -> toField(
+        SmartDashboard.putString("ObjectDetection/Units", useCentimeters ? "cm" : "m");
+        publishRelativeTargetMeasurements("Camera", cameraRelativeTarget, displayScale);
+        publishRelativeTargetMeasurements("Robot", robotRelativeTarget, displayScale);
+
+        fieldRelativeTarget = robotRelativeTarget.map(target -> convertRobotToFieldPosition(
             target,
             RobotPose.getInstance().getEstimatedPoseAt(captureTime)
         ));
 
-        field.setRobotPose(getRobotPose());
+        field.setRobotPose(getEstimatedRobotPose());
         var marker = field.getObject(GAME_PIECE_NAME);
 
-        if (fieldTarget.isPresent()) {
-            marker.setPose(new Pose2d(fieldTarget.get(), new Rotation2d()));
+        if (fieldRelativeTarget.isPresent()) {
+            marker.setPose(new Pose2d(fieldRelativeTarget.get(), new Rotation2d()));
         } else {
             marker.setPoses();
         }
