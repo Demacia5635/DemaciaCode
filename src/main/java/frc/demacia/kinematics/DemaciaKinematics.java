@@ -11,6 +11,7 @@ import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.math.kinematics.SwerveModuleState;
 import frc.demacia.utils.RobotCommon;
 import frc.demacia.utils.chassis.Chassis;
+import frc.demacia.utils.log.Log;
 import frc.demacia.utils.motors.CloseLoopParam;
 
 import static frc.demacia.kinematics.KinematicsConstants.*;
@@ -115,6 +116,24 @@ public class DemaciaKinematics {
         }
 
         factorModuleVelocities(swerveStates);
+
+        Translation2d[] newModulePose = new Translation2d[] {
+                new Translation2d(0.32, 0.27), //FRONT LEFT 
+                new Translation2d(0.32, -0.27), //FRONT RIGHT 
+                new Translation2d(-0.32, 0.27), //BACK LEFT 
+                new Translation2d(-0.32, -0.27), //BACK RIGHT 
+            };
+
+        
+        double distanceWeWant = newModulePose[0].getDistance(newModulePose[1]);
+
+        for (int i = 0; i < 4; i++) {
+            newModulePose[i] = newModulePose[i].plus(new Translation2d(Chassis.getInstance().getModuleStates()[i].speedMetersPerSecond * RobotCommon.CYCLE_DT, Chassis.getInstance().getModuleStates()[i].angle));
+        }
+
+        
+        
+        Log.log(newModulePose[0].getDistance(newModulePose[1]) - distanceWeWant + " dif1");
 
         return swerveStates;
     }

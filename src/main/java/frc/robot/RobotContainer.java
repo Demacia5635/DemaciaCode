@@ -12,6 +12,7 @@ import edu.wpi.first.wpilibj2.command.InstantCommand;
 import frc.demacia.RobotPose.RobotPose;
 import frc.demacia.utils.chassis.Chassis;
 import frc.demacia.utils.chassis.DriveCommand;
+import frc.robot.chassis.Mk4iChassisConstants;
 import frc.robot.chassis.RobotCChassisConstants;
 import frc.robot.intake.subsystems.Intake;
 import frc.robot.intake.IntakeConstants;
@@ -50,7 +51,7 @@ public class RobotContainer implements Sendable {
    */
   public RobotContainer() {
     SmartDashboard.putData("RC", this);
-    Chassis.initialize(RobotCChassisConstants.CHASSIS_CONFIG);
+    Chassis.initialize(Mk4iChassisConstants.CHASSIS_CONFIG);
     driveCommand = new DriveCommand(Chassis.getInstance(), controller);
     // intake = Intake.getInstance();
     // shinua = Shinua.getInstance();
@@ -58,8 +59,8 @@ public class RobotContainer implements Sendable {
     // shooter = Shooter.getInstance();
 
     RobotPose.initialize(
-      RobotCChassisConstants.STATE_STD, 
-      RobotCChassisConstants.VisionConstants.visionConfig);
+      Mk4iChassisConstants.STATE_STD, 
+      Mk4iChassisConstants.VisionConstants.visionConfig);
 
     configureBindings();
     setDefaultCommands();
