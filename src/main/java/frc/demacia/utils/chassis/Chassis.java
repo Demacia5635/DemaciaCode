@@ -10,6 +10,7 @@ import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.math.kinematics.SwerveModulePosition;
 import edu.wpi.first.math.kinematics.SwerveModuleState;
 import edu.wpi.first.units.measure.Angle;
+import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.RobotBase;
 import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
@@ -45,14 +46,14 @@ public class Chassis extends SubsystemBase {
     public Pigeon gyro;
     
     private DemaciaKinematics demaciaKinematics;
+    private boolean braking;
+    private boolean speedsUpdated;
 
     private ChassisSpeeds lastSpeedsFieldRel = new ChassisSpeeds();
     private double lastAccelTime = Timer.getFPGATimestamp();
 
     private double lastOmega = 0;
     private double lastOmegaTime = Timer.getFPGATimestamp();
-
-    private Rotation2d[] lastAngles;
 
     private Chassis(ChassisConfig chassisConfig) {
         setName(getName());
@@ -72,7 +73,6 @@ public class Chassis extends SubsystemBase {
                 Log.log(getName() + " steer offset is 0");
             }
         }
-        lastAngles = new Rotation2d[] {Rotation2d.kZero, Rotation2d.kZero, Rotation2d.kZero, Rotation2d.kZero};
         
         gyro = new Pigeon(chassisConfig.pigeonConfig);
         
@@ -106,6 +106,7 @@ public class Chassis extends SubsystemBase {
     }
 
     public void resetMudolse(){
+        demaciaKinematics.reset();
         for (int i = 0; i < modules.length; i++) {
             modules[i].resetModule();
         }
@@ -138,6 +139,8 @@ public class Chassis extends SubsystemBase {
     }
 
     public void stop() {
+        braking = false;
+        demaciaKinematics.reset();
         for (SwerveModule i : modules) {
             i.stop();
         }
@@ -179,25 +182,16 @@ public class Chassis extends SubsystemBase {
     }
 
     public void setSpeedsRobotRel(ChassisSpeeds robotRelSpeeds) {
-        boolean isStopped = Math.abs(robotRelSpeeds.vxMetersPerSecond) < 0.01 &&
-            Math.abs(robotRelSpeeds.vyMetersPerSecond) < 0.01 &&
-            Math.abs(robotRelSpeeds.omegaRadiansPerSecond) < 0.01;
-
         SwerveModuleState[] states = demaciaKinematics.toSwerveModuleStates(robotRelSpeeds);
-            
-        if (isStopped) {
-            for (int i = 0; i < states.length; i++) {
-                states[i] = new SwerveModuleState(0, lastAngles[i]);
-            }
-        }else {
-            for (int i = 0; i < lastAngles.length; i++) {
-                lastAngles[i] = states[i].angle;    
-            }
+        speedsUpdated = true;
+        braking = DemaciaKinematics.stopped(robotRelSpeeds);
+        for (int i = 0; i < states.length; i++) {
+            modules[i].setOptimizedState(states[i]);
         }
-        setModuleStates(states);
 
         if (RobotBase.isSimulation()) {
-            gyro.getSimState().addYaw(Math.toDegrees(robotRelSpeeds.omegaRadiansPerSecond * RobotCommon.CYCLE_DT));
+            double omega = demaciaKinematics.getAppliedOmega();
+            gyro.getSimState().addYaw(Math.toDegrees(omega * RobotCommon.CYCLE_DT));
         }
     }
 
@@ -208,6 +202,8 @@ public class Chassis extends SubsystemBase {
     }
 
     public void setModuleStates(SwerveModuleState[] states) {
+        braking = false;
+        demaciaKinematics.reset();
         for (int i = 0; i < states.length; i++) {
             modules[i].setState(states[i]);
         }
@@ -319,6 +315,10 @@ public class Chassis extends SubsystemBase {
 
     @Override
     public void periodic() {
+        // A command may send zero once in end(). Never latch a partial braking speed.
+        if (braking && !speedsUpdated) stop();
+        speedsUpdated = false;
+        if (DriverStation.isDisabled()) demaciaKinematics.reset();
         if (RobotPose.getInstance() != null) {
             RobotPose.getInstance().periodic();
         }

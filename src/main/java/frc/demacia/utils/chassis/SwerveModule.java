@@ -4,6 +4,7 @@ import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.kinematics.SwerveModulePosition;
 import edu.wpi.first.math.kinematics.SwerveModuleState;
+import edu.wpi.first.wpilibj.RobotBase;
 import edu.wpi.first.wpilibj.Timer;
 import frc.demacia.utils.log.Log;
 import frc.demacia.utils.motors.CloseLoopParam;
@@ -38,6 +39,7 @@ public class SwerveModule {
     private MotorInterface steerMotor;
     private MotorInterface driveMotor;
     private Cancoder cancoder;
+    private final double steerVelToDriveVel;
 
     private double initializedSteerPosition;
     private boolean isDriveStop;
@@ -46,6 +48,8 @@ public class SwerveModule {
 
     public SwerveModule(SwerveModuleConfig config) {
         this.config = config;
+        // The simulated motors have no mechanical coupling between steering and drive.
+        steerVelToDriveVel = RobotBase.isSimulation() ? 0.0 : config.steerVelToDriveVel;
         steerMotor = config.steerConfig.getMotorClass().create(config.steerConfig);
         driveMotor = config.driveConfig.getMotorClass().create(config.driveConfig);
         cancoder = new Cancoder(config.cancoderConfig);
@@ -99,7 +103,7 @@ public class SwerveModule {
         checkMotorAndCancoderOposite();
 
         if (isDriveStop) {
-            driveMotor.setVelocity(-config.steerVelToDriveVel * steerMotor.getCurrentVelocity());
+            driveMotor.setVelocity(-steerVelToDriveVel * steerMotor.getCurrentVelocity());
         }
     }
 
@@ -117,14 +121,14 @@ public class SwerveModule {
         checkMotorAndCancoderOposite();
 
         if (isDriveStop) {
-            driveMotor.setVelocity(-config.steerVelToDriveVel * steerMotor.getCurrentVelocity());
+            driveMotor.setVelocity(-steerVelToDriveVel * steerMotor.getCurrentVelocity());
         }
     }
 
     public void setDrivePower(double power) {
         if (power == 0) {
             isDriveStop = true;
-            driveMotor.setVelocity(-config.steerVelToDriveVel * getSteerVel());
+            driveMotor.setVelocity(-steerVelToDriveVel * getSteerVel());
         } else {
             isDriveStop = false;
             driveMotor.setDuty(power);
@@ -138,7 +142,7 @@ public class SwerveModule {
      */
     public void setDriveVelocity(double velocityMetersPerSecond) {
         isDriveStop = false;
-        driveMotor.setVelocity(velocityMetersPerSecond - config.steerVelToDriveVel * getSteerVel());
+        driveMotor.setVelocity(velocityMetersPerSecond - steerVelToDriveVel * getSteerVel());
     }
 
     /**
@@ -152,16 +156,22 @@ public class SwerveModule {
      * @param state Target state with speed (m/s) and angle (Rotation2d)
      */
     public void setState(SwerveModuleState state) {
+        applyState(state, true);
+    }
+
+    // Kinematics already chose the drive direction jointly for all four wheels.
+    void setOptimizedState(SwerveModuleState state) {
+        applyState(state, false);
+    }
+
+    private void applyState(SwerveModuleState state, boolean optimize) {
         double wantedAngle = state.angle.getRadians();
         double diff = wantedAngle - steerMotor.getCurrentPosition();
         double vel = state.speedMetersPerSecond;
         diff = MathUtil.angleModulus(diff);
-        if (diff > 0.5 * Math.PI) {
+        if (optimize && Math.abs(diff) > 0.5 * Math.PI) {
             vel = -vel;
-            diff = diff - Math.PI;
-        } else if (diff < -0.5 * Math.PI) {
-            vel = -vel;
-            diff = diff + Math.PI;
+            diff -= Math.copySign(Math.PI, diff);
         }
 
         if (Math.abs(diff) <= Math.toRadians(0.7)) {
@@ -194,7 +204,7 @@ public class SwerveModule {
     }
 
     public double getDriveVel() {
-        return driveMotor.getCurrentVelocity() + config.steerVelToDriveVel * steerMotor.getCurrentVelocity();
+        return driveMotor.getCurrentVelocity() + steerVelToDriveVel * steerMotor.getCurrentVelocity();
     }
 
     double getDriveTimestampSeconds() {
@@ -206,7 +216,7 @@ public class SwerveModule {
             // Log.log(driveMotor.getCurrentPosition());
         }
         return driveMotor.getCurrentPosition()
-                + config.steerVelToDriveVel * (steerMotor.getCurrentPosition() - initializedSteerPosition);
+                + steerVelToDriveVel * (steerMotor.getCurrentPosition() - initializedSteerPosition);
     }
 
     /**
@@ -228,8 +238,8 @@ public class SwerveModule {
     }
 
     public CloseLoopParam getSteerPidFf() {
-    return config.steerConfig.pidFfParams[steerMotor.getSlot()];
-}
+        return config.steerConfig.pidFfParams[steerMotor.getSlot()];
+    }
 
     public void checkMotorAndCancoderOposite() {
         if (Math.abs(steerMotor.getCurrentVelocity()) > 0.1 &&
